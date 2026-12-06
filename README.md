@@ -12,6 +12,10 @@ Una persona con movilidad reducida en las manos dice una orden en español
 | `Paso1_Dataset_A.ipynb` | Construcción del Dataset A (secuencias de juego) a partir de smbdataset |
 | `LEEME_Kaggle.md` | Cómo correr el cuaderno en Kaggle y qué mirar en cada parte |
 
+El cuaderno está subido ya ejecutado (Kaggle, versión 3: 2 h 10 min, sin errores),
+así que se pueden leer todas sus tablas y figuras sin volver a correrlo. El dataset
+que produce (1.31 GB) se queda en Kaggle; no cabe en el repositorio.
+
 Los documentos de planificación del grupo no están aquí: se comparten aparte.
 
 ## Cómo correrlo
