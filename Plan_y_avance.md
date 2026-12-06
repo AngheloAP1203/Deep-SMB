@@ -1,0 +1,368 @@
+# Proyecto final — Grupo 9 · Plan, avance y cumplimiento de la rúbrica
+
+**Control por voz en español de un emulador NES** · Deep Learning · UPAO
+Versión 2 — 5 de diciembre de 2026 · estado actualizado al 6 de diciembre de 2026.
+
+> Qué cambió respecto de la v1: ocho correcciones, listadas en la sección 10. El estado de hoy está en la sección 3.
+
+---
+
+## 1. En una frase
+
+Una persona con movilidad reducida en las manos dice una orden en español («derecha», «salta», «alto»…) y Mario la ejecuta en un emulador de NES. Para eso entrenamos:
+
+- un **modelo de voz** que reconoce la orden;
+- un **modelo de juego** que aprende de partidas grabadas cómo se juega (y, si llegamos, decide si el salto es corto o largo).
+
+---
+
+## 2. Lo que pidió el profesor, con sus palabras
+
+Esta tabla existe para que nadie tenga que volver a la grabación. La columna de la izquierda es lo que él dijo; la de la derecha, dónde lo cumplimos.
+
+| Lo que dijo | Dónde lo cumplimos |
+|---|---|
+| «por qué el problema importa, a quiénes afecta, por qué se debe resolver con Deep Learning» | §5.1 |
+| «la tarea concreta, si es clasificación, detección, regresión, generación» | §5.1 |
+| «entradas, las salidas y el alcance» | §5.1 |
+| «las métricas… **que haya sentido entre F1 a UC**» | §5.1 — **corregido en la v2**: se añade AUC/AP y el umbral |
+| «que la fuente sea confiable» | §5.2 |
+| «que no estén bajando un dataset como tal y lo estén implementando» | §5.2 — tres datasets propios |
+| «que la limpieza de los datos sea la correcta» | §5.2 |
+| «que el balanceo de las clases sea la estimada la correcta» | §5.2 |
+| «normalización, redimensionado, **tokenización si corresponde**, algún tipo de codificación» | §5.2 — **corregido**: se explica por qué la tokenización no aplica |
+| «**el tipo del dato y el modelo**» | §5.2 — **corregido**: tabla de tipos |
+| «data augmentation adecuada» | §5.2 |
+| «si han dividido correctamente los datos… que no hay un data leakage» | §5.2 |
+| «un manejo de desbalance en caso hubiera» | §5.2 |
+| «si para la tarea han usado correctamente las capas que corresponden, CNN, …, Transformer» | §5.3 |
+| «feature extraction, fine tuning de una manera correcta» | §5.4 |
+| «si la evaluación y el análisis de resultados es la correcta, es decir, **si lo pueden sustentar**» | §5.5 |
+| «manejo de tiempo, la **demo funcional**, hasta dónde han llegado» | §5.6 |
+| «**describir su comprensión de la arquitectura** que están planteando» | §5.3 — **corregido**: tabla capa por capa |
+| «explicar el porqué del uso del parámetro» | §5.5 — tabla de hiperparámetros |
+| «hasta un día antes» de la presentación | §3 — **falta la fecha** |
+| Se elimina MLOps y despliegue | Fuera del alcance, §6 |
+
+### Rúbrica (20 puntos)
+
+| Criterio | Pts |
+|---|---|
+| Planteamiento del problema | 4 |
+| **Tratamiento de los datos** | **8** |
+| Modelo adecuado al dominio | 2 |
+| Feature extraction y fine-tuning | 2 |
+| Entrenamiento y evaluación | 2 |
+| Exposición, demo y defensa | 2 |
+
+Con **problema + datos bien hechos (12 puntos) se aprueba**. Por eso el esfuerzo va primero ahí. Pero ojo: la penalización de hasta −8 se aplica **sobre el total**, así que unos datos impecables que nadie sepa explicar pueden terminar en cero.
+
+---
+
+## 3. Estado real, hoy
+
+**Dónde está todo:**
+
+| Qué | Enlace |
+|---|---|
+| Código y documentos | https://github.com/AngheloAP1203/Deep-SMB |
+| Cuaderno del Dataset A, ejecutado | https://www.kaggle.com/code/angheloap12/paso-1-dataset-a-grupo-9 |
+| Fuente smbdataset subida a Kaggle (pública, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/data-smbros |
+
+**Hecho:**
+
+- **Dataset A** (`Paso1_Dataset_A.ipynb`) ejecutado completo en Kaggle con Save & Run All (versión 3: 7791 s, sin errores). Salidas principales: 737,134 fotogramas → 280 episodios → 184,176 pasos a 15 Hz; partición por nivel con 21 niveles en train, 5 en val y 6 en test (69.5 / 15.2 / 15.3 % de los pasos); ventanas: train 117,912 · val 1,622 · test 1,622; dataset de 1.31 GB.
+- El cuaderno integra el **Paso 0** (respuesta al profesor sobre los filtros) como su Parte 3, así que `01_Dataset_Derivado_Kaggle.ipynb` **queda retirado**. Ver §10, corrección 2.
+- **nes-py** corre en la laptop (gym-super-mario-bros); se usó para comprobar las direcciones de RAM de la posición de Mario.
+
+**En curso:** versión 4 del cuaderno en Kaggle, con los textos corregidos para que coincidan con sus salidas. Al terminar, su Output se publica como dataset `smb-dataset-a-grupo9` para los cuadernos de los modelos.
+
+**Pendiente:** Dataset C (voz), modelos de voz y de juego, documento final, demo y ensayo.
+
+> **Dato que falta y del que depende todo lo demás: la fecha de entrega.** El profesor dijo que publicaría la rúbrica oficial «la siguiente semana» con la fecha. Hasta saberla, el orden de la §6 es una prioridad, no un cronograma. **Alguien tiene que confirmarla esta semana.**
+
+---
+
+## 4. Los datos que usamos
+
+| Fuente | Para qué | Licencia |
+|---|---|---|
+| **smbdataset** | Partidas de Super Mario: fotogramas + botones pulsados | CC BY 4.0 |
+| **MSWC español** | Palabras habladas en español, miles de hablantes | CC BY 4.0 |
+| **MUSAN** | Ruido, música y habla para aumentación y prueba de falsas alarmas | CC BY 4.0 |
+| **Grabaciones propias** | Las órdenes con nuestras voces | Propia, con consentimiento |
+
+Con ellas construimos **3 datasets propios**:
+
+| Dataset | Sale de | Lo usa |
+|---|---|---|
+| **A · Secuencias de juego** | smbdataset | Modelo de juego |
+| **B · Duración del salto** (etiqueta nueva) | smbdataset | Cabeza de salto (si hay tiempo) |
+| **C · Órdenes de voz** | MSWC + grabaciones + MUSAN | Modelo de voz |
+
+---
+
+## 5. Cumplimiento de la rúbrica, punto por punto
+
+
+### 5.1 Planteamiento del problema (4 pts)
+
+| Exige el profesor | Cómo lo cumplimos | Estado |
+|---|---|---|
+| Contexto y a quién afecta | Personas con movilidad reducida en las manos que no pueden usar un control | hecho |
+| Por qué Deep Learning | La voz varía entre personas, micrófonos y ruido; reglas fijas no alcanzan. Además corre **sin Internet** y en CPU, con un vocabulario fijo y corto (por eso no usamos un reconocedor general tipo Whisper) | pendiente escribirlo así en el documento |
+| Tarea concreta | Voz: **clasificación multiclase** (orden + «desconocido» + «silencio»). Juego: **clasificación multietiqueta** (8 botones a la vez) | hecho |
+| Entradas y salidas | Voz: 1 s de audio → log-Mel 40×101 → orden. Juego: 16 imágenes 84×84 → 8 botones | hecho |
+| Alcance | Super Mario Bros; demo local; sin despliegue | hecho |
+
+#### Métricas (corregido en la v2)
+
+El profesor nombró **F1 y AUC**. La v1 solo tenía F1. Quedan así:
+
+| Modelo | Métrica principal | Por qué esa y no otra | Además |
+|---|---|---|---|
+| Juego (multietiqueta) | **F1 macro por botón** | Los botones están desbalanceados; la exactitud global premiaría no pulsar nada | **AUC-ROC y precisión media (AP) por botón**, que no dependen del umbral |
+| Juego | **Umbral de decisión** | Con sigmoide hay que elegir dónde cortar. No se deja en 0.5 por defecto: se elige **en validación**, maximizando F1 macro, y se reporta el valor | Matriz de confusión por botón |
+| Voz (multiclase) | **F1 macro** y exactitud | Las clases quedan equilibradas por diseño, pero «desconocido» no | Matriz de confusión |
+| Voz (uso real) | **FRR** (falso rechazo) y **falsas alarmas por hora** | Un juego no se controla con exactitud de laboratorio: importa cuántas veces ignora la orden y cuántas veces actúa sola | Latencia en ms |
+| Salto | Exactitud balanceada | Tres clases desbalanceadas | Error medio en fotogramas |
+
+**Por qué no AUC en todo:** con tres clases y muchas muestras, el AUC multiclase dice poco sobre lo que se siente al jugar. Donde sí aporta es en el modelo multietiqueta, porque separa la calidad del modelo de la elección del umbral. Esto hay que saber explicarlo, no solo ponerlo.
+
+| Lista de órdenes | **Sale de los datos** (Dataset A, Parte 7), no se inventa | decide el grupo |
+
+### 5.2 Tratamiento de los datos (8 pts) — el más importante
+
+| Exige el profesor | Dataset A (juego) | Dataset C (voz) | Estado |
+|---|---|---|---|
+| **Fuente confiable** | smbdataset, publicado y citado | MSWC y MUSAN, publicados y citados; grabaciones con consentimiento | hecho |
+| **Transformación real** | PNG sueltos → secuencias de 16 pasos; botones escondidos en el nombre → vector de 8 bits en el orden del emulador | .opus → WAV 16 kHz → log-Mel; segmentar nuestras grabaciones | A hecho · C pendiente |
+| **Limpieza** | Se quitan start/select, huecos, pantallas negras y ventanas congeladas, con tabla de cuántas quita cada filtro | Clips saturados, sin voz y duplicados; revisión de 20 clips por palabra en MSWC | A hecho · C pendiente |
+| **Balanceo** | Solo en train: submuestreo de «ningún botón» si supera a la combinación más frecuente (en la corrida no hizo falta: 11,667 < 48,696) + peso por botón en la pérdida | Lotes equilibrados por clase; sobremuestreo de nuestras grabaciones | A hecho · C pendiente |
+| **Normalización** | ÷255 y z con media y desviación **solo de train** | Volumen a −20 dBFS; log-Mel estandarizado con stats de train | A hecho · C pendiente |
+| **Redimensionado** | 240×256 → sin marcador → 84×84 en gris | Recorte a 1 s centrado en la voz | A hecho · C pendiente |
+| **Codificación** | Multietiqueta de 8 bits (no 256 clases) | Una clase por orden + desconocido + silencio | A hecho · C pendiente |
+| **Tokenización** | **No aplica, y hay que saber por qué** (ver abajo) | **No aplica** | hecho (explicado) |
+| **Tipo del dato** | Ver tabla de tipos (abajo) | Ver tabla de tipos | hecho |
+| **Aumentación adecuada** | Desplazamiento ±4 px igual en los 16 pasos; borrado de un paso. **Sin volteo** (invierte izquierda y derecha) | Ruido MUSAN, desplazamiento ±100 ms, ganancia ±6 dB, SpecAugment | A hecho · C pendiente |
+| **Partición sin fuga** | **Por nivel**: test solo con niveles nunca vistos. Por episodio solo para comparar cuánto memoriza | Por hablante; MUSAN partido **por archivo** | A hecho · C pendiente |
+| **Prueba de no fuga** | `assert` de que ningún nivel ni episodio está en dos particiones | `assert` por hablante y por archivo de MUSAN | A hecho · C pendiente |
+| **Evidencia** | Tabla de conteos, figura antes/después, distribución de clases, manifiesto CSV, semilla 42 | Lo mismo para audio | A hecho · C pendiente |
+
+#### Tokenización: por qué no aplica (añadido en la v2)
+
+El profesor dijo «tokenización **si corresponde**». Aquí no corresponde, y esa es la respuesta:
+
+- No procesamos texto. El modelo de voz no transcribe palabras: **clasifica un segundo de audio** dentro de un vocabulario cerrado de órdenes. No hay vocabulario de subpalabras, ni embeddings de texto, ni secuencia de tokens que decodificar.
+- Lo que sí hay es una **discretización equivalente**, y conviene presentarla como tal: el audio continuo se convierte en una rejilla de 40 bandas Mel × 101 tramas, y la acción del jugador se convierte en un vector de 8 bits. Eso cumple la función que cumpliría la tokenización en un problema de texto.
+- Si usáramos un reconocedor general (Whisper, por ejemplo) sí habría tokens. No lo usamos porque tiene que correr sin Internet y en CPU, y el vocabulario es de 4 a 6 palabras.
+
+#### Tipo del dato y el modelo (añadido en la v2)
+
+| Dato | En disco | Al entrar al modelo | Por qué |
+|---|---|---|---|
+| Imágenes del juego | `uint8` 84×84 | `float32` normalizada | `uint8` ocupa 4 veces menos; la red necesita flotantes |
+| Botones (entrada) | `uint8`, un bit por botón | — | 8 botones caben en un byte |
+| Botones (etiqueta) | `uint8` | `float32` de 8 valores 0/1 | `BCEWithLogitsLoss` espera flotantes, no enteros |
+| Audio | WAV 16 bits | log-Mel `float32` | 16 kHz basta para voz; el espectrograma es la entrada de la CNN |
+
+**La pregunta que viene detrás:** ¿por qué multietiqueta y no 256 clases? Porque se puede saltar y avanzar a la vez. Con 256 clases, «derecha» y «derecha + A» serían clases sin relación entre sí, y la mayoría de las 256 no aparece nunca en los datos. Por eso **sigmoide por botón, no softmax**.
+
+#### Respuesta a la observación que ya hizo el profesor
+
+Dijo que en el castillo el % de bordes casi no bajaba (7.0 → 6.8) y que la métrica de Mario dependía de un píxel y tres imágenes. La respuesta está en **`Paso1_Dataset_A.ipynb`, Parte 3**:
+
+- El % de bordes era **relativo al máximo de la misma imagen**: si el suavizado baja todo, el máximo también baja y el porcentaje no se mueve. Se reemplaza por **energía de bordes en el fondo**, que es absoluta.
+- El píxel de Mario se había elegido con Sobel Y, así que favorecía a Sobel Y. Se reemplaza por **contraste Mario/fondo** usando la caja real de Mario, leída de la RAM del NES que viene dentro de cada PNG, sobre **cientos de fotogramas** por tipo de escenario.
+
+pendiente Falta correr la Parte 3 y escribir la conclusión. **Esto responde a una crítica escrita: es lo primero que él va a mirar.**
+
+### 5.3 Modelo adecuado al dominio (2 pts)
+
+| Modelo | Capas | Por qué esas capas | Estado |
+|---|---|---|---|
+| Voz | CNN de 4 bloques sobre log-Mel | El espectrograma es una imagen de tiempo × frecuencia | pendiente |
+| Juego | CNN + GRU | La CNN ve cada imagen; la GRU recuerda lo que pasó en los 16 pasos | pendiente |
+| Salto (si hay tiempo) | La misma GRU + cabeza de 3 salidas | Reutiliza lo aprendido | pendiente |
+
+#### Entregable obligatorio: tabla de arquitectura (añadido en la v2)
+
+El profesor dijo «**sobre todo**, describir su comprensión de la arquitectura». Una lista de capas no alcanza. Por cada modelo hay que tener, impresa desde el cuaderno:
+
+| Columna | Qué va |
+|---|---|
+| Capa | Conv2d, BatchNorm, GRU, Linear… |
+| Forma de entrada → salida | Por ejemplo `(16, 1, 84, 84) → (16, 32, 20, 20)` |
+| Parámetros | Cuántos, y el total al final |
+| Por qué | Por qué ese kernel, ese stride, ese tamaño |
+
+Y hay que poder responder, sin leer: por qué la CNN reduce 84×84 a 7×7 antes de la GRU, por qué 3136 valores por paso, qué pasaría con una capa más o menos, y por qué GRU y no LSTM (menos parámetros; **si no lo comparamos, lo decimos**).
+
+**Puente con lo visto en clase:** se muestran los filtros que aprende la primera capa y se comparan con Sobel. Conecta el cuaderno de filtros con el modelo final.
+
+### 5.4 Feature extraction y fine-tuning (2 pts)
+
+| Dónde | Feature extraction | Fine-tuning | Estado |
+|---|---|---|---|
+| **Voz (garantizado)** | Entrenar con MSWC (miles de voces) | Ajustar con nuestras grabaciones, tasa de aprendizaje más baja | pendiente |
+| Juego → salto (opcional) | GRU congelada, solo se entrena la cabeza | Descongelar la GRU con tasa baja | pendiente |
+
+En cada caso se compara contra **entrenar desde cero**, para mostrar si la transferencia aporta. Sin esa comparación, no se puede sustentar que sirvió.
+
+> **Riesgo que la v1 no decía:** la decisión 6 recorta el modelo 1-A y la decisión 5 permite recortar el salto adaptativo. Si se recortan los dos, **el feature extraction y el fine-tuning quedarían solo en la voz**. Por eso la cadena MSWC → nuestras voces **no es negociable** y se hace temprano, no al final. Son 2 puntos que dependen de un solo experimento.
+
+### 5.5 Entrenamiento y evaluación (2 pts)
+
+| Qué | Estado |
+|---|---|
+| **Tabla de hiperparámetros** con el porqué de cada valor (pérdida, optimizador, tasa de aprendizaje, lote, épocas, umbral, dropout) | pendiente |
+| Curvas de pérdida train/validación con early stopping | pendiente |
+| Líneas base: persistencia («repetir el último botón») para el juego; sin fine-tuning y sin ruido para la voz | pendiente |
+| Ajustes solo con validación; **test una sola vez al final** | pendiente |
+| **Umbral de la sigmoide elegido en validación**, con el valor reportado | pendiente |
+| Latencia de toda la cadena en ms (meta ≤ 300 ms desde que termina la palabra) | pendiente |
+| Cada resultado con su interpretación, escrita por nosotros | pendiente |
+
+Él dijo que tendría «algún modelo de referencia» para debatir en clase. Las líneas base son la defensa: si nuestro modelo no le gana a «repetir el último botón», hay que decirlo nosotros antes de que lo diga él.
+
+### 5.6 Exposición, demo y defensa (2 pts)
+
+| Qué | Estado |
+|---|---|
+| Demo: jugar Mario por voz en una laptop (nes-py) | pendiente nes-py ya corre; falta conectarle la voz |
+| Reparto: cada integrante explica un dataset o un modelo | decide el grupo |
+| Ensayo con las preguntas de la §8 | pendiente **agendar fecha** |
+
+> nes-py ya corre en la laptop. Lo que falta para la demo es la cadena completa: micrófono → modelo de voz → botones → emulador, y medir su latencia.
+
+---
+
+## 6. Orden de trabajo
+
+| # | Paso | Cuaderno | Estado |
+|---|---|---|---|
+| 1 | Dataset A, Parte 3: **Paso 0 (filtros)** | `Paso1_Dataset_A.ipynb` | hecho |
+| 2 | Dataset A, resto (partición, ventanas, balanceo, aumentación) | `Paso1_Dataset_A.ipynb` | hecho |
+| 3 | Probar nes-py en la laptop | — | hecho |
+| 4 | Dataset C (voz): ahora con **1 voz**, preparado para sumar **1 voz más** | `Paso2_Dataset_C_voz.ipynb` | pendiente |
+| 5 | Modelo de voz: MSWC → nuestras voces → comparación con desde cero | `Paso3_Modelos.ipynb` | pendiente **son los 2 pts de FE/FT** |
+| 6 | Modelo de juego + tabla de arquitectura + hiperparámetros + resultados | `Paso3_Modelos.ipynb` | pendiente |
+| 7 | Dataset B + cabeza de salto | `Paso4_Dataset_B_salto.ipynb` | pendiente si hay tiempo |
+| 8 | Documento final, demo y ensayo de defensa | — | pendiente |
+
+**Fuera del alcance** (y lo decimos nosotros, no esperamos a que lo pregunte): despliegue, MLOps, servicio web, otros juegos de NES, órdenes nuevas con pocos ejemplos, modelo 1-A de autoencoder + k-means.
+
+---
+
+## 7. Decisiones que el grupo tiene que aprobar
+
+1. **Las órdenes de voz.** Las propone el Dataset A a partir de los datos. Lo más probable son **4 a 6** (derecha, izquierda, salta, alto, más «corre» y «pausa» como control), **no 8**. Propuesta: corregir el documento al número real en lugar de inventar órdenes.
+2. **Voces.** Ahora una (Anghelo); después **una más**. Con dos voces, cada una queda una vez como prueba y la otra como ajuste. La prueba con miles de voces desconocidas la da MSWC. Propuesta: aceptar y decirlo como limitación.
+3. **El botón B** (pulsado casi siempre). Mantenerlo como uno de los 8 botones con su peso, o quitarlo y manejarlo con la orden «corre».
+4. **Normalización de las imágenes.** Global de train o por fotograma. La figura del Dataset A ayuda; si no está claro, se comparan las dos en validación.
+5. **El salto adaptativo.** Si no hay tiempo, la orden «salta» usa un pulso de duración fija (que además es la línea base) y se dice así. No se promete en la demo algo que no esté hecho.
+6. **El modelo 1-A (autoencoder + k-means).** Propuesta: **recortarlo**. El modelo de juego se entrena directamente con los botones. Menos modelos, mejor defendidos.
+7. **Umbral de la sigmoide:** se fija en validación, no en 0.5 por costumbre.
+8. **Reparto de la exposición:** quién explica cada parte. Cada tema necesita un dueño, no dos.
+
+---
+
+## 8. Preguntas probables del profesor
+
+| Pregunta | Respuesta corta |
+|---|---|
+| ¿No usaron el dataset tal cual? | No: cambiamos formato, etiquetas, tamaño, frecuencia y partición. Tabla de conteos de cada paso |
+| ¿Cómo evitaron la fuga? | Partición por nivel (y por hablante en voz); estadísticos solo de train; MUSAN partido por archivo; asserts |
+| ¿Por qué por nivel y no por episodio? | El jugador repite niveles; el modelo podría memorizar el decorado. Lo medimos comparando las dos particiones |
+| ¿Cómo balancearon? | Solo en train; val y test conservan la distribución real del juego |
+| ¿Por qué no voltean las imágenes? | Convierte «derecha» en «izquierda» y la etiqueta queda mal |
+| ¿Por qué 84×84 y gris? | Tamaño estándar de las CNN para juegos de Atari/NES; el color y el marcador no dicen qué botón se pulsa |
+| ¿Por qué sigmoide y no softmax? | Se pueden pulsar varios botones a la vez |
+| **¿Hay tokenización?** | No corresponde: no procesamos texto, clasificamos 1 s de audio en un vocabulario cerrado. La discretización equivalente es el log-Mel y el vector de 8 bits |
+| **¿Qué umbral usan y por qué?** | El que maximiza F1 macro en validación; se reporta el valor. No 0.5 por defecto |
+| **¿Por qué AUC además de F1?** | El AUC no depende del umbral, así que separa la calidad del modelo de dónde cortamos |
+| **Describa su arquitectura** | Tabla capa por capa con formas y parámetros; por qué cada kernel y cada stride |
+| ¿Por qué GRU? | Recuerda la secuencia; menos parámetros que LSTM. Si no lo comparamos, lo decimos |
+| ¿Dónde está el feature extraction y dónde el fine-tuning? | Voz: entrenar con MSWC (FE) y ajustar con nuestras voces (FT), comparado contra desde cero |
+| ¿Cómo saben que funciona con otra voz? | Una voz del grupo reservada para prueba + test de MSWC con hablantes que el modelo no oyó |
+| ¿Por qué el % de bordes no bajaba? | Era relativo al máximo de la misma imagen; lo cambiamos por medidas absolutas (Dataset A, Parte 3) |
+| ¿Por qué solo un jugador? | Limitación del dataset; lo compensamos probando en niveles no vistos |
+| ¿Qué pasa si le quitan una capa a la CNN? | Hay que poder contestarlo, aunque sea razonando: menos capacidad, campo receptivo más chico |
+
+---
+
+## 10. Qué se corrigió en esta versión
+
+| # | Corrección | Por qué |
+|---|---|---|
+| 1 | **Falta la fecha de entrega** y se marca como bloqueante | El profesor dijo que la publicaría; sin ella el cronograma es humo |
+| 2 | **`01_Dataset_Derivado_Kaggle.ipynb` queda retirado** | El Paso 0 ya está dentro de `Paso1_Dataset_A.ipynb` (Parte 3). Mantener dos cuadernos con particiones y remuestreos distintos nos deja contradiciéndonos en la sustentación |
+| 3 | **Se añade AUC/AP y el umbral de decisión** | Él nombró «F1 a UC» con todas sus letras; la v1 solo tenía F1 |
+| 4 | **Se explica por qué la tokenización no aplica** | Él dijo «tokenización si corresponde». No contestarlo parece un olvido |
+| 5 | **Tabla de tipo del dato** | Él lo listó como criterio: «el tipo del dato y el modelo» |
+| 6 | **Tabla de arquitectura capa por capa** obligatoria | Él dijo «sobre todo, describir su comprensión de la arquitectura» |
+| 7 | **La cadena FE/FT de voz se declara no negociable** | Si se recortan el 1-A y el salto, esos 2 puntos se quedaban sin respaldo |
+| 8 | **Estado real:** el cuaderno no se ha ejecutado; nes-py y el ensayo tienen fecha | La v1 daba por hecho avances que no existen todavía |
+
+---
+
+## 11. Preguntas de los puntos de control (sacadas del cuaderno el 6 dic 2026)
+
+Estaban dentro de `Paso1_Dataset_A.ipynb` como «Punto de control». Se sacaron porque eran instrucciones para el grupo, no parte de lo que se entrega. Cada uno las responde **con sus palabras y mirando las salidas del cuaderno ejecutado**.
+
+### 11.1 · Punto de control 3
+La figura `P3_cajas_ram.png`, la figura `P3_contraste_filtros.png` y las tablas 3.3 y 3.4.
+
+**Lo que tienen que poder responder con estos números** (son las preguntas que el profesor ya dejó escritas):
+1. En el castillo, ¿la **energía del fondo** baja con el suavizado aunque el **% de bordes** casi no cambie? ¿Por qué una medida lo ve y la otra no?
+2. Con cientos de fotogramas y una caja que no favorece a ningún filtro, ¿**Sobel Y** sigue ganando en contraste, o era efecto de haber elegido el píxel con Sobel Y?
+3. ¿En qué escenario Mario destaca menos? ¿Coincide con lo que vieron a simple vista?
+4. ¿La conclusión del cuaderno de filtros se mantiene, cambia o se matiza?
+
+### 11.2 · Punto de control 4
+La tabla de remuestreo y la última línea de la celda anterior (episodios, pasos, huecos y pasos planos).
+
+**Qué deben poder explicar:** si la moda por bit pierde menos pulsaciones de **A** que la moda de la combinación, y por qué. Pista: un salto corriendo cambia la combinación (de `der+B` a `der+B+A`) aunque derecha y B sigan pulsados igual.
+
+### 11.3 · Punto de control 5
+La tabla de la partición (qué niveles quedaron en cada parte y su % de pasos).
+
+**Qué mirar:** ¿los porcentajes se acercan a 70/15/15? ¿Hay algún tipo de escenario que solo aparece en val o en test? Si un nivel de agua queda en test, el modelo verá agua por primera vez ahí: eso es un **cambio de distribución** y hay que decirlo al analizar los resultados.
+
+### 11.4 · Punto de control 6
+La **tabla de limpieza** y el mensaje de la prueba de no fuga.
+
+**Qué deben poder explicar:** qué filtro quita más ventanas y si eso tiene sentido. El análisis anterior del dataset no encontró huecos ni pantallas negras en la muestra revisada; si aquí aparecen muchas, hay que mirar por qué antes de seguir.
+
+### 11.5 · Punto de control 7
+Las tablas de prevalencia, combinaciones y acciones, y las tres líneas de las órdenes.
+
+**Decisiones que tienen que escribir ustedes, con estos números:**
+1. **Las órdenes finales.** Si los datos dan 4 o 5 órdenes y el documento promete 8, se corrige el documento: no se rellenan órdenes para llegar a 8.
+2. **El botón B.** Está pulsado casi siempre. Opciones: mantenerlo como uno de los 8 bits con su peso en la pérdida, o quitarlo de la predicción y manejarlo con la orden «corre». Escriban cuál y por qué.
+
+### 11.6 · Punto de control 8
+La tabla de balanceo, la línea de μ y σ, y la figura `P8_intensidad_por_nivel.png`.
+
+**Decisión de normalización que deben escribir:** si la intensidad varía mucho entre niveles (castillos y subterráneos oscuros frente a exteriores claros):
+- **z global de train:** conserva la diferencia entre niveles claros y oscuros, que puede ser información útil, pero un nivel de test muy oscuro queda lejos de lo que el modelo vio.
+- **z por fotograma:** cada imagen queda con media 0, así que todos los niveles se parecen, pero se pierde el brillo absoluto.
+
+La clase `SecuenciasSMB` acepta las dos (`norm='global'` o `norm='fotograma'`). Si no pueden decidir con la figura, se entrena con las dos y se compara en **validación**, nunca en test.
+
+### 11.7 · Punto de control 10
+La salida de la celda de guardado (tamaño y volumen) y la figura `P10_antes_despues.png`.
+
+**Para guardar el dataset en Kaggle y no reprocesarlo nunca más:**
+1. **Save Version** → **Save & Run All** (Quick Save no ejecuta el cuaderno).
+2. Cuando termine, en la pestaña **Output** del cuaderno → **New Dataset** → nombre `smb-dataset-a-grupo9`.
+3. Los cuadernos de los modelos lo añaden con **Add Input → Your Work**.
+
+**Lo que tienen que escribir ustedes en el documento** (con sus palabras, usando las tablas de este cuaderno): por qué se parte por nivel, qué quitó cada filtro, qué regla de remuestreo se eligió y por qué, cómo se balanceó y por qué val/test no se tocan, por qué no se voltean las imágenes, y la conclusión corregida del Paso 0.
+
+### 11.8 · Estado al 6 dic 2026
+
+- El cuaderno se ejecutó completo en Kaggle (versión 3, Save & Run All, 7791 s, sin errores).
+- Se corrigieron frases del cuaderno que no coincidían con sus salidas: rango de y, tiempo de la Parte 4, submuestreo de «nada» (no se aplicó: 11,667 < 48,696), estadístico de val (ahora sobre 200 ventanas por partición), hoja de datos. Se vuelve a ejecutar en Kaggle para que texto, código y salidas sean de la misma corrida.
+- `LEEME_Kaggle.md` sale del repositorio público (tenía instrucciones viejas); los pasos para correrlo están en el README.
+

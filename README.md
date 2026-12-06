@@ -10,19 +10,32 @@ Una persona con movilidad reducida en las manos dice una orden en español
 | Archivo | Qué es |
 |---|---|
 | `Paso1_Dataset_A.ipynb` | Construcción del Dataset A (secuencias de juego) a partir de smbdataset |
-| `LEEME_Kaggle.md` | Cómo correr el cuaderno en Kaggle y qué mirar en cada parte |
+| `Plan_y_avance.md` | Plan del proyecto, estado de cada parte, decisiones pendientes y qué sigue |
 
-El cuaderno está subido ya ejecutado (Kaggle, versión 3: 2 h 10 min, sin errores),
-así que se pueden leer todas sus tablas y figuras sin volver a correrlo. El dataset
-que produce (1.31 GB) se queda en Kaggle; no cabe en el repositorio.
+El cuaderno está subido ya ejecutado, así que se pueden leer todas sus tablas y
+figuras sin volver a correrlo. El dataset que produce (1.31 GB) se queda en Kaggle;
+no cabe en el repositorio.
 
-Los documentos de planificación del grupo no están aquí: se comparten aparte.
+## En Kaggle
+
+| Qué | Enlace |
+|---|---|
+| Cuaderno del Dataset A, ejecutado | https://www.kaggle.com/code/angheloap12/paso-1-dataset-a-grupo-9 |
+| Fuente smbdataset (copia para usar como Input, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/data-smbros |
+
+Para continuar el trabajo, empezar por `Plan_y_avance.md`: la sección 3 dice qué
+está hecho y la sección 6 el orden de lo que falta.
 
 ## Cómo correrlo
 
-Ver `LEEME_Kaggle.md`. En resumen: importar el cuaderno en Kaggle, añadir
-el dataset `data-smbros` como Input, Accelerator en None, y ejecutar una
-parte a la vez revisando el punto de control de cada una.
+1. En Kaggle: **File → Import Notebook** y subir `Paso1_Dataset_A.ipynb`.
+2. **Add Input**: el dataset con la fuente de smbdataset (`data-smbros`). Si no se
+   añade, el cuaderno descarga la fuente y necesita **Internet: On**.
+3. **Accelerator: None**: no se entrena nada.
+4. **Save Version → Save & Run All**. La Parte 4 es la más lenta; la salida va
+   imprimiendo los segundos.
+5. En la pestaña **Output** de la versión → **New Dataset**, para que los cuadernos
+   de los modelos lo usen con **Add Input → Your Work**.
 
 ## Fuentes de datos
 
