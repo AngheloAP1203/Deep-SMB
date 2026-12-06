@@ -89,7 +89,7 @@ Con **problema + datos bien hechos (12 puntos) se aprueba**. Por eso el esfuerzo
 |---|---|---|
 | **smbdataset** | Partidas de Super Mario: fotogramas + botones pulsados | CC BY 4.0 |
 | **MSWC español** | Palabras habladas en español, miles de hablantes | CC BY 4.0 |
-| **MUSAN** | Ruido, música y habla para aumentación y prueba de falsas alarmas | CC BY 4.0 |
+| **MUSAN** | Ruido, música y habla para aumentación y prueba de falsas alarmas | Creative Commons o dominio público, según cada archivo |
 | **Grabaciones propias** (más adelante, opcional) | Las órdenes con nuestras voces, solo como prueba extra | Propia, con consentimiento |
 
 Con ellas construimos **3 datasets propios**:
@@ -397,7 +397,7 @@ Puntos que el documento tiene que cubrir (lo escribe el grupo):
 
 - **Social:** a quién ayuda (movilidad reducida en las manos) y a quién podría fallarle (voces o acentos poco representados, ver 12.1).
 - **Legal:**
-  - Licencias: smbdataset, MSWC y MUSAN son CC BY 4.0 y se citan.
+  - Licencias: smbdataset y MSWC son CC BY 4.0; MUSAN tiene licencias Creative Commons o de dominio público según cada archivo. Todos se citan.
   - El **ROM de Super Mario Bros** tiene derechos de autor: no se sube al repositorio ni a Kaggle; hay que decir cómo se obtiene legalmente para la demo.
   - Las **grabaciones de voz** son datos personales (Ley 29733 de Protección de Datos Personales, Perú): consentimiento por escrito y no se publican.
 - **Ético:** riesgos (que el sistema actúe solo, que ignore órdenes, dependencia) y una medida de mitigación para cada uno (umbral fijado en validación, orden «alto» siempre disponible, etc.).
