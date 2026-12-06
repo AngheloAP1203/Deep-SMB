@@ -45,5 +45,5 @@ está hecho y la sección 6 el orden de lo que falta.
 |---|---|---|
 | smbdataset (Pinto, 2021) | Fotogramas y botones de partidas de Super Mario | CC BY 4.0 |
 | MSWC español | Palabras habladas en español | CC BY 4.0 |
-| MUSAN | Ruido y música para aumentación | CC BY 4.0 |
+| MUSAN | Ruido para aumentación y clase «silencio» | Creative Commons o dominio público, según cada archivo |
 | Grabaciones propias | Las órdenes con nuestras voces | Propia, con consentimiento |
