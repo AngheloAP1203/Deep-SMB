@@ -15,7 +15,7 @@ Una persona con movilidad reducida en las manos dice una orden en español
 | `Plan_y_avance.md` | Plan del proyecto, estado de cada parte, decisiones pendientes y qué sigue |
 
 Los cuadernos están subidos ya ejecutados, así que se pueden leer todas sus tablas y
-figuras sin volver a correrlos. Los datasets que producen (1.31 GB el A, 1.93 GB el C)
+figuras sin volver a correrlos. Los datasets que producen (1.31 GB el A, 2.04 GB el C)
 se quedan en Kaggle; no caben en el repositorio.
 
 ## En Kaggle
