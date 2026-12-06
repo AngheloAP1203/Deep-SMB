@@ -9,7 +9,7 @@ Versión 2 — 5 de diciembre de 2026 · estado actualizado al 6 de diciembre de
 
 ## 1. En una frase
 
-Una persona con movilidad reducida en las manos dice una orden en español («derecha», «salta», «alto»…) y Mario la ejecuta en un emulador de NES. Para eso entrenamos:
+Una persona con movilidad reducida en las manos dice una orden en español («derecha», «arriba», «alto»…) y Mario la ejecuta en un emulador de NES. Para eso entrenamos:
 
 - un **modelo de voz** que reconoce la orden;
 - un **modelo de juego** que aprende de partidas grabadas cómo se juega (y, si llegamos, decide si el salto es corto o largo).
@@ -69,15 +69,18 @@ Con **problema + datos bien hechos (12 puntos) se aprueba**. Por eso el esfuerzo
 | Cuaderno del Dataset A, ejecutado | https://www.kaggle.com/code/angheloap12/paso-1-dataset-a-grupo-9 |
 | Fuente smbdataset subida a Kaggle (pública, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/data-smbros |
 | Dataset A ya procesado, para los cuadernos de los modelos (público, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/smb-dataset-a-grupo9 |
+| Cuaderno del Dataset C, ejecutado | https://www.kaggle.com/code/angheloap12/paso-2-dataset-c-grupo-9 |
+| Dataset C ya procesado (público, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/smb-dataset-c-grupo9 |
 
 **Hecho:**
 
 - **Dataset A** (`Paso1_Dataset_A.ipynb`) ejecutado completo en Kaggle con Save & Run All (versión 4: 3144 s, sin errores; mismos números que la versión 3, con los textos corregidos para que coincidan con las salidas). Salidas principales: 737,134 fotogramas → 280 episodios → 184,176 pasos a 15 Hz; partición por nivel con 21 niveles en train, 5 en val y 6 en test (69.5 / 15.2 / 15.3 % de los pasos); ventanas: train 117,912 · val 1,622 · test 1,622; dataset de 1.31 GB.
 - El cuaderno integra el **Paso 0** (respuesta al profesor sobre los filtros) como su Parte 3, así que `01_Dataset_Derivado_Kaggle.ipynb` **queda retirado**. Ver §10, corrección 2.
+- **Dataset C** (`Paso2_Dataset_C_voz.ipynb`) ejecutado completo en Kaggle (versión 3, 24 min, sin errores). Órdenes elegidas por la celda: alto, derecha, izquierda, arriba (saltar), espera (pausar) y sigue (reanudar). 45,006 clips finales: KWS train 4,760 · val 432 · test 615 (8 clases) y FE train 32,304 · val 2,846 · test 4,049 (100 palabras). Ningún hablante en dos particiones. En test hay pocos clips de mujeres en algunas órdenes («espera» 1, «derecha» 3): el MSWC tiene muy pocos (19 y 38 en total).
 - **nes-py** corre en la laptop (gym-super-mario-bros); se usó para comprobar las direcciones de RAM de la posición de Mario.
 - El Output de la versión 4 está publicado como dataset `smb-dataset-a-grupo9`. Los cuadernos de los modelos lo añaden con **Add Input → Your Work** y leen `dataset_A/frames_84.npy` y `dataset_A/manifiesto_ventanas.csv` sin volver a procesar la fuente.
 
-**Pendiente:** Dataset C (voz), modelos de voz y de juego, documento final, demo y ensayo. Lo que pide la rúbrica oficial y todavía falta está en la §12.
+**Pendiente:** modelos de voz y de juego, documento final, demo y ensayo. Lo que pide la rúbrica oficial y todavía falta está en la §12.
 
 > **Dato que falta y del que depende todo lo demás: la fecha de entrega.** El profesor dijo que publicaría la rúbrica oficial «la siguiente semana» con la fecha. Hasta saberla, el orden de la §6 es una prioridad, no un cronograma. **Alguien tiene que confirmarla esta semana.**
 
@@ -136,18 +139,18 @@ El profesor nombró **F1 y AUC**. La v1 solo tenía F1. Quedan así:
 | Exige el profesor | Dataset A (juego) | Dataset C (voz) | Estado |
 |---|---|---|---|
 | **Fuente confiable** | smbdataset, publicado y citado | MSWC y MUSAN, publicados y citados; grabaciones con consentimiento | hecho |
-| **Transformación real** | PNG sueltos → secuencias de 16 pasos; botones escondidos en el nombre → vector de 8 bits en el orden del emulador | .opus → WAV 16 kHz → log-Mel; segmentar las grabaciones propias cuando las haya | A hecho · C pendiente |
-| **Limpieza** | Se quitan start/select, huecos, pantallas negras y ventanas congeladas, con tabla de cuántas quita cada filtro | Clips saturados, sin voz y duplicados; revisión de 20 clips por palabra en MSWC | A hecho · C pendiente |
-| **Balanceo** | Solo en train: submuestreo de «ningún botón» si supera a la combinación más frecuente (en la corrida no hizo falta: 11,667 < 48,696) + peso por botón en la pérdida | Lotes equilibrados por clase; sobremuestreo de las órdenes con pocos clips | A hecho · C pendiente |
-| **Normalización** | ÷255 y z con media y desviación **solo de train** | Volumen a −20 dBFS; log-Mel estandarizado con stats de train | A hecho · C pendiente |
-| **Redimensionado** | 240×256 → sin marcador → 84×84 en gris | Recorte a 1 s centrado en la voz | A hecho · C pendiente |
-| **Codificación** | Multietiqueta de 8 bits (no 256 clases) | Una clase por orden + desconocido + silencio | A hecho · C pendiente |
+| **Transformación real** | PNG sueltos → secuencias de 16 pasos; botones escondidos en el nombre → vector de 8 bits en el orden del emulador | .opus 48 kHz → float32 → 16 kHz → 1 s exacto → int16 → log-Mel 40×101; la palabra de cada orden se elige por cuántos clips tiene | hecho |
+| **Limpieza** | Se quitan start/select, huecos, pantallas negras y ventanas congeladas, con tabla de cuántas quita cada filtro | Se quitan clips con error, duración distinta de 1 s, silenciosos (< −45 dBFS), saturados y duplicados (MD5), con tabla de cuántos quita cada filtro (894 de 45,471) | hecho |
+| **Balanceo** | Solo en train: submuestreo de «ningún botón» si supera a la combinación más frecuente (en la corrida no hizo falta: 11,667 < 48,696) + peso por botón en la pérdida | Solo en train: peso por clase en la pérdida + peso de muestreo que iguala géneros dentro de cada clase | hecho |
+| **Normalización** | ÷255 y z con media y desviación **solo de train** | Voz a −20 dBFS (pico ≤ 0.99); log-Mel estandarizado por banda con stats de train | hecho |
+| **Redimensionado** | 240×256 → sin marcador → 84×84 en gris | Recorte o relleno a 16,000 muestras (1 s) → log-Mel 40 bandas × 101 tramas | hecho |
+| **Codificación** | Multietiqueta de 8 bits (no 256 clases) | Multiclase con softmax: 6 órdenes + desconocido + silencio | hecho |
 | **Tokenización** | **No aplica, y hay que saber por qué** (ver abajo) | **No aplica** | hecho (explicado) |
 | **Tipo del dato** | Ver tabla de tipos (abajo) | Ver tabla de tipos | hecho |
-| **Aumentación adecuada** | Desplazamiento ±4 px igual en los 16 pasos; borrado de un paso. **Sin volteo** (invierte izquierda y derecha) | Ruido MUSAN, desplazamiento ±100 ms, ganancia ±6 dB, SpecAugment | A hecho · C pendiente |
-| **Partición sin fuga** | **Por nivel**: test solo con niveles nunca vistos. Por episodio solo para comparar cuánto memoriza | Por hablante; MUSAN partido **por archivo** | A hecho · C pendiente |
-| **Prueba de no fuga** | `assert` de que ningún nivel ni episodio está en dos particiones | `assert` por hablante y por archivo de MUSAN | A hecho · C pendiente |
-| **Evidencia** | Tabla de conteos, figura antes/después, distribución de clases, manifiesto CSV, semilla 42 | Lo mismo para audio | A hecho · C pendiente |
+| **Aumentación adecuada** | Desplazamiento ±4 px igual en los 16 pasos; borrado de un paso. **Sin volteo** (invierte izquierda y derecha) | Ruido MUSAN de train (SNR 0–20 dB), desplazamiento ±100 ms, ganancia ±6 dB, SpecAugment. **Sin invertir el audio** | hecho |
+| **Partición sin fuga** | **Por nivel**: test solo con niveles nunca vistos. Por episodio solo para comparar cuánto memoriza | Por hablante, equilibrando cada orden y cada género (las listas oficiales del MSWC comparten hablantes); MUSAN partido **por archivo** | hecho |
+| **Prueba de no fuga** | `assert` de que ningún nivel ni episodio está en dos particiones | `assert` por hablante | hecho |
+| **Evidencia** | Tabla de conteos, figura antes/después, distribución de clases, manifiesto CSV, semilla 42 | Tablas de elección de órdenes, género, partición y limpieza; 4 figuras; manifiesto CSV; hoja de datos; semilla 42 | hecho |
 
 #### Tokenización: por qué no aplica (añadido en la v2)
 
@@ -244,7 +247,7 @@ En cada caso se compara contra **entrenar desde cero**, para mostrar si la trans
 | 1 | Dataset A, Parte 3: **Paso 0 (filtros)** | `Paso1_Dataset_A.ipynb` | hecho |
 | 2 | Dataset A, resto (partición, ventanas, balanceo, aumentación) | `Paso1_Dataset_A.ipynb` | hecho |
 | 3 | Probar nes-py en la laptop | — | hecho |
-| 4 | Dataset C (voz): con **MSWC**; preparado para sumar grabaciones propias como prueba más adelante | `Paso2_Dataset_C_voz.ipynb` | pendiente |
+| 4 | Dataset C (voz): con **MSWC**; preparado para sumar grabaciones propias como prueba más adelante | `Paso2_Dataset_C_voz.ipynb` | hecho |
 | 5 | Modelo de voz: MSWC (muchas palabras) → órdenes → comparación con desde cero | `Paso3_Modelos.ipynb` | pendiente **son los 2 pts de FE/FT** |
 | 6 | Modelo de juego + tabla de arquitectura + hiperparámetros + resultados | `Paso3_Modelos.ipynb` | pendiente |
 | 7 | Dataset B + cabeza de salto | `Paso4_Dataset_B_salto.ipynb` | pendiente si hay tiempo |
@@ -256,11 +259,11 @@ En cada caso se compara contra **entrenar desde cero**, para mostrar si la trans
 
 ## 7. Decisiones que el grupo tiene que aprobar
 
-1. **Las órdenes de voz.** Las propone el Dataset A a partir de los datos. Lo más probable son **4 a 6** (derecha, izquierda, salta, alto, más «corre» y «pausa» como control), **no 8**. Propuesta: corregir el documento al número real en lugar de inventar órdenes.
+1. **Las órdenes de voz.** Las propone el Dataset A a partir de los datos. Quedaron **6**: alto, derecha, izquierda y arriba (saltar) salen de los datos; espera y sigue (pausar y reanudar con start) son de control, **no 8**. La palabra de cada acción es la que más clips tiene en el MSWC (Dataset C, Parte 2): «salta» tenía 61 clips, «arriba» 192; «pausa» 6, «espera» 113. Propuesta: corregir el documento al número real en lugar de inventar órdenes.
 2. **Voces. Decidido (6 dic 2026): de momento no podemos grabar; se avanza solo con MSWC.** Entrenamiento, ajuste y prueba salen del MSWC (prueba con hablantes que el modelo nunca oyó). Más adelante, si hay tiempo, cada uno graba 10 repeticiones de cada orden y se usan solo como prueba extra con nuestras voces. Si no, el acento peruano queda como limitación.
-3. **El botón B** (pulsado casi siempre). Mantenerlo como uno de los 8 botones con su peso, o quitarlo y manejarlo con la orden «corre».
+3. **El botón B** (pulsado casi siempre). Mantenerlo como uno de los 8 botones con su peso, o quitarlo de la predicción. Decidido para la demo: B queda pulsado siempre y no lleva orden de voz.
 4. **Normalización de las imágenes.** Global de train o por fotograma. La figura del Dataset A ayuda; si no está claro, se comparan las dos en validación.
-5. **El salto adaptativo.** Si no hay tiempo, la orden «salta» usa un pulso de duración fija (que además es la línea base) y se dice así. No se promete en la demo algo que no esté hecho.
+5. **El salto adaptativo.** Si no hay tiempo, la orden de saltar («arriba») usa un pulso de duración fija (que además es la línea base) y se dice así. No se promete en la demo algo que no esté hecho.
 6. **El modelo 1-A (autoencoder + k-means).** Propuesta: **recortarlo**. El modelo de juego se entrena directamente con los botones. Menos modelos, mejor defendidos.
 7. **Umbral de la sigmoide:** se fija en validación, no en 0.5 por costumbre.
 8. **Reparto de la exposición:** quién explica cada parte. Cada tema necesita un dueño, no dos.
@@ -339,7 +342,7 @@ Las tablas de prevalencia, combinaciones y acciones, y las tres líneas de las �
 
 **Decisiones que tienen que escribir ustedes, con estos números:**
 1. **Las órdenes finales.** Si los datos dan 4 o 5 órdenes y el documento promete 8, se corrige el documento: no se rellenan órdenes para llegar a 8.
-2. **El botón B.** Está pulsado casi siempre. Opciones: mantenerlo como uno de los 8 bits con su peso en la pérdida, o quitarlo de la predicción y manejarlo con la orden «corre». Escriban cuál y por qué.
+2. **El botón B.** Está pulsado casi siempre. Opciones: mantenerlo como uno de los 8 bits con su peso en la pérdida, o quitarlo de la predicción (en la demo queda pulsado siempre, sin orden de voz). Escriban cuál y por qué.
 
 ### 11.6 · Punto de control 8
 La tabla de balanceo, la línea de μ y σ, y la figura `P8_intensidad_por_nivel.png`.
@@ -381,7 +384,7 @@ La entrega se califica en la plataforma con **3 criterios que suman 20 puntos**.
 
 ### 12.1 Sesgo y equidad (CE3_CD1)
 
-- **Voz por género.** Conteo previo de las listas oficiales del MSWC en español (a confirmar en el cuaderno del Dataset C): «alto» 91 clips de mujeres frente a 219 de hombres; «derecha» 38 frente a 87; «corre» 12 frente a 70. En todo el español del MSWC, 52 % de los clips son de hombres y 23 % de mujeres (el resto sin dato).
+- **Voz por género.** Conteo previo de las listas oficiales del MSWC en español (confirmado en el cuaderno del Dataset C, Parte 2): «alto» 91 clips de mujeres frente a 219 de hombres; «derecha» 38 frente a 87; «arriba» 37 frente a 120; «espera» 19 frente a 70; «sigue» 106 frente a 222. En todo el español del MSWC, 52 % de los clips son de hombres y 23 % de mujeres (el resto sin dato).
   - Medir: tasa de falso rechazo y falsas alarmas **por género** en test.
   - Mitigar y medir de nuevo: equilibrar por género en el entrenamiento (sobremuestreo o pesos por género).
   - El MSWC no trae acento; se dice como limitación (la demo es con voces peruanas).
