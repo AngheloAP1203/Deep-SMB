@@ -11,7 +11,8 @@ Una persona con movilidad reducida en las manos dice una orden en español
 |---|---|
 | `Paso1_Dataset_A.ipynb` | Construcción del Dataset A (secuencias de juego) a partir de smbdataset |
 | `Paso2_Dataset_C_voz.ipynb` | Construcción del Dataset C (órdenes de voz) a partir del MSWC español y del ruido de MUSAN |
-| `figuras/` | Las figuras que generan los cuadernos: `P*` del Dataset A y `C*` del Dataset C (las mismas que se ven dentro de ellos) |
+| `Paso3_Modelo_voz.ipynb` | Modelo de voz: pre-entrenamiento con 100 palabras del MSWC y comparación de desde cero, feature extraction y fine-tuning en las órdenes |
+| `figuras/` | Las figuras que generan los cuadernos: `P*` del Dataset A, `C*` del Dataset C y `V*` del modelo de voz (las mismas que se ven dentro de ellos) |
 | `Plan_y_avance.md` | Plan del proyecto, estado de cada parte, decisiones pendientes y qué sigue |
 
 Los cuadernos están subidos ya ejecutados, así que se pueden leer todas sus tablas y
@@ -27,6 +28,7 @@ se quedan en Kaggle; no caben en el repositorio.
 | Dataset A ya procesado (salida del cuaderno, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/smb-dataset-a-grupo9 |
 | Cuaderno del Dataset C, ejecutado | https://www.kaggle.com/code/angheloap12/paso-2-dataset-c-grupo-9 |
 | Dataset C ya procesado (salida del cuaderno, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/smb-dataset-c-grupo9 |
+| Cuaderno del modelo de voz, ejecutado (su Output tiene `modelo_voz.pt`) | https://www.kaggle.com/code/angheloap12/paso-3-modelo-de-voz-grupo-9 |
 
 Para continuar el trabajo, empezar por `Plan_y_avance.md`: la sección 3 dice qué
 está hecho y la sección 6 el orden de lo que falta.
@@ -51,6 +53,13 @@ está hecho y la sección 6 el orden de lo que falta.
 3. **Accelerator: None**.
 4. **Save Version → Save & Run All** (unos 25 minutos; casi todo es la descarga).
 5. **Output → New Dataset**, igual que con el A.
+
+**Modelo de voz**
+
+1. En Kaggle: **File → Import Notebook** y subir `Paso3_Modelo_voz.ipynb`.
+2. **Add Input**: `smb-dataset-c-grupo9`.
+3. **Accelerator: GPU T4**. **Internet** no hace falta.
+4. **Save Version → Save & Run All** (unos 8 minutos con GPU).
 
 ## Fuentes de datos
 

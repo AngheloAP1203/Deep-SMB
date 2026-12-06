@@ -71,16 +71,18 @@ Con **problema + datos bien hechos (12 puntos) se aprueba**. Por eso el esfuerzo
 | Dataset A ya procesado, para los cuadernos de los modelos (público, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/smb-dataset-a-grupo9 |
 | Cuaderno del Dataset C, ejecutado | https://www.kaggle.com/code/angheloap12/paso-2-dataset-c-grupo-9 |
 | Dataset C ya procesado (público, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/smb-dataset-c-grupo9 |
+| Cuaderno del modelo de voz, ejecutado (público; su Output tiene `modelo_voz.pt`) | https://www.kaggle.com/code/angheloap12/paso-3-modelo-de-voz-grupo-9 |
 
 **Hecho:**
 
 - **Dataset A** (`Paso1_Dataset_A.ipynb`) ejecutado completo en Kaggle con Save & Run All (versión 5: 3580 s, sin errores; mismos números que las versiones 3 y 4; solo cambian las palabras de las órdenes). Salidas principales: 737,134 fotogramas → 280 episodios → 184,176 pasos a 15 Hz; partición por nivel con 21 niveles en train, 5 en val y 6 en test (69.5 / 15.2 / 15.3 % de los pasos); ventanas: train 117,912 · val 1,622 · test 1,622; dataset de 1.31 GB.
 - El cuaderno integra el **Paso 0** (respuesta al profesor sobre los filtros) como su Parte 3, así que `01_Dataset_Derivado_Kaggle.ipynb` **queda retirado**. Ver §10, corrección 2.
 - **Dataset C** (`Paso2_Dataset_C_voz.ipynb`) ejecutado completo en Kaggle (versión 4, 1589 s, sin errores; la versión 4 corrige los pesos de muestreo para que solo igualen mujeres y hombres dentro de cada orden, y guarda ruido MUSAN aparte para val y test). Órdenes elegidas por la celda: alto, derecha, izquierda, arriba (saltar), espera (pausar) y sigue (reanudar). 45,006 clips finales: KWS train 4,760 · val 432 · test 615 (8 clases) y FE train 32,304 · val 2,846 · test 4,049 (100 palabras). Ningún hablante en dos particiones. En test hay pocos clips de mujeres en algunas órdenes («espera» 1, «derecha» 3): el MSWC tiene muy pocos (19 y 38 en total).
+- **Modelo de voz** (`Paso3_Modelo_voz.ipynb`) ejecutado completo en Kaggle con GPU T4 (versión 1, 497 s, sin errores). CNN de 583,336 parámetros (2.33 MB). Pre-entrenamiento con 100 palabras: exactitud 0.882 en val y 0.889 en test. En las órdenes, F1 macro en val: desde cero 0.904, FE 0.805, FT 0.906; se elige FT. En test (una sola vez, con el umbral τ = 0.8 elegido en val) FT da F1 macro 0.927 limpio, 0.927 con ruido a 10 dB y 0.895 a 0 dB; falsas alarmas 0.040 y falso rechazo 0.056 en limpio (desde cero: F1 0.849 · 0.764 · 0.645; FE: 0.873 · 0.850 · 0.758). Falso rechazo por género en test con FT: mujeres 0.081 (37 clips), hombres 0.033 (90 clips); sin el equilibrio por género: 0.027 y 0.033. Latencia en CPU de Kaggle (1 hilo): 7.1 ms por clip. La interpretación la escribe el grupo.
 - **nes-py** corre en la laptop (gym-super-mario-bros); se usó para comprobar las direcciones de RAM de la posición de Mario.
 - El Output de la versión 5 está publicado como dataset `smb-dataset-a-grupo9`. Los cuadernos de los modelos lo añaden con **Add Input → Your Work** y leen `dataset_A/frames_84.npy` y `dataset_A/manifiesto_ventanas.csv` sin volver a procesar la fuente.
 
-**Pendiente:** modelos de voz y de juego, documento final, demo y ensayo. Lo que pide la rúbrica oficial y todavía falta está en la §12.
+**Pendiente:** modelo de juego, documento final, demo y ensayo. Lo que pide la rúbrica oficial y todavía falta está en la §12.
 
 > **Dato que falta y del que depende todo lo demás: la fecha de entrega.** El profesor dijo que publicaría la rúbrica oficial «la siguiente semana» con la fecha. Hasta saberla, el orden de la §6 es una prioridad, no un cronograma. **Alguien tiene que confirmarla esta semana.**
 
@@ -207,7 +209,7 @@ Y hay que poder responder, sin leer: por qué la CNN reduce 84×84 a 7×7 antes 
 
 | Dónde | Feature extraction | Fine-tuning | Estado |
 |---|---|---|---|
-| **Voz (garantizado)** | Entrenar con MSWC (miles de voces) | Ajustar a las órdenes con sus clips del MSWC, tasa de aprendizaje más baja (las grabaciones propias, si llegan, solo como prueba) | pendiente |
+| **Voz (garantizado)** | Entrenar con MSWC (miles de voces) | Ajustar a las órdenes con sus clips del MSWC, tasa de aprendizaje más baja (las grabaciones propias, si llegan, solo como prueba) | hecho (`Paso3_Modelo_voz.ipynb`, Partes 5 y 6; comparado con desde cero) |
 | Juego → salto (opcional) | GRU congelada, solo se entrena la cabeza | Descongelar la GRU con tasa baja | pendiente |
 
 En cada caso se compara contra **entrenar desde cero**, para mostrar si la transferencia aporta. Sin esa comparación, no se puede sustentar que sirvió.
@@ -248,9 +250,9 @@ En cada caso se compara contra **entrenar desde cero**, para mostrar si la trans
 | 2 | Dataset A, resto (partición, ventanas, balanceo, aumentación) | `Paso1_Dataset_A.ipynb` | hecho |
 | 3 | Probar nes-py en la laptop | — | hecho |
 | 4 | Dataset C (voz): con **MSWC**; preparado para sumar grabaciones propias como prueba más adelante | `Paso2_Dataset_C_voz.ipynb` | hecho |
-| 5 | Modelo de voz: MSWC (muchas palabras) → órdenes → comparación con desde cero | `Paso3_Modelos.ipynb` | pendiente **son los 2 pts de FE/FT** |
-| 6 | Modelo de juego + tabla de arquitectura + hiperparámetros + resultados | `Paso3_Modelos.ipynb` | pendiente |
-| 7 | Dataset B + cabeza de salto | `Paso4_Dataset_B_salto.ipynb` | pendiente si hay tiempo |
+| 5 | Modelo de voz: MSWC (muchas palabras) → órdenes → comparación con desde cero | `Paso3_Modelo_voz.ipynb` | hecho (falta que el grupo escriba la interpretación) |
+| 6 | Modelo de juego + tabla de arquitectura + hiperparámetros + resultados | `Paso4_Modelo_juego.ipynb` | pendiente |
+| 7 | Dataset B + cabeza de salto | `Paso5_Dataset_B_salto.ipynb` | pendiente si hay tiempo |
 | 8 | Documento final, demo y ensayo de defensa | — | pendiente |
 
 **Fuera del alcance** (y lo decimos nosotros, no esperamos a que lo pregunte): despliegue, MLOps, servicio web, otros juegos de NES, órdenes nuevas con pocos ejemplos, modelo 1-A de autoencoder + k-means.
