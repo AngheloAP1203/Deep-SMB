@@ -10,6 +10,7 @@ Una persona con movilidad reducida en las manos dice una orden en español
 | Archivo | Qué es |
 |---|---|
 | `Paso1_Dataset_A.ipynb` | Construcción del Dataset A (secuencias de juego) a partir de smbdataset |
+| `figuras/` | Las 5 figuras que genera el cuaderno (las mismas que se ven dentro de él) |
 | `Plan_y_avance.md` | Plan del proyecto, estado de cada parte, decisiones pendientes y qué sigue |
 
 El cuaderno está subido ya ejecutado, así que se pueden leer todas sus tablas y
@@ -22,6 +23,7 @@ no cabe en el repositorio.
 |---|---|
 | Cuaderno del Dataset A, ejecutado | https://www.kaggle.com/code/angheloap12/paso-1-dataset-a-grupo-9 |
 | Fuente smbdataset (copia para usar como Input, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/data-smbros |
+| Dataset A ya procesado (salida del cuaderno, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/smb-dataset-a-grupo9 |
 
 Para continuar el trabajo, empezar por `Plan_y_avance.md`: la sección 3 dice qué
 está hecho y la sección 6 el orden de lo que falta.

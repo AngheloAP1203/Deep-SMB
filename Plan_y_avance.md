@@ -68,14 +68,14 @@ Con **problema + datos bien hechos (12 puntos) se aprueba**. Por eso el esfuerzo
 | Código y documentos | https://github.com/AngheloAP1203/Deep-SMB |
 | Cuaderno del Dataset A, ejecutado | https://www.kaggle.com/code/angheloap12/paso-1-dataset-a-grupo-9 |
 | Fuente smbdataset subida a Kaggle (pública, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/data-smbros |
+| Dataset A ya procesado, para los cuadernos de los modelos (público, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/smb-dataset-a-grupo9 |
 
 **Hecho:**
 
-- **Dataset A** (`Paso1_Dataset_A.ipynb`) ejecutado completo en Kaggle con Save & Run All (versión 3: 7791 s, sin errores). Salidas principales: 737,134 fotogramas → 280 episodios → 184,176 pasos a 15 Hz; partición por nivel con 21 niveles en train, 5 en val y 6 en test (69.5 / 15.2 / 15.3 % de los pasos); ventanas: train 117,912 · val 1,622 · test 1,622; dataset de 1.31 GB.
+- **Dataset A** (`Paso1_Dataset_A.ipynb`) ejecutado completo en Kaggle con Save & Run All (versión 4: 3144 s, sin errores; mismos números que la versión 3, con los textos corregidos para que coincidan con las salidas). Salidas principales: 737,134 fotogramas → 280 episodios → 184,176 pasos a 15 Hz; partición por nivel con 21 niveles en train, 5 en val y 6 en test (69.5 / 15.2 / 15.3 % de los pasos); ventanas: train 117,912 · val 1,622 · test 1,622; dataset de 1.31 GB.
 - El cuaderno integra el **Paso 0** (respuesta al profesor sobre los filtros) como su Parte 3, así que `01_Dataset_Derivado_Kaggle.ipynb` **queda retirado**. Ver §10, corrección 2.
 - **nes-py** corre en la laptop (gym-super-mario-bros); se usó para comprobar las direcciones de RAM de la posición de Mario.
-
-**En curso:** versión 4 del cuaderno en Kaggle, con los textos corregidos para que coincidan con sus salidas. Al terminar, su Output se publica como dataset `smb-dataset-a-grupo9` para los cuadernos de los modelos.
+- El Output de la versión 4 está publicado como dataset `smb-dataset-a-grupo9`. Los cuadernos de los modelos lo añaden con **Add Input → Your Work** y leen `dataset_A/frames_84.npy` y `dataset_A/manifiesto_ventanas.csv` sin volver a procesar la fuente.
 
 **Pendiente:** Dataset C (voz), modelos de voz y de juego, documento final, demo y ensayo.
 
