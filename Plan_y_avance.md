@@ -186,7 +186,7 @@ pendiente Falta correr la Parte 3 y escribir la conclusión. **Esto responde a u
 
 | Modelo | Capas | Por qué esas capas | Estado |
 |---|---|---|---|
-| Voz | CNN de 4 bloques sobre log-Mel | El espectrograma es una imagen de tiempo × frecuencia | pendiente |
+| Voz | CNN de 4 bloques sobre log-Mel | El espectrograma es una imagen de tiempo × frecuencia | hecho (`Paso3_Modelo_voz.ipynb`, Parte 4) |
 | Juego | CNN + GRU | La CNN ve cada imagen; la GRU recuerda lo que pasó en los 16 pasos | pendiente |
 | Salto (si hay tiempo) | La misma GRU + cabeza de 3 salidas | Reutiliza lo aprendido | pendiente |
 
@@ -220,13 +220,13 @@ En cada caso se compara contra **entrenar desde cero**, para mostrar si la trans
 
 | Qué | Estado |
 |---|---|
-| **Tabla de hiperparámetros** con el porqué de cada valor (pérdida, optimizador, tasa de aprendizaje, lote, épocas, umbral, dropout) | pendiente |
-| Curvas de pérdida train/validación con early stopping | pendiente |
-| Líneas base: persistencia («repetir el último botón») para el juego; sin fine-tuning y sin ruido para la voz | pendiente |
-| Ajustes solo con validación; **test una sola vez al final** | pendiente |
-| **Umbral de la sigmoide elegido en validación**, con el valor reportado | pendiente |
-| Latencia de toda la cadena en ms (meta ≤ 300 ms desde que termina la palabra) | pendiente |
-| Cada resultado con su interpretación, escrita por nosotros | pendiente |
+| **Tabla de hiperparámetros** con el porqué de cada valor (pérdida, optimizador, tasa de aprendizaje, lote, épocas, umbral, dropout) | voz hecho · juego pendiente |
+| Curvas de pérdida train/validación con early stopping | voz hecho · juego pendiente |
+| Líneas base: persistencia («repetir el último botón») para el juego; sin fine-tuning y sin ruido para la voz | voz hecho (desde cero, FE y FT; test con y sin ruido) · juego pendiente |
+| Ajustes solo con validación; **test una sola vez al final** | voz hecho · juego pendiente |
+| **Umbral de la sigmoide elegido en validación**, con el valor reportado | voz hecho (umbral de confianza τ = 0.8) · juego pendiente |
+| Latencia de toda la cadena en ms (meta ≤ 300 ms desde que termina la palabra) | modelo de voz solo: 7.1 ms en CPU de Kaggle · cadena completa pendiente |
+| Cada resultado con su interpretación, escrita por nosotros | voz hecho (borrador para que el grupo lo revise) · juego pendiente |
 
 Él dijo que tendría «algún modelo de referencia» para debatir en clase. Las líneas base son la defensa: si nuestro modelo no le gana a «repetir el último botón», hay que decirlo nosotros antes de que lo diga él.
 
