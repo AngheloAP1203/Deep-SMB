@@ -77,7 +77,7 @@ Con **problema + datos bien hechos (12 puntos) se aprueba**. Por eso el esfuerzo
 - **nes-py** corre en la laptop (gym-super-mario-bros); se usó para comprobar las direcciones de RAM de la posición de Mario.
 - El Output de la versión 4 está publicado como dataset `smb-dataset-a-grupo9`. Los cuadernos de los modelos lo añaden con **Add Input → Your Work** y leen `dataset_A/frames_84.npy` y `dataset_A/manifiesto_ventanas.csv` sin volver a procesar la fuente.
 
-**Pendiente:** Dataset C (voz), modelos de voz y de juego, documento final, demo y ensayo.
+**Pendiente:** Dataset C (voz), modelos de voz y de juego, documento final, demo y ensayo. Lo que pide la rúbrica oficial y todavía falta está en la §12.
 
 > **Dato que falta y del que depende todo lo demás: la fecha de entrega.** El profesor dijo que publicaría la rúbrica oficial «la siguiente semana» con la fecha. Hasta saberla, el orden de la §6 es una prioridad, no un cronograma. **Alguien tiene que confirmarla esta semana.**
 
@@ -366,3 +366,39 @@ La salida de la celda de guardado (tamaño y volumen) y la figura `P10_antes_des
 - Se corrigieron frases del cuaderno que no coincidían con sus salidas: rango de y, tiempo de la Parte 4, submuestreo de «nada» (no se aplicó: 11,667 < 48,696), estadístico de val (ahora sobre 200 ventanas por partición), hoja de datos. Se vuelve a ejecutar en Kaggle para que texto, código y salidas sean de la misma corrida.
 - `LEEME_Kaggle.md` sale del repositorio público (tenía instrucciones viejas); los pasos para correrlo están en el README.
 
+
+---
+
+## 12. Rúbrica oficial de la plataforma (vista el 6 dic 2026)
+
+La entrega se califica en la plataforma con **3 criterios que suman 20 puntos**. Lo que el profesor dijo en clase (§2) se toma como el detalle de cómo evalúa dentro de estos tres.
+
+| Criterio | Pts | Qué pide | Qué hay hoy | Qué falta |
+|---|---|---|---|---|
+| **CE3_CD1** | 10 | Seleccionar, adaptar e implementar redes profundas (CNN, LSTM, GRU o Transformers), optimizar el rendimiento y justificar estándares éticos: evitar sesgos, garantizar equidad, uso eficiente de recursos | Dataset A listo y sin fuga; arquitecturas planeadas (§5.3) | Entrenar los modelos; **medir sesgos y eficiencia** (12.1 y 12.2) |
+| **AG-C1** | 5 | Evaluar el impacto social, legal y ético, proponer medidas de mitigación y justificar la alineación con el desarrollo sostenible y la equidad en contextos locales y globales | Motivación de accesibilidad (§1); licencias CC BY 4.0 citadas | Sección de impacto, legal y ODS (12.3) |
+| **AG-C11** | 5 | Usar PyTorch para construir, entrenar y validar; evaluar limitaciones y rendimiento; ajustar hiperparámetros; experimentación reproducible | `Dataset` de PyTorch, semilla 42, cuaderno público en Kaggle con su Output, código en GitHub, hoja de datos | Búsqueda de hiperparámetros en validación, curvas, métricas, sección de limitaciones con números (§5.5) |
+
+### 12.1 Sesgo y equidad (CE3_CD1)
+
+- **Voz por género.** Conteo previo de las listas oficiales del MSWC en español (a confirmar en el cuaderno del Dataset C): «alto» 91 clips de mujeres frente a 219 de hombres; «derecha» 38 frente a 87; «corre» 12 frente a 70. En todo el español del MSWC, 52 % de los clips son de hombres y 23 % de mujeres (el resto sin dato).
+  - Medir: tasa de falso rechazo y falsas alarmas **por género** en test.
+  - Mitigar y medir de nuevo: equilibrar por género en el entrenamiento; incluir voces femeninas en las grabaciones propias.
+  - El MSWC no trae acento; se dice como limitación (la demo es con voces peruanas).
+- **Juego.** Un solo jugador grabó todo smbdataset; el modelo imita su estilo. Se dice como limitación; la partición por nivel mide al menos si generaliza a niveles nuevos.
+
+### 12.2 Uso eficiente de recursos (CE3_CD1)
+
+Medir y reportar para cada modelo: número de parámetros, tamaño en disco, tiempo de entrenamiento y hardware, y **latencia en CPU** de la cadena completa (meta de §5.5: ≤ 300 ms). Justificar por qué no se usa un modelo más grande (por ejemplo Whisper, §5.2).
+
+### 12.3 Impacto, legal y desarrollo sostenible (AG-C1)
+
+Puntos que el documento tiene que cubrir (lo escribe el grupo):
+
+- **Social:** a quién ayuda (movilidad reducida en las manos) y a quién podría fallarle (voces o acentos poco representados, ver 12.1).
+- **Legal:**
+  - Licencias: smbdataset, MSWC y MUSAN son CC BY 4.0 y se citan.
+  - El **ROM de Super Mario Bros** tiene derechos de autor: no se sube al repositorio ni a Kaggle; hay que decir cómo se obtiene legalmente para la demo.
+  - Las **grabaciones de voz** son datos personales (Ley 29733 de Protección de Datos Personales, Perú): consentimiento por escrito y no se publican.
+- **Ético:** riesgos (que el sistema actúe solo, que ignore órdenes, dependencia) y una medida de mitigación para cada uno (umbral fijado en validación, orden «alto» siempre disponible, etc.).
+- **Desarrollo sostenible y equidad:** ODS con los que se alinea (por ejemplo, ODS 10, reducción de las desigualdades, por la accesibilidad), en el contexto local (Perú) y global.
