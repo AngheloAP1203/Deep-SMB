@@ -90,7 +90,7 @@ Con **problema + datos bien hechos (12 puntos) se aprueba**. Por eso el esfuerzo
 | **smbdataset** | Partidas de Super Mario: fotogramas + botones pulsados | CC BY 4.0 |
 | **MSWC español** | Palabras habladas en español, miles de hablantes | CC BY 4.0 |
 | **MUSAN** | Ruido, música y habla para aumentación y prueba de falsas alarmas | CC BY 4.0 |
-| **Grabaciones propias** | Las órdenes con nuestras voces | Propia, con consentimiento |
+| **Grabaciones propias** (más adelante, opcional) | Las órdenes con nuestras voces, solo como prueba extra | Propia, con consentimiento |
 
 Con ellas construimos **3 datasets propios**:
 
@@ -136,9 +136,9 @@ El profesor nombró **F1 y AUC**. La v1 solo tenía F1. Quedan así:
 | Exige el profesor | Dataset A (juego) | Dataset C (voz) | Estado |
 |---|---|---|---|
 | **Fuente confiable** | smbdataset, publicado y citado | MSWC y MUSAN, publicados y citados; grabaciones con consentimiento | hecho |
-| **Transformación real** | PNG sueltos → secuencias de 16 pasos; botones escondidos en el nombre → vector de 8 bits en el orden del emulador | .opus → WAV 16 kHz → log-Mel; segmentar nuestras grabaciones | A hecho · C pendiente |
+| **Transformación real** | PNG sueltos → secuencias de 16 pasos; botones escondidos en el nombre → vector de 8 bits en el orden del emulador | .opus → WAV 16 kHz → log-Mel; segmentar las grabaciones propias cuando las haya | A hecho · C pendiente |
 | **Limpieza** | Se quitan start/select, huecos, pantallas negras y ventanas congeladas, con tabla de cuántas quita cada filtro | Clips saturados, sin voz y duplicados; revisión de 20 clips por palabra en MSWC | A hecho · C pendiente |
-| **Balanceo** | Solo en train: submuestreo de «ningún botón» si supera a la combinación más frecuente (en la corrida no hizo falta: 11,667 < 48,696) + peso por botón en la pérdida | Lotes equilibrados por clase; sobremuestreo de nuestras grabaciones | A hecho · C pendiente |
+| **Balanceo** | Solo en train: submuestreo de «ningún botón» si supera a la combinación más frecuente (en la corrida no hizo falta: 11,667 < 48,696) + peso por botón en la pérdida | Lotes equilibrados por clase; sobremuestreo de las órdenes con pocos clips | A hecho · C pendiente |
 | **Normalización** | ÷255 y z con media y desviación **solo de train** | Volumen a −20 dBFS; log-Mel estandarizado con stats de train | A hecho · C pendiente |
 | **Redimensionado** | 240×256 → sin marcador → 84×84 en gris | Recorte a 1 s centrado en la voz | A hecho · C pendiente |
 | **Codificación** | Multietiqueta de 8 bits (no 256 clases) | Una clase por orden + desconocido + silencio | A hecho · C pendiente |
@@ -204,12 +204,12 @@ Y hay que poder responder, sin leer: por qué la CNN reduce 84×84 a 7×7 antes 
 
 | Dónde | Feature extraction | Fine-tuning | Estado |
 |---|---|---|---|
-| **Voz (garantizado)** | Entrenar con MSWC (miles de voces) | Ajustar con nuestras grabaciones, tasa de aprendizaje más baja | pendiente |
+| **Voz (garantizado)** | Entrenar con MSWC (miles de voces) | Ajustar a las órdenes con sus clips del MSWC, tasa de aprendizaje más baja (las grabaciones propias, si llegan, solo como prueba) | pendiente |
 | Juego → salto (opcional) | GRU congelada, solo se entrena la cabeza | Descongelar la GRU con tasa baja | pendiente |
 
 En cada caso se compara contra **entrenar desde cero**, para mostrar si la transferencia aporta. Sin esa comparación, no se puede sustentar que sirvió.
 
-> **Riesgo que la v1 no decía:** la decisión 6 recorta el modelo 1-A y la decisión 5 permite recortar el salto adaptativo. Si se recortan los dos, **el feature extraction y el fine-tuning quedarían solo en la voz**. Por eso la cadena MSWC → nuestras voces **no es negociable** y se hace temprano, no al final. Son 2 puntos que dependen de un solo experimento.
+> **Riesgo que la v1 no decía:** la decisión 6 recorta el modelo 1-A y la decisión 5 permite recortar el salto adaptativo. Si se recortan los dos, **el feature extraction y el fine-tuning quedarían solo en la voz**. Por eso la cadena MSWC (muchas palabras) → órdenes **no es negociable** y se hace temprano, no al final. Son 2 puntos que dependen de un solo experimento.
 
 ### 5.5 Entrenamiento y evaluación (2 pts)
 
@@ -244,8 +244,8 @@ En cada caso se compara contra **entrenar desde cero**, para mostrar si la trans
 | 1 | Dataset A, Parte 3: **Paso 0 (filtros)** | `Paso1_Dataset_A.ipynb` | hecho |
 | 2 | Dataset A, resto (partición, ventanas, balanceo, aumentación) | `Paso1_Dataset_A.ipynb` | hecho |
 | 3 | Probar nes-py en la laptop | — | hecho |
-| 4 | Dataset C (voz): ahora con **1 voz**, preparado para sumar **1 voz más** | `Paso2_Dataset_C_voz.ipynb` | pendiente |
-| 5 | Modelo de voz: MSWC → nuestras voces → comparación con desde cero | `Paso3_Modelos.ipynb` | pendiente **son los 2 pts de FE/FT** |
+| 4 | Dataset C (voz): con **MSWC**; preparado para sumar grabaciones propias como prueba más adelante | `Paso2_Dataset_C_voz.ipynb` | pendiente |
+| 5 | Modelo de voz: MSWC (muchas palabras) → órdenes → comparación con desde cero | `Paso3_Modelos.ipynb` | pendiente **son los 2 pts de FE/FT** |
 | 6 | Modelo de juego + tabla de arquitectura + hiperparámetros + resultados | `Paso3_Modelos.ipynb` | pendiente |
 | 7 | Dataset B + cabeza de salto | `Paso4_Dataset_B_salto.ipynb` | pendiente si hay tiempo |
 | 8 | Documento final, demo y ensayo de defensa | — | pendiente |
@@ -257,7 +257,7 @@ En cada caso se compara contra **entrenar desde cero**, para mostrar si la trans
 ## 7. Decisiones que el grupo tiene que aprobar
 
 1. **Las órdenes de voz.** Las propone el Dataset A a partir de los datos. Lo más probable son **4 a 6** (derecha, izquierda, salta, alto, más «corre» y «pausa» como control), **no 8**. Propuesta: corregir el documento al número real en lugar de inventar órdenes.
-2. **Voces.** Ahora una (Anghelo); después **una más**. Con dos voces, cada una queda una vez como prueba y la otra como ajuste. La prueba con miles de voces desconocidas la da MSWC. Propuesta: aceptar y decirlo como limitación.
+2. **Voces. Decidido (6 dic 2026): de momento no podemos grabar; se avanza solo con MSWC.** Entrenamiento, ajuste y prueba salen del MSWC (prueba con hablantes que el modelo nunca oyó). Más adelante, si hay tiempo, cada uno graba 10 repeticiones de cada orden y se usan solo como prueba extra con nuestras voces. Si no, el acento peruano queda como limitación.
 3. **El botón B** (pulsado casi siempre). Mantenerlo como uno de los 8 botones con su peso, o quitarlo y manejarlo con la orden «corre».
 4. **Normalización de las imágenes.** Global de train o por fotograma. La figura del Dataset A ayuda; si no está claro, se comparan las dos en validación.
 5. **El salto adaptativo.** Si no hay tiempo, la orden «salta» usa un pulso de duración fija (que además es la línea base) y se dice así. No se promete en la demo algo que no esté hecho.
@@ -283,8 +283,8 @@ En cada caso se compara contra **entrenar desde cero**, para mostrar si la trans
 | **¿Por qué AUC además de F1?** | El AUC no depende del umbral, así que separa la calidad del modelo de dónde cortamos |
 | **Describa su arquitectura** | Tabla capa por capa con formas y parámetros; por qué cada kernel y cada stride |
 | ¿Por qué GRU? | Recuerda la secuencia; menos parámetros que LSTM. Si no lo comparamos, lo decimos |
-| ¿Dónde está el feature extraction y dónde el fine-tuning? | Voz: entrenar con MSWC (FE) y ajustar con nuestras voces (FT), comparado contra desde cero |
-| ¿Cómo saben que funciona con otra voz? | Una voz del grupo reservada para prueba + test de MSWC con hablantes que el modelo no oyó |
+| ¿Dónde está el feature extraction y dónde el fine-tuning? | Voz: entrenar con muchas palabras del MSWC (FE) y ajustar a las órdenes (FT), comparado contra desde cero |
+| ¿Cómo saben que funciona con otra voz? | Test de MSWC con hablantes que el modelo no oyó; nuestras voces solo si llegamos a grabarlas |
 | ¿Por qué el % de bordes no bajaba? | Era relativo al máximo de la misma imagen; lo cambiamos por medidas absolutas (Dataset A, Parte 3) |
 | ¿Por qué solo un jugador? | Limitación del dataset; lo compensamos probando en niveles no vistos |
 | ¿Qué pasa si le quitan una capa a la CNN? | Hay que poder contestarlo, aunque sea razonando: menos capacidad, campo receptivo más chico |
@@ -383,7 +383,7 @@ La entrega se califica en la plataforma con **3 criterios que suman 20 puntos**.
 
 - **Voz por género.** Conteo previo de las listas oficiales del MSWC en español (a confirmar en el cuaderno del Dataset C): «alto» 91 clips de mujeres frente a 219 de hombres; «derecha» 38 frente a 87; «corre» 12 frente a 70. En todo el español del MSWC, 52 % de los clips son de hombres y 23 % de mujeres (el resto sin dato).
   - Medir: tasa de falso rechazo y falsas alarmas **por género** en test.
-  - Mitigar y medir de nuevo: equilibrar por género en el entrenamiento; incluir voces femeninas en las grabaciones propias.
+  - Mitigar y medir de nuevo: equilibrar por género en el entrenamiento (sobremuestreo o pesos por género).
   - El MSWC no trae acento; se dice como limitación (la demo es con voces peruanas).
 - **Juego.** Un solo jugador grabó todo smbdataset; el modelo imita su estilo. Se dice como limitación; la partición por nivel mide al menos si generaliza a niveles nuevos.
 
