@@ -74,11 +74,11 @@ Con **problema + datos bien hechos (12 puntos) se aprueba**. Por eso el esfuerzo
 
 **Hecho:**
 
-- **Dataset A** (`Paso1_Dataset_A.ipynb`) ejecutado completo en Kaggle con Save & Run All (versión 4: 3144 s, sin errores; mismos números que la versión 3, con los textos corregidos para que coincidan con las salidas). Salidas principales: 737,134 fotogramas → 280 episodios → 184,176 pasos a 15 Hz; partición por nivel con 21 niveles en train, 5 en val y 6 en test (69.5 / 15.2 / 15.3 % de los pasos); ventanas: train 117,912 · val 1,622 · test 1,622; dataset de 1.31 GB.
+- **Dataset A** (`Paso1_Dataset_A.ipynb`) ejecutado completo en Kaggle con Save & Run All (versión 5: 3580 s, sin errores; mismos números que las versiones 3 y 4; solo cambian las palabras de las órdenes). Salidas principales: 737,134 fotogramas → 280 episodios → 184,176 pasos a 15 Hz; partición por nivel con 21 niveles en train, 5 en val y 6 en test (69.5 / 15.2 / 15.3 % de los pasos); ventanas: train 117,912 · val 1,622 · test 1,622; dataset de 1.31 GB.
 - El cuaderno integra el **Paso 0** (respuesta al profesor sobre los filtros) como su Parte 3, así que `01_Dataset_Derivado_Kaggle.ipynb` **queda retirado**. Ver §10, corrección 2.
 - **Dataset C** (`Paso2_Dataset_C_voz.ipynb`) ejecutado completo en Kaggle (versión 3, 24 min, sin errores). Órdenes elegidas por la celda: alto, derecha, izquierda, arriba (saltar), espera (pausar) y sigue (reanudar). 45,006 clips finales: KWS train 4,760 · val 432 · test 615 (8 clases) y FE train 32,304 · val 2,846 · test 4,049 (100 palabras). Ningún hablante en dos particiones. En test hay pocos clips de mujeres en algunas órdenes («espera» 1, «derecha» 3): el MSWC tiene muy pocos (19 y 38 en total).
 - **nes-py** corre en la laptop (gym-super-mario-bros); se usó para comprobar las direcciones de RAM de la posición de Mario.
-- El Output de la versión 4 está publicado como dataset `smb-dataset-a-grupo9`. Los cuadernos de los modelos lo añaden con **Add Input → Your Work** y leen `dataset_A/frames_84.npy` y `dataset_A/manifiesto_ventanas.csv` sin volver a procesar la fuente.
+- El Output de la versión 5 está publicado como dataset `smb-dataset-a-grupo9`. Los cuadernos de los modelos lo añaden con **Add Input → Your Work** y leen `dataset_A/frames_84.npy` y `dataset_A/manifiesto_ventanas.csv` sin volver a procesar la fuente.
 
 **Pendiente:** modelos de voz y de juego, documento final, demo y ensayo. Lo que pide la rúbrica oficial y todavía falta está en la §12.
 
