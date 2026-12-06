@@ -3,19 +3,20 @@
 Control por voz en español de un emulador NES. Proyecto final de Deep Learning, UPAO.
 
 Una persona con movilidad reducida en las manos dice una orden en español
-("derecha", "salta", "alto") y Mario la ejecuta en el emulador.
+("derecha", "arriba", "alto") y Mario la ejecuta en el emulador.
 
 ## Qué hay en este repositorio
 
 | Archivo | Qué es |
 |---|---|
 | `Paso1_Dataset_A.ipynb` | Construcción del Dataset A (secuencias de juego) a partir de smbdataset |
-| `figuras/` | Las 5 figuras que genera el cuaderno (las mismas que se ven dentro de él) |
+| `Paso2_Dataset_C_voz.ipynb` | Construcción del Dataset C (órdenes de voz) a partir del MSWC español y del ruido de MUSAN |
+| `figuras/` | Las figuras que generan los cuadernos: `P*` del Dataset A y `C*` del Dataset C (las mismas que se ven dentro de ellos) |
 | `Plan_y_avance.md` | Plan del proyecto, estado de cada parte, decisiones pendientes y qué sigue |
 
-El cuaderno está subido ya ejecutado, así que se pueden leer todas sus tablas y
-figuras sin volver a correrlo. El dataset que produce (1.31 GB) se queda en Kaggle;
-no cabe en el repositorio.
+Los cuadernos están subidos ya ejecutados, así que se pueden leer todas sus tablas y
+figuras sin volver a correrlos. Los datasets que producen (1.31 GB el A, 1.93 GB el C)
+se quedan en Kaggle; no caben en el repositorio.
 
 ## En Kaggle
 
@@ -24,11 +25,15 @@ no cabe en el repositorio.
 | Cuaderno del Dataset A, ejecutado | https://www.kaggle.com/code/angheloap12/paso-1-dataset-a-grupo-9 |
 | Fuente smbdataset (copia para usar como Input, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/data-smbros |
 | Dataset A ya procesado (salida del cuaderno, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/smb-dataset-a-grupo9 |
+| Cuaderno del Dataset C, ejecutado | https://www.kaggle.com/code/angheloap12/paso-2-dataset-c-grupo-9 |
+| Dataset C ya procesado (salida del cuaderno, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/smb-dataset-c-grupo9 |
 
 Para continuar el trabajo, empezar por `Plan_y_avance.md`: la sección 3 dice qué
 está hecho y la sección 6 el orden de lo que falta.
 
 ## Cómo correrlo
+
+**Dataset A**
 
 1. En Kaggle: **File → Import Notebook** y subir `Paso1_Dataset_A.ipynb`.
 2. **Add Input**: el dataset con la fuente de smbdataset (`data-smbros`). Si no se
@@ -38,6 +43,14 @@ está hecho y la sección 6 el orden de lo que falta.
    imprimiendo los segundos.
 5. En la pestaña **Output** de la versión → **New Dataset**, para que los cuadernos
    de los modelos lo usen con **Add Input → Your Work**.
+
+**Dataset C**
+
+1. En Kaggle: **File → Import Notebook** y subir `Paso2_Dataset_C_voz.ipynb`.
+2. **Internet: On**: descarga el MSWC español y MUSAN de Hugging Face. No necesita Input.
+3. **Accelerator: None**.
+4. **Save Version → Save & Run All** (unos 25 minutos; casi todo es la descarga).
+5. **Output → New Dataset**, igual que con el A.
 
 ## Fuentes de datos
 
