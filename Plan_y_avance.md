@@ -183,7 +183,7 @@ Dijo que en el castillo el % de bordes casi no bajaba (7.0 → 6.8) y que la mé
 - El % de bordes era **relativo al máximo de la misma imagen**: si el suavizado baja todo, el máximo también baja y el porcentaje no se mueve. Se reemplaza por **energía de bordes en el fondo**, que es absoluta.
 - El píxel de Mario se había elegido con Sobel Y, así que favorecía a Sobel Y. Se reemplaza por **contraste Mario/fondo** usando la caja real de Mario, leída de la RAM del NES que viene dentro de cada PNG, sobre **cientos de fotogramas** por tipo de escenario.
 
-pendiente Falta correr la Parte 3 y escribir la conclusión. **Esto responde a una crítica escrita: es lo primero que él va a mirar.**
+hecho Parte 3 corrida y con su lectura. Con la medida antigua el suavizado bajaba el % de bordes solo entre 0.95 y 2.86 puntos; con la energía de bordes del fondo la textura queda en 0.59 a 0.61 de la original y baja en el 100 % de los fotogramas (100 por tipo de nivel). El contraste Mario/fondo sube entre 1.14 y 1.35 veces.
 
 ### 5.3 Modelo adecuado al dominio (2 pts)
 
@@ -191,7 +191,7 @@ pendiente Falta correr la Parte 3 y escribir la conclusión. **Esto responde a u
 |---|---|---|---|
 | Voz | CNN de 4 bloques sobre log-Mel | El espectrograma es una imagen de tiempo × frecuencia | hecho (`Paso3_Modelo_voz.ipynb`, Parte 4) |
 | Juego | CNN + LSTM (ganó a la GRU en validación) | La CNN ve cada imagen; la memoria recuerda lo que pasó en los 16 pasos | hecho (`Paso4_Modelo_juego.ipynb`, Partes 4 y 5) |
-| Salto (si hay tiempo) | La misma GRU + cabeza de 3 salidas | Reutiliza lo aprendido | pendiente |
+| Salto (si hay tiempo) | La misma LSTM + cabeza de 3 salidas | Reutiliza lo aprendido | pendiente |
 
 #### Entregable obligatorio: tabla de arquitectura (añadido en la v2)
 
@@ -204,7 +204,7 @@ El profesor dijo «**sobre todo**, describir su comprensión de la arquitectura�
 | Parámetros | Cuántos, y el total al final |
 | Por qué | Por qué ese kernel, ese stride, ese tamaño |
 
-Y hay que poder responder, sin leer: por qué la CNN reduce 84×84 a 7×7 antes de la GRU, por qué 3136 valores por paso, qué pasaría con una capa más o menos, y por qué GRU y no LSTM (menos parámetros; **si no lo comparamos, lo decimos**).
+Y hay que poder responder, sin leer: por qué la CNN reduce 84×84 a 7×7 antes de la memoria, por qué 3136 valores por paso, qué pasaría con una capa más o menos, y por qué LSTM y no GRU (se compararon en validación: AP macro 0.528 la LSTM y 0.508 la GRU, aunque la GRU tiene menos parámetros).
 
 **Puente con lo visto en clase:** se muestran los filtros que aprende la primera capa y se comparan con Sobel. Conecta el cuaderno de filtros con el modelo final.
 
@@ -213,7 +213,7 @@ Y hay que poder responder, sin leer: por qué la CNN reduce 84×84 a 7×7 antes 
 | Dónde | Feature extraction | Fine-tuning | Estado |
 |---|---|---|---|
 | **Voz (garantizado)** | Entrenar con MSWC (miles de voces) | Ajustar a las órdenes con sus clips del MSWC, tasa de aprendizaje más baja (las grabaciones propias, si llegan, solo como prueba) | hecho (`Paso3_Modelo_voz.ipynb`, Partes 5 y 6; comparado con desde cero) |
-| Juego → salto (opcional) | GRU congelada, solo se entrena la cabeza | Descongelar la GRU con tasa baja | pendiente |
+| Juego → salto (opcional) | LSTM congelada, solo se entrena la cabeza | Descongelar la LSTM con tasa baja | pendiente |
 
 En cada caso se compara contra **entrenar desde cero**, para mostrar si la transferencia aporta. Sin esa comparación, no se puede sustentar que sirvió.
 
@@ -290,7 +290,7 @@ En cada caso se compara contra **entrenar desde cero**, para mostrar si la trans
 | **¿Qué umbral usan y por qué?** | El que maximiza F1 macro en validación; se reporta el valor. No 0.5 por defecto |
 | **¿Por qué AUC además de F1?** | El AUC no depende del umbral, así que separa la calidad del modelo de dónde cortamos |
 | **Describa su arquitectura** | Tabla capa por capa con formas y parámetros; por qué cada kernel y cada stride |
-| ¿Por qué GRU? | Recuerda la secuencia; menos parámetros que LSTM. Si no lo comparamos, lo decimos |
+| ¿Por qué LSTM y no GRU? | Se compararon las dos (y una CNN sin memoria) en validación: AP macro 0.528 la LSTM, 0.508 la GRU y 0.498 sin memoria. Suponíamos que ganaría la GRU por tener menos parámetros; no fue así |
 | ¿Dónde está el feature extraction y dónde el fine-tuning? | Voz: entrenar con muchas palabras del MSWC (FE) y ajustar a las órdenes (FT), comparado contra desde cero |
 | ¿Cómo saben que funciona con otra voz? | Test de MSWC con hablantes que el modelo no oyó; y 210 grabaciones propias con el micrófono de la laptop (`Paso3b_Voz_propia.ipynb`): ahí el falso rechazo sube a 0.260 |
 | ¿Por qué el % de bordes no bajaba? | Era relativo al máximo de la misma imagen; lo cambiamos por medidas absolutas (Dataset A, Parte 3) |
