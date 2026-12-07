@@ -13,8 +13,9 @@ Una persona con movilidad reducida en las manos dice una orden en español
 | `Paso2_Dataset_C_voz.ipynb` | Construcción del Dataset C (órdenes de voz) a partir del MSWC español y del ruido de MUSAN |
 | `Paso3_Modelo_voz.ipynb` | Modelo de voz: pre-entrenamiento con 100 palabras del MSWC y comparación de desde cero, feature extraction y fine-tuning en las órdenes |
 | `Paso3b_Voz_propia.ipynb` | Prueba del modelo de voz con grabaciones propias hechas con el micrófono de la laptop (se ejecuta en local; las grabaciones no se publican) |
+| `Paso4_Modelo_juego.ipynb` | Modelo de juego: CNN + memoria (GRU, LSTM o ninguna) que predice los botones del paso siguiente, comparado con «repetir el último botón» |
 | `herramientas/` | `grabar_app.py`: ventana para grabar las órdenes con el formato del Dataset C · `COMO_GRABAR.md`: instrucciones y consentimiento |
-| `figuras/` | Las figuras que generan los cuadernos: `P*` del Dataset A, `C*` del Dataset C y `V*` del modelo de voz (las mismas que se ven dentro de ellos) |
+| `figuras/` | Las figuras que generan los cuadernos: `P*` del Dataset A, `C*` del Dataset C, `V*` del modelo de voz y `J*` del modelo de juego (las mismas que se ven dentro de ellos) |
 | `Plan_y_avance.md` | Plan del proyecto, estado de cada parte, decisiones pendientes y qué sigue |
 
 Los cuadernos están subidos ya ejecutados, así que se pueden leer todas sus tablas y
@@ -62,6 +63,13 @@ está hecho y la sección 6 el orden de lo que falta.
 2. **Add Input**: `smb-dataset-c-grupo9`.
 3. **Accelerator: GPU T4**. **Internet** no hace falta.
 4. **Save Version → Save & Run All** (unos 8 minutos con GPU).
+
+**Modelo de juego**
+
+1. En Kaggle: **File → Import Notebook** y subir `Paso4_Modelo_juego.ipynb`.
+2. **Add Input**: `smb-dataset-a-grupo9`.
+3. **Accelerator: GPU T4**. **Internet** no hace falta.
+4. **Save Version → Save & Run All** (unos 19 minutos con GPU).
 
 **Prueba con voz propia (en la laptop)**
 
