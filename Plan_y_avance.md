@@ -72,6 +72,7 @@ Con **problema + datos bien hechos (12 puntos) se aprueba**. Por eso el esfuerzo
 | Cuaderno del Dataset C, ejecutado | https://www.kaggle.com/code/angheloap12/paso-2-dataset-c-grupo-9 |
 | Dataset C ya procesado (público, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/smb-dataset-c-grupo9 |
 | Cuaderno del modelo de voz, ejecutado (público; su Output tiene `modelo_voz.pt`) | https://www.kaggle.com/code/angheloap12/paso-3-modelo-de-voz-grupo-9 |
+| Cuaderno del modelo de juego, ejecutado (público; su Output tiene `modelo_juego.pt`) | https://www.kaggle.com/code/angheloap12/paso-4-modelo-de-juego-grupo-9 |
 
 **Hecho:**
 
@@ -80,10 +81,11 @@ Con **problema + datos bien hechos (12 puntos) se aprueba**. Por eso el esfuerzo
 - **Dataset C** (`Paso2_Dataset_C_voz.ipynb`) ejecutado completo en Kaggle (versión 4, 1589 s, sin errores; la versión 4 corrige los pesos de muestreo para que solo igualen mujeres y hombres dentro de cada orden, y guarda ruido MUSAN aparte para val y test). Órdenes elegidas por la celda: alto, derecha, izquierda, arriba (saltar), espera (pausar) y sigue (reanudar). 45,006 clips finales: KWS train 4,760 · val 432 · test 615 (8 clases) y FE train 32,304 · val 2,846 · test 4,049 (100 palabras). Ningún hablante en dos particiones. En test hay pocos clips de mujeres en algunas órdenes («espera» 1, «derecha» 3): el MSWC tiene muy pocos (19 y 38 en total).
 - **Modelo de voz** (`Paso3_Modelo_voz.ipynb`) ejecutado completo en Kaggle con GPU T4 (versión 1, 497 s, sin errores). CNN de 583,336 parámetros (2.33 MB). Pre-entrenamiento con 100 palabras: exactitud 0.882 en val y 0.889 en test. En las órdenes, F1 macro en val: desde cero 0.904, FE 0.805, FT 0.906; se elige FT. En test (una sola vez, con el umbral τ = 0.8 elegido en val) FT da F1 macro 0.927 limpio, 0.927 con ruido a 10 dB y 0.895 a 0 dB; falsas alarmas 0.040 y falso rechazo 0.056 en limpio (desde cero: F1 0.849 · 0.764 · 0.645; FE: 0.873 · 0.850 · 0.758). Falso rechazo por género en test con FT: mujeres 0.081 (37 clips), hombres 0.033 (90 clips); sin el equilibrio por género: 0.027 y 0.033. Latencia en CPU de Kaggle (1 hilo): 7.1 ms por clip. La lectura de cada resultado va en el cuaderno, debajo de su tabla.
 - **Prueba con voz propia** (`Paso3b_Voz_propia.ipynb`, ejecutado en la laptop): 210 clips grabados por una persona del grupo con el micrófono de la laptop (25 por orden en 5 formas de hablar, 40 de otras palabras, 20 de silencio). Con el nivel llevado a −20 dBFS: F1 macro 0.800 (0.927 en el test del MSWC), falsas alarmas 0.033 y falso rechazo 0.260 (39 de 150 órdenes; 0.056 en el MSWC). Ninguna orden se confundió con otra: las perdidas salen «desconocido» o «silencio». «sigue» es la más difícil (0.52). Latencia del modelo en la laptop: 5.6 ms. Las grabaciones no se publican.
+- **Modelo de juego** (`Paso4_Modelo_juego.ipynb`) ejecutado en Kaggle con GPU T4 (versión 2, 1142.5 s, sin errores). En validación: GRU 0.508 y 0.501 de AP macro (tasas 1e-3 y 3e-4), LSTM 0.528, CNN sin memoria 0.498; se elige CNN + LSTM (1,073,576 parámetros, 4.29 MB). Umbrales por botón en validación: derecha 0.35, izquierda 0.4, B 0.05, A 0.5. En test (niveles nuevos), F1 macro 0.575 frente a 0.880 de «repetir el último botón»: la red pierde en los cuatro botones; AUC-ROC macro 0.676 y AP macro 0.544. Con partición por episodio la AP macro de validación sube a 0.672 (+0.144): memoriza el decorado. 7 de 32 filtros de la primera capa se parecen a Sobel. Latencia en CPU (1 hilo): 3.8 ms por ventana, 1.3 ms paso a paso.
 - **nes-py** corre en la laptop (gym-super-mario-bros); se usó para comprobar las direcciones de RAM de la posición de Mario.
 - El Output de la versión 5 está publicado como dataset `smb-dataset-a-grupo9`. Los cuadernos de los modelos lo añaden con **Add Input → Your Work** y leen `dataset_A/frames_84.npy` y `dataset_A/manifiesto_ventanas.csv` sin volver a procesar la fuente.
 
-**Pendiente:** modelo de juego, documento final, demo y ensayo. Lo que pide la rúbrica oficial y todavía falta está en la §12.
+**Pendiente:** documento final, demo y ensayo. Lo que pide la rúbrica oficial y todavía falta está en la §12.
 
 > **Dato que falta y del que depende todo lo demás: la fecha de entrega.** El profesor dijo que publicaría la rúbrica oficial «la siguiente semana» con la fecha. Hasta saberla, el orden de la §6 es una prioridad, no un cronograma. **Alguien tiene que confirmarla esta semana.**
 
@@ -188,7 +190,7 @@ pendiente Falta correr la Parte 3 y escribir la conclusión. **Esto responde a u
 | Modelo | Capas | Por qué esas capas | Estado |
 |---|---|---|---|
 | Voz | CNN de 4 bloques sobre log-Mel | El espectrograma es una imagen de tiempo × frecuencia | hecho (`Paso3_Modelo_voz.ipynb`, Parte 4) |
-| Juego | CNN + GRU | La CNN ve cada imagen; la GRU recuerda lo que pasó en los 16 pasos | pendiente |
+| Juego | CNN + LSTM (ganó a la GRU en validación) | La CNN ve cada imagen; la memoria recuerda lo que pasó en los 16 pasos | hecho (`Paso4_Modelo_juego.ipynb`, Partes 4 y 5) |
 | Salto (si hay tiempo) | La misma GRU + cabeza de 3 salidas | Reutiliza lo aprendido | pendiente |
 
 #### Entregable obligatorio: tabla de arquitectura (añadido en la v2)
@@ -221,13 +223,13 @@ En cada caso se compara contra **entrenar desde cero**, para mostrar si la trans
 
 | Qué | Estado |
 |---|---|
-| **Tabla de hiperparámetros** con el porqué de cada valor (pérdida, optimizador, tasa de aprendizaje, lote, épocas, umbral, dropout) | voz hecho · juego pendiente |
-| Curvas de pérdida train/validación con early stopping | voz hecho · juego pendiente |
-| Líneas base: persistencia («repetir el último botón») para el juego; sin fine-tuning y sin ruido para la voz | voz hecho (desde cero, FE y FT; test con y sin ruido) · juego pendiente |
-| Ajustes solo con validación; **test una sola vez al final** | voz hecho · juego pendiente |
-| **Umbral de la sigmoide elegido en validación**, con el valor reportado | voz hecho (umbral de confianza τ = 0.8) · juego pendiente |
+| **Tabla de hiperparámetros** con el porqué de cada valor (pérdida, optimizador, tasa de aprendizaje, lote, épocas, umbral, dropout) | voz y juego hechos |
+| Curvas de pérdida train/validación con early stopping | voz y juego hechos |
+| Líneas base: persistencia («repetir el último botón») para el juego; sin fine-tuning y sin ruido para la voz | voz hecho (desde cero, FE y FT; test con y sin ruido) · juego hecho (la red no le gana a «repetir el último botón»: 0.575 contra 0.880) |
+| Ajustes solo con validación; **test una sola vez al final** | voz y juego hechos |
+| **Umbral de la sigmoide elegido en validación**, con el valor reportado | voz hecho (umbral de confianza τ = 0.8) · juego hecho (un umbral por botón) |
 | Latencia de toda la cadena en ms (meta ≤ 300 ms desde que termina la palabra) | modelo de voz solo: 7.1 ms en CPU de Kaggle y 5.6 ms en la laptop · cadena completa pendiente |
-| Cada resultado con su interpretación, escrita por nosotros | voz hecho (borrador para que el grupo lo revise) · juego pendiente |
+| Cada resultado con su interpretación, escrita por nosotros | voz y juego hechos (borrador para que el grupo lo revise) |
 
 Él dijo que tendría «algún modelo de referencia» para debatir en clase. Las líneas base son la defensa: si nuestro modelo no le gana a «repetir el último botón», hay que decirlo nosotros antes de que lo diga él.
 
@@ -252,7 +254,7 @@ En cada caso se compara contra **entrenar desde cero**, para mostrar si la trans
 | 3 | Probar nes-py en la laptop | — | hecho |
 | 4 | Dataset C (voz): con **MSWC**; preparado para sumar grabaciones propias como prueba más adelante | `Paso2_Dataset_C_voz.ipynb` | hecho |
 | 5 | Modelo de voz: MSWC (muchas palabras) → órdenes → comparación con desde cero | `Paso3_Modelo_voz.ipynb` | hecho, con la lectura de cada resultado |
-| 6 | Modelo de juego + tabla de arquitectura + hiperparámetros + resultados | `Paso4_Modelo_juego.ipynb` | pendiente |
+| 6 | Modelo de juego + tabla de arquitectura + hiperparámetros + resultados | `Paso4_Modelo_juego.ipynb` | hecho, con la lectura de cada resultado |
 | 7 | Dataset B + cabeza de salto | `Paso5_Dataset_B_salto.ipynb` | pendiente si hay tiempo |
 | 8 | Documento final, demo y ensayo de defensa | — | pendiente |
 
