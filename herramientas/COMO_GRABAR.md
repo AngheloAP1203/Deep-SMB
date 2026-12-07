@@ -1,10 +1,32 @@
 # Cómo grabar las órdenes de voz
 
-Sirve para probar el modelo de voz con una voz y un micrófono que no vio en el entrenamiento.
+Sirve para probar el modelo de voz con voces y micrófonos que no vio en el entrenamiento,
+y para medir si falla más con un grupo de personas (por ejemplo, mujeres u hombres).
+
 Las grabaciones son datos personales (Ley 29733). Se guardan en `C:\Users\<usuario>\Grabaciones_Grupo9`,
 fuera del repositorio. No se suben a GitHub. En Kaggle solo van como dataset **privado**.
 
-## Qué se graba (210 clips, unos 15 minutos)
+## Para quien va a grabar (unos 15 minutos)
+
+1. Descarga el programa: https://github.com/AngheloAP1203/Deep-SMB/archive/refs/heads/main.zip
+2. Descomprime el ZIP y abre la carpeta `herramientas`.
+3. Haz doble clic en **`GRABAR.bat`**.
+   - Si dice que no encuentra Python, se abre la página para instalarlo. En el instalador marca
+     **«Add python.exe to PATH»** y vuelve a abrir `GRABAR.bat`.
+   - La primera vez tarda un poco porque instala lo necesario.
+4. En la ventana:
+   - Elige el micrófono (el de la laptop sirve) y di «hola, uno, dos, tres»: la barra debe llegar al verde.
+   - Elige tu género (puede ser «prefiero no decir»), lee el texto de consentimiento y marca **Acepto**.
+   - Graba cada palabra con la barra espaciadora, como indica la pantalla.
+5. Al terminar, pulsa **Crear ZIP para enviar**. Aparece en el Escritorio un archivo
+   `Grupo9_voces_XXXXX.zip`. Envíalo a Anghelo por chat privado o Drive privado. No lo publiques.
+
+Se puede cerrar la ventana en cualquier momento: al abrirla otra vez sigue donde quedó.
+
+El programa no pide tu nombre. Te asigna un código al azar (por ejemplo `V67X3`) y con ese código
+se reportan los resultados.
+
+## Qué se graba (210 clips)
 
 | Clase | Qué dices | Veces |
 |---|---|---|
@@ -23,32 +45,33 @@ Cada ronda cambia la forma de hablar, porque jugando no se habla siempre igual:
 Reglas para cada clip:
 
 - Di **una sola palabra**, sin «eh» antes ni después.
-- Habla **justo después** de que aparezca «GRABANDO» (graba 1.6 s; el script guarda el segundo donde está la palabra).
+- Habla cuando la pantalla diga **«¡AHORA!»** (graba 1.6 s y guarda el segundo donde está la palabra).
 - Natural: no deletrees ni alargues la palabra («arriiiba» no).
-- Si te equivocas, tose o suena algo fuerte, pulsa `r` y se repite.
+- Si te equivocas, toses o suena algo fuerte, pulsa **Repetir la anterior**.
 
-## Pasos
+## Qué lleva el ZIP
+
+- Los clips `.wav` (1 s, 16 kHz, mono), en una carpeta por clase.
+- `manifiesto.csv`: cada clip con su clase, ronda, código de la persona, género, nivel y fecha.
+- `consentimiento.txt`: fecha, código y el texto que se aceptó.
+- `codigo.txt`: el código de la persona.
+
+## Consentimiento
+
+Es el texto que aparece en la ventana y que hay que aceptar antes de grabar:
+
+> Acepto que el Grupo 9 (Deep Learning, UPAO 2026-20) use estas grabaciones de mi voz diciendo palabras
+> sueltas para probar un modelo de reconocimiento de órdenes. Se usan solo en este curso, no se publican,
+> se guardan en la computadora del grupo y en un dataset privado de Kaggle, y se borran al terminar el ciclo.
+> Puedo pedir que se borren en cualquier momento.
+
+## Sin ventana (consola)
 
 ```powershell
 cd herramientas
 python -m pip install sounddevice soundfile numpy
 python grabar_voces.py --probar
-```
-
-La prueba graba 2.5 s con cada micrófono. Usa el de **mayor nivel** con pico menor a 0.99. Luego:
-
-```powershell
 python grabar_voces.py --mic N --hablante H01 --genero M
 ```
 
-`--genero` es F, M u otro, o se deja vacío. Sirve para medir el falso rechazo por género, como en el cuaderno del modelo.
-Se puede salir con `q` y retomar otro día con el mismo comando: solo graba lo que falta.
-
-## Consentimiento (una vez por persona)
-
-Guardar firmado junto a las grabaciones, no en el repositorio:
-
-> Yo, ____________, acepto que el Grupo 9 (Deep Learning, UPAO 2026-20) grabe mi voz diciendo palabras sueltas
-> para probar un modelo de reconocimiento de órdenes. Las grabaciones se usan solo en este curso, se guardan
-> en la computadora del grupo y en un dataset privado de Kaggle, y se borran al terminar el ciclo.
-> Puedo pedir que se borren en cualquier momento. Fecha: ________ Firma: ________
+`--probar` graba 2.5 s con cada micrófono; se usa el de mayor nivel con pico menor a 0.99.

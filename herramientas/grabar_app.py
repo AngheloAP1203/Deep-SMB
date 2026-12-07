@@ -1,10 +1,13 @@
-"""Ventana para grabar las órdenes de voz. Doble clic o: python grabar_app.py
+"""Ventana para grabar las órdenes de voz. Doble clic en GRABAR.bat o: python grabar_app.py
 
 Usa la misma lista de clips y el mismo formato que grabar_voces.py
 (1 s, 16 kHz, mono). Los audios se guardan en ~/Grabaciones_Grupo9, fuera del repo.
+Al terminar crea un ZIP en el Escritorio para enviarlo al grupo.
 """
 import csv
 import datetime as dt
+import os
+import subprocess
 import tkinter as tk
 from tkinter import ttk
 
@@ -15,6 +18,11 @@ import soundfile as sf
 import grabar_voces as gv
 
 FONDO, VERDE, ROJO, GRIS = '#1e1e1e', '#3fb950', '#f85149', '#8b949e'
+
+CONSENTIMIENTO = ('Acepto que el Grupo 9 (Deep Learning, UPAO 2026-20) use estas grabaciones de mi voz '
+                  'diciendo palabras sueltas para probar un modelo de reconocimiento de órdenes. Se usan solo '
+                  'en este curso, no se publican, se guardan en la computadora del grupo y en un dataset privado '
+                  'de Kaggle, y se borran al terminar el ciclo. Puedo pedir que se borren en cualquier momento.')
 
 
 def entradas():
@@ -33,7 +41,7 @@ class App:
         self.r = r
         r.title('Grabar órdenes de voz · Grupo 9')
         r.configure(bg=FONDO)
-        r.geometry('820x560')
+        r.geometry('860x720')
         self.estilo = dict(bg=FONDO, fg='white')
         self.flujo = None
         self.nivel = 0.0
@@ -71,9 +79,17 @@ class App:
         self.barra.pack(pady=10)
         self.txt_nivel = self.etiqueta('', 12, GRIS)
         f = tk.Frame(self.r, bg=FONDO); f.pack(pady=8)
-        tk.Label(f, text='Género (opcional):', bg=FONDO, fg='white', font=('Segoe UI', 12)).pack(side='left')
+        tk.Label(f, text='Género:', bg=FONDO, fg='white', font=('Segoe UI', 12)).pack(side='left')
         self.genero = ttk.Combobox(f, state='readonly', values=['M', 'F', 'otro', 'prefiero no decir'], width=16)
-        self.genero.set('M'); self.genero.pack(side='left', padx=8)
+        self.genero.pack(side='left', padx=8)
+        tk.Label(f, text='(sirve para medir si el modelo falla más con un grupo)', bg=FONDO, fg=GRIS,
+                 font=('Segoe UI', 10)).pack(side='left')
+        self.etiqueta(CONSENTIMIENTO, 10, GRIS)
+        self.acepto = tk.BooleanVar(value=False)
+        tk.Checkbutton(self.r, text='Acepto', variable=self.acepto, font=('Segoe UI', 12, 'bold'), bg=FONDO,
+                       fg='white', selectcolor='#30363d', activebackground=FONDO,
+                       activeforeground='white').pack()
+        self.falta = self.etiqueta('', 12, ROJO)
         self.boton('Usar este micrófono  →', self.empezar)
         self.llenar_combo(self.mic_por_defecto())
         self.abrir_medidor()
@@ -164,11 +180,22 @@ class App:
     def empezar(self):
         self.mic = self.mic_elegido()
         if self.mic is None:
+            self.falta.config(text='Elige un micrófono.')
+            return
+        g = self.genero.get()
+        if not g:
+            self.falta.config(text='Elige una opción de género (puede ser «prefiero no decir»).')
+            return
+        if not self.acepto.get():
+            self.falta.config(text='Para grabar hay que marcar «Acepto».')
             return
         self.cerrar_medidor()
-        g = self.genero.get()
         self.gen = '' if g == 'prefiero no decir' else g
         gv.DESTINO.mkdir(exist_ok=True)
+        self.codigo = gv.codigo_hablante()
+        with open(gv.DESTINO / 'consentimiento.txt', 'a', encoding='utf-8') as f:
+            f.write(f'{dt.datetime.now().isoformat(timespec="seconds")} · código {self.codigo} · '
+                    f'género {g} · aceptado:\n{CONSENTIMIENTO}\n\n')
         self.manif = gv.DESTINO / 'manifiesto.csv'
         if not self.manif.exists():
             with open(self.manif, 'w', newline='', encoding='utf-8') as f:
@@ -204,8 +231,10 @@ class App:
             self.lbl_prog.config(text=f'{len(self.clips)} / {len(self.clips)}')
             self.lbl_forma.config(text='')
             self.lbl_palabra.config(text='¡Terminaste!', fg=VERDE)
-            self.lbl_estado.config(text=f'Los audios están en {gv.DESTINO}', fg='white')
-            self.btn.config(state='disabled')
+            self.lbl_estado.config(text='Ahora crea el ZIP y envíaselo a Anghelo por un chat privado.', fg='white')
+            self.btn.config(text='📦  Crear ZIP para enviar', command=self.empaquetar, bg='#238636',
+                            activebackground='#238636', state='normal')
+            self.r.unbind('<space>')
             return
         clase, dicho, ronda, forma, _ = self.clips[self.k]
         n_ronda = {'r1': 'Ronda 1 de 5', 'r2': 'Ronda 2 de 5', 'r3': 'Ronda 3 de 5', 'r4': 'Ronda 4 de 5',
@@ -237,7 +266,7 @@ class App:
         sf.write(gv.DESTINO / clase / f'{nombre}.wav', (np.clip(y, -1, 1) * 32767).astype(np.int16),
                  gv.SR, subtype='PCM_16')
         with open(self.manif, 'a', newline='', encoding='utf-8') as f:
-            csv.writer(f).writerow([f'{clase}/{nombre}.wav', clase, dicho, ronda, forma, 'H01', self.gen,
+            csv.writer(f).writerow([f'{clase}/{nombre}.wav', clase, dicho, ronda, forma, self.codigo, self.gen,
                                     round(niv, 1), round(pico, 3), self.mic,
                                     dt.datetime.now().isoformat(timespec='seconds')])
         self.ultimo = y
@@ -257,6 +286,16 @@ class App:
             self.k -= 1
             self.lbl_estado.config(text='Repite esta:', fg='#d29922')
             self.mostrar()
+
+    def empaquetar(self):
+        try:
+            z = gv.crear_zip(self.codigo)
+        except Exception as e:
+            self.lbl_estado.config(text=f'No se pudo crear el ZIP: {e}', fg=ROJO)
+            return
+        self.lbl_estado.config(text=f'✔ Listo: {z}\nEnvía ese archivo. No lo subas a redes ni a GitHub.', fg=VERDE)
+        if os.name == 'nt':
+            subprocess.Popen(['explorer', '/select,', str(z)])
 
     def escuchar(self):
         if self.ultimo is not None:
