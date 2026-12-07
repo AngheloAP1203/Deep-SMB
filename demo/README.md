@@ -1,0 +1,71 @@
+# Demo · Mario por voz
+
+El programa escucha el micrófono, reconoce la orden con el modelo de voz del Paso 3
+(`modelos/voz/modelo_voz.pt`) y pulsa los botones en un emulador de NES (nes-py).
+
+## Cómo abrirla
+
+1. Copia **tu propia ROM** de Super Mario Bros (`.nes`) dentro de esta carpeta `demo/`.
+   El `.gitignore` bloquea los `.nes`: nunca se sube a GitHub ni a Kaggle.
+2. Doble clic en **`JUGAR.bat`**. La primera vez instala lo necesario (pygame-ce, nes-py, torch,
+   librosa, sounddevice).
+3. En la pantalla de título di **«sigue»** (o pulsa Enter) para empezar.
+
+Sin ROM se abre solo la **prueba de voz**: el panel del micrófono y del modelo, con la lista de órdenes.
+Sirve para practicar antes de jugar.
+
+Desde la consola:
+
+```powershell
+python demo/demo_voz.py --rom "ruta/a/tu/rom.nes"
+python demo/demo_voz.py --sin-juego
+python demo/demo_voz.py --listar-mics
+python demo/demo_voz.py --rom "ruta/a/tu/rom.nes" --mic 1
+```
+
+## Órdenes
+
+| Orden | Qué hace Mario | Botones |
+|---|---|---|
+| derecha | camina a la derecha y no para hasta otra orden | → (con B) |
+| izquierda | camina a la izquierda | ← (con B) |
+| arriba | salta (A pulsado 0.5 s, salto alto) | A |
+| alto | se detiene | suelta → y ← |
+| espera | pausa el juego | START |
+| sigue | reanuda, o empieza desde el título | START |
+
+B queda pulsado siempre, así Mario corre (decisión del grupo, `Plan_y_avance.md` §7).
+
+Teclas: **Enter** = START · **R** = reiniciar · **F12** = captura · **Esc** = salir.
+
+## Cómo decide
+
+- Cada 0.2 s toma el último segundo de audio, lo lleva a −20 dBFS y lo pasa por el modelo, igual
+  que en el Paso 3b. Con τ = 0.8: si la orden más probable no llega a 0.8, cuenta como «desconocido».
+- Una orden se ejecuta solo si sale en **2 ventanas seguidas**, para evitar falsas alarmas.
+- Después de una orden no se escucha otra durante 1 s, y la misma orden no se repite hasta que el
+  modelo deje de oírla (la palabra sigue dentro de la ventana un rato).
+- Si el audio está por debajo de −50 dBFS se toma como silencio sin pasar por el modelo.
+
+El modelo es el del Paso 3 y no el ajustado con nuestras voces: el Paso 3e mostró que el ajustado
+da más falsas alarmas con otras voces.
+
+## Tiempos
+
+Cada sesión guarda `demo/registros/latencias_<fecha>.csv` (no se sube) con una fila por orden:
+
+| Columna | Qué mide |
+|---|---|
+| `ms_modelo` | log-Mel + red + softmax de esa ventana |
+| `ms_ventana_a_disparo` | desde que termina la ventana en que se confirma la orden hasta que se decide |
+| `ms_disparo_a_boton` | desde que se decide hasta el cuadro del emulador que recibe el botón |
+| `ms_total` | la suma: desde el final de esa ventana hasta el botón |
+
+`ms_total` no incluye lo que la palabra tarda en entrar dos veces en la ventana: según dónde termine
+la palabra, eso puede sumar hasta unos 0.4 s más (dos saltos de 0.2 s). Para el informe hay que medirlo
+hablando de verdad.
+
+## Privacidad
+
+El audio del micrófono no se guarda en ningún archivo: solo se mantiene en memoria el último par de
+segundos. El CSV guarda la hora, la orden, la confianza y los tiempos.

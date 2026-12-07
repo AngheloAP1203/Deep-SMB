@@ -1,0 +1,539 @@
+"""Demo · Mario por voz — Grupo 9 (Deep Learning, UPAO 2026-20).
+
+Escucha el micrófono, reconoce la orden con el modelo de voz del Paso 3 y pulsa los botones
+en un emulador de NES (nes-py). La ROM es la copia propia de cada uno: se indica con --rom y
+nunca se sube al repositorio.
+
+    python demo/demo_voz.py --rom "C:/ruta/a/tu/rom.nes"
+    python demo/demo_voz.py --sin-juego        # solo el panel de voz, para probar el micrófono
+
+Teclas: Enter = START · R = reiniciar el juego · F12 = captura · Esc = salir.
+"""
+import argparse
+import csv
+import queue
+import sys
+import threading
+import time
+from collections import deque
+from datetime import datetime
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+RAIZ = Path(__file__).resolve().parent.parent
+MODELO = RAIZ / 'modelos' / 'voz' / 'modelo_voz.pt'
+REGISTROS = Path(__file__).resolve().parent / 'registros'
+
+# Parámetros de la detección en vivo. El modelo, su umbral τ y el nivel a −20 dBFS son los del Paso 3/3b;
+# lo demás es propio de la demo y se puede cambiar por línea de comandos.
+SALTO_S = 0.2          # cada cuánto se mira el último segundo de audio
+CONSECUTIVAS = 2       # la misma orden tiene que salir en tantas ventanas seguidas
+BLOQUEO_S = 1.0        # después de una orden, la palabra sigue en la ventana: no se escucha otra durante este tiempo
+PUERTA_DBFS = -50.0    # ventanas más bajas que esto se toman como silencio sin pasar por el modelo
+SALTO_CUADROS = 30     # «arriba» mantiene A pulsado 30 cuadros (0.5 s): salto alto
+START_CUADROS = 6      # pulso de START para pausar, reanudar o empezar
+
+BOTON = {'derecha': 0b10000000, 'izquierda': 0b01000000, 'abajo': 0b00100000, 'arriba': 0b00010000,
+         'start': 0b00001000, 'select': 0b00000100, 'B': 0b00000010, 'A': 0b00000001}
+
+
+# ----------------------------------------------------------------------------------------------
+# Modelo de voz: la misma red y el mismo log-Mel del Paso 3
+# ----------------------------------------------------------------------------------------------
+class RedVoz(nn.Module):
+    def __init__(self, n_clases, canales, p_drop):
+        super().__init__()
+        capas, c_in = [], 1
+        for k, c in enumerate(canales):
+            capas += [nn.Conv2d(c_in, c, 3, padding=1, bias=False), nn.BatchNorm2d(c), nn.ReLU(inplace=True),
+                      nn.Conv2d(c, c, 3, padding=1, bias=False), nn.BatchNorm2d(c), nn.ReLU(inplace=True)]
+            if k < len(canales) - 1:
+                capas.append(nn.MaxPool2d(2))
+            c_in = c
+        self.cuerpo = nn.Sequential(*capas, nn.AdaptiveAvgPool2d(1), nn.Flatten())
+        self.cabeza = nn.Sequential(nn.Dropout(p_drop), nn.Linear(c_in, n_clases))
+
+    def forward(self, x):
+        return self.cabeza(self.cuerpo(x))
+
+
+class ModeloVoz:
+    def __init__(self, ruta=MODELO):
+        import librosa
+        ck = torch.load(ruta, map_location='cpu', weights_only=True)
+        self.cfg, self.clases, self.ordenes, self.tau = ck['cfg'], ck['clases'], ck['ordenes'], ck['umbral']
+        self.red = RedVoz(len(self.clases), self.cfg['CANALES'], self.cfg['DROPOUT'])
+        self.red.load_state_dict(ck['pesos'])
+        self.red.eval()
+        c = self.cfg
+        self.banco = torch.tensor(librosa.filters.mel(sr=c['SR'], n_fft=c['N_FFT'], n_mels=c['N_MELS']), dtype=torch.float32)
+        self.ventana = torch.hann_window(c['VENTANA'], periodic=True)
+        self.mu = torch.tensor(ck['mu'], dtype=torch.float32)[:, None]
+        self.sigma = torch.tensor(ck['sigma'], dtype=torch.float32)[:, None]
+        self.n = c['N_MUESTRAS']
+        self.sr = c['SR']
+        self.i_ord = [self.clases.index(o) for o in self.ordenes]
+        self.i_desc = self.clases.index('desconocido')
+
+    def log_mel(self, x):
+        c = self.cfg
+        S = torch.stft(x, n_fft=c['N_FFT'], hop_length=c['SALTO'], win_length=c['VENTANA'], window=self.ventana,
+                       center=True, pad_mode='constant', return_complex=True)
+        return torch.log(self.banco @ S.abs() ** 2 + 1e-6)
+
+    @staticmethod
+    def a_menos_20(x):
+        """Lleva el clip a −20 dBFS de nivel medio, con el pico como mucho en 0.99 (igual que en el Paso 3b)."""
+        x = x.astype(np.float64)
+        x = x * (10 ** (-20 / 20) / (np.sqrt((x ** 2).mean()) + 1e-12))
+        return (x * min(1.0, 0.99 / (np.abs(x).max() + 1e-12))).astype(np.float32)
+
+    def probabilidades(self, x):
+        with torch.no_grad():
+            z = (self.log_mel(torch.from_numpy(self.a_menos_20(x))[None]) - self.mu) / self.sigma
+            return F.softmax(self.red(z[:, None]), 1)[0].numpy()
+
+    def decidir(self, p):
+        """Igual que en el Paso 3: si la clase más probable es una orden y no llega a τ, se toma como «desconocido»."""
+        i = int(p.argmax())
+        if i in self.i_ord and p[i] < self.tau:
+            i = self.i_desc
+        return self.clases[i]
+
+
+def dbfs(x):
+    return float(20 * np.log10(np.sqrt((x.astype(np.float64) ** 2).mean()) + 1e-12))
+
+
+# ----------------------------------------------------------------------------------------------
+# Detector: mira el último segundo cada SALTO_S y dispara una orden si sale CONSECUTIVAS veces seguidas
+# ----------------------------------------------------------------------------------------------
+class Detector:
+    def __init__(self, modelo, salto_s=SALTO_S, consecutivas=CONSECUTIVAS, bloqueo_s=BLOQUEO_S, puerta_dbfs=PUERTA_DBFS):
+        self.m = modelo
+        self.salto_s, self.consecutivas, self.bloqueo_s, self.puerta = salto_s, consecutivas, bloqueo_s, puerta_dbfs
+        self.previa, self.cuenta, self.bloqueado_hasta = None, 0, -1.0
+        self.disparada = None   # la última orden disparada no se repite hasta que el modelo deje de oírla
+        # lo que muestra la pantalla
+        self.nivel, self.probs, self.escucha, self.ms_modelo = -90.0, np.zeros(len(modelo.clases)), 'silencio', 0.0
+
+    def procesar(self, x, t):
+        """x: el último segundo de audio; t: el instante en que terminó. Devuelve una orden o None."""
+        self.nivel = dbfs(x)
+        if self.nivel < self.puerta:
+            p = np.zeros(len(self.m.clases)); p[self.m.clases.index('silencio')] = 1.0
+            self.ms_modelo = 0.0
+        else:
+            t0 = time.perf_counter()
+            p = self.m.probabilidades(x)
+            self.ms_modelo = (time.perf_counter() - t0) * 1000
+        self.probs = p
+        clase = self.m.decidir(p)
+        self.escucha = clase
+        if clase in self.m.ordenes:
+            self.cuenta = self.cuenta + 1 if clase == self.previa else 1
+        else:
+            self.cuenta = 0
+        self.previa = clase
+        if clase != self.disparada:
+            self.disparada = None
+        if (clase in self.m.ordenes and self.cuenta >= self.consecutivas and t >= self.bloqueado_hasta
+                and clase != self.disparada):
+            self.cuenta, self.previa, self.disparada = 0, None, clase
+            self.bloqueado_hasta = t + self.bloqueo_s
+            return dict(orden=clase, prob=float(p[self.m.clases.index(clase)]), t_ventana=t, ms_modelo=self.ms_modelo)
+        return None
+
+
+class Microfono:
+    """Guarda en un búfer circular los últimos segundos del micrófono (16 kHz, mono)."""
+
+    def __init__(self, sr, segundos=2, dispositivo=None):
+        import sounddevice as sd
+        self.sr, self.buf, self.pos, self.lleno = sr, np.zeros(sr * segundos, np.float32), 0, 0
+        self.lock = threading.Lock()
+        self.t_ultimo = time.perf_counter()
+        self.nombre = sd.query_devices(dispositivo if dispositivo is not None else sd.default.device[0])['name']
+        self.flujo = sd.InputStream(device=dispositivo, channels=1, samplerate=sr, blocksize=sr // 50,
+                                    dtype='float32', callback=self._cb)
+        self.flujo.start()
+
+    def _cb(self, datos, n, tiempo, estado):
+        x = datos[:, 0]
+        with self.lock:
+            i = np.arange(self.pos, self.pos + len(x)) % len(self.buf)
+            self.buf[i] = x
+            self.pos = (self.pos + len(x)) % len(self.buf)
+            self.lleno = min(len(self.buf), self.lleno + len(x))
+            self.t_ultimo = time.perf_counter()
+
+    def ultimo(self, n):
+        with self.lock:
+            if self.lleno < n:
+                return None, self.t_ultimo
+            i = np.arange(self.pos - n, self.pos) % len(self.buf)
+            return self.buf[i].copy(), self.t_ultimo
+
+    def cerrar(self):
+        self.flujo.stop(); self.flujo.close()
+
+
+class ArchivoComoMicrofono(Microfono):
+    """Reproduce un .wav (16 kHz, mono) al ritmo real, como si fuera el micrófono. Sirve para probar sin hablar."""
+
+    def __init__(self, ruta, sr, segundos=2):
+        import soundfile as sf
+        x, sr_a = sf.read(ruta, dtype='float32', always_2d=True)
+        if sr_a != sr:
+            sys.exit(f'El archivo tiene que estar a {sr} Hz (tiene {sr_a}).')
+        self.x = x[:, 0]
+        self.sr, self.buf, self.pos, self.lleno = sr, np.zeros(sr * segundos, np.float32), 0, 0
+        self.lock = threading.Lock()
+        self.t_ultimo = time.perf_counter()
+        self.nombre = f'Archivo: {Path(ruta).name}'
+        self._parar = threading.Event()
+        threading.Thread(target=self._reproducir, daemon=True).start()
+
+    def _reproducir(self):
+        bloque, t0, i = self.sr // 50, time.perf_counter(), 0
+        while not self._parar.is_set() and i < len(self.x):
+            self._cb(self.x[i:i + bloque, None], bloque, None, None)
+            i += bloque
+            espera = t0 + i / self.sr - time.perf_counter()
+            if espera > 0:
+                time.sleep(espera)
+
+    def cerrar(self):
+        self._parar.set()
+
+
+def hilo_detector(mic, detector, eventos, parar):
+    sig = time.perf_counter()
+    while not parar.is_set():
+        sig += detector.salto_s
+        espera = sig - time.perf_counter()
+        if espera > 0:
+            time.sleep(espera)
+        else:
+            sig = time.perf_counter()
+        x, t = mic.ultimo(detector.m.n)
+        if x is None:
+            continue
+        ev = detector.procesar(x, t)
+        if ev is not None:
+            ev['t_disparo'] = time.perf_counter()
+            eventos.put(ev)
+
+
+# ----------------------------------------------------------------------------------------------
+# Mando: traduce las órdenes a los 8 botones de la NES
+# ----------------------------------------------------------------------------------------------
+class Mando:
+    def __init__(self):
+        self.direccion = None        # 'derecha', 'izquierda' o None
+        self.salto = 0               # cuadros que falta mantener A
+        self.start = 0               # cuadros que falta mantener START
+        self.pausado = False
+        self.en_titulo = True        # el primer START empieza la partida, no pausa
+
+    def aplicar(self, orden):
+        if orden in ('derecha', 'izquierda'):
+            self.direccion = orden
+        elif orden == 'arriba':
+            self.salto = SALTO_CUADROS
+        elif orden == 'alto':
+            self.direccion, self.salto = None, 0
+        elif orden == 'espera' and not self.pausado and not self.en_titulo:
+            self.start, self.pausado = START_CUADROS, True
+        elif orden == 'sigue' and (self.pausado or self.en_titulo):
+            self.start, self.pausado, self.en_titulo = START_CUADROS, False, False   # también empieza desde el título
+
+    def pulsar_start(self):
+        self.start = START_CUADROS
+        if self.en_titulo:
+            self.en_titulo = False
+        else:
+            self.pausado = not self.pausado
+
+    def byte(self):
+        b = BOTON['B']                                   # B siempre pulsado: Mario corre (decisión del grupo)
+        if self.direccion and not self.pausado:
+            b |= BOTON[self.direccion]
+        if self.salto > 0 and not self.pausado:
+            b |= BOTON['A']
+        if self.start > 0:
+            b |= BOTON['start']
+        return b
+
+    def avanzar(self):
+        self.salto = max(0, self.salto - 1)
+        self.start = max(0, self.start - 1)
+
+
+# ----------------------------------------------------------------------------------------------
+# Interfaz
+# ----------------------------------------------------------------------------------------------
+FONDO, PANEL, BORDE = (14, 17, 30), (24, 28, 46), (44, 50, 78)
+TEXTO, TENUE = (236, 239, 248), (140, 148, 178)
+COLOR = {'derecha': (64, 201, 120), 'izquierda': (80, 156, 255), 'arriba': (255, 184, 64), 'alto': (255, 92, 92),
+         'espera': (178, 124, 255), 'sigue': (54, 211, 204), 'desconocido': (120, 128, 156), 'silencio': (84, 92, 120)}
+ICONO = {'derecha': '→', 'izquierda': '←', 'arriba': '↑', 'alto': '■', 'espera': '❚❚', 'sigue': '▶'}
+QUE_HACE = {'derecha': 'camina a la derecha', 'izquierda': 'camina a la izquierda', 'arriba': 'salta',
+            'alto': 'se detiene', 'espera': 'pausa', 'sigue': 'reanuda'}
+
+
+class Pantalla:
+    ANCHO, ALTO = 1280, 752
+
+    def __init__(self, pygame, titulo_mic, hay_juego):
+        self.pg = pygame
+        self.win = pygame.display.set_mode((self.ANCHO, self.ALTO))
+        pygame.display.set_caption('Mario por voz · Grupo 9')
+        f = lambda s, b=False: pygame.font.SysFont('segoeui,arial', s, bold=b)
+        self.f_titulo, self.f_sub, self.f_txt, self.f_peq = f(28, True), f(15), f(18), f(14)
+        self.f_orden, self.f_mono = f(54, True), pygame.font.SysFont('consolas,couriernew', 15)
+        self.f_simb = pygame.font.SysFont('segoeuisymbol,segoeui,arial', 34, bold=True)
+        self.titulo_mic, self.hay_juego = titulo_mic, hay_juego
+        self.juego = pygame.Rect(24, 84, 666, 624)       # 256×240 escalado ×2.6
+
+    def caja(self, r, titulo=None):
+        pg = self.pg
+        pg.draw.rect(self.win, PANEL, r, border_radius=14)
+        pg.draw.rect(self.win, BORDE, r, 1, border_radius=14)
+        if titulo:
+            self.texto(titulo.upper(), (r.x + 18, r.y + 12), self.f_peq, TENUE)
+
+    def texto(self, s, pos, fuente, color=TEXTO, centro=False, derecha=False):
+        img = fuente.render(s, True, color)
+        r = img.get_rect()
+        if centro:
+            r.center = pos
+        elif derecha:
+            r.topright = pos
+        else:
+            r.topleft = pos
+        self.win.blit(img, r)
+        return r
+
+    def dibujar(self, cuadro, det, mando, ultima, historial, clases, tau, fps):
+        pg, w = self.pg, self.win
+        w.fill(FONDO)
+        # encabezado
+        self.texto('Mario por voz', (24, 18), self.f_titulo)
+        self.texto('Control por voz en español de un emulador NES · Grupo 9 · Deep Learning UPAO', (26, 54), self.f_sub, TENUE)
+        viva = det.nivel > det.puerta
+        pg.draw.circle(w, (64, 201, 120) if viva else (90, 98, 128), (1000, 36), 6)
+        self.texto('Escuchando' if viva else 'En silencio', (1014, 24), self.f_txt, TEXTO if viva else TENUE)
+        nombre = self.titulo_mic if len(self.titulo_mic) <= 40 else self.titulo_mic[:39] + '…'
+        self.texto(nombre, (1256, 52), self.f_peq, TENUE, derecha=True)
+
+        # juego
+        if cuadro is not None:
+            img = pg.surfarray.make_surface(np.ascontiguousarray(cuadro.swapaxes(0, 1)))
+            w.blit(pg.transform.scale(img, self.juego.size), self.juego)
+            pg.draw.rect(w, BORDE, self.juego, 2, border_radius=4)
+            if mando.en_titulo:
+                img = self.f_titulo.render('Di «sigue» para empezar', True, (14, 17, 30))
+                caja = img.get_rect(center=(self.juego.centerx, self.juego.bottom - 44)).inflate(36, 16)
+                pg.draw.rect(w, COLOR['sigue'], caja, border_radius=caja.h // 2)
+                w.blit(img, img.get_rect(center=caja.center))
+            if mando.pausado:
+                velo = pg.Surface(self.juego.size, pg.SRCALPHA); velo.fill((10, 12, 24, 150))
+                w.blit(velo, self.juego)
+                self.texto('EN PAUSA · di «sigue»', self.juego.center, self.f_titulo, COLOR['espera'], centro=True)
+        else:
+            self.caja(self.juego, 'Prueba de voz · sin juego')
+            j = self.juego
+            self.texto('Las seis órdenes', (j.x + 40, j.y + 56), self.f_titulo)
+            self.texto('Di una palabra sola, natural, a unos 40 cm de la laptop.', (j.x + 40, j.y + 96), self.f_txt, TENUE)
+            y = j.y + 150
+            for o in ['derecha', 'izquierda', 'arriba', 'alto', 'espera', 'sigue']:
+                on = ultima is not None and ultima['orden'] == o and time.perf_counter() - ultima['t_aplicado'] < 2.5
+                fila = pg.Rect(j.x + 40, y, j.w - 80, 56)
+                pg.draw.rect(w, COLOR[o] if on else (30, 35, 56), fila, border_radius=12)
+                self.texto(ICONO[o], (fila.x + 36, fila.centery), self.f_simb, (14, 17, 30) if on else COLOR[o], centro=True)
+                self.texto(o, (fila.x + 76, fila.y + 12), self.f_titulo, (14, 17, 30) if on else TEXTO)
+                self.texto(f'Mario {QUE_HACE[o]}', (fila.right - 20, fila.y + 18), self.f_txt, (14, 17, 30) if on else TENUE, derecha=True)
+                y += 66
+            self.texto('Para jugar: python demo/demo_voz.py --rom "ruta/a/tu/rom.nes"', (j.centerx, j.bottom - 30), self.f_mono, TENUE, centro=True)
+
+        x0, ancho = 716, 540
+        # última orden
+        r = pg.Rect(x0, 84, ancho, 150); self.caja(r, 'Última orden')
+        if ultima and time.perf_counter() - ultima['t_aplicado'] < 2.5:
+            c = COLOR[ultima['orden']]
+            pg.draw.rect(w, c, (r.x + 18, r.y + 44, 6, 84), border_radius=3)
+            self.texto(ICONO[ultima['orden']], (r.x + 72, r.y + 86), self.f_simb, c, centro=True)
+            self.texto(ultima['orden'].upper(), (r.x + 110, r.y + 40), self.f_orden, c)
+            self.texto(f"Mario {QUE_HACE[ultima['orden']]} · confianza {ultima['prob']:.0%} · {ultima['ms_total']:.0f} ms",
+                       (r.x + 112, r.y + 108), self.f_txt, TENUE)
+        else:
+            self.texto('Di una orden…', (r.x + 36, r.y + 62), self.f_orden, BORDE)
+
+        # micrófono
+        r = pg.Rect(x0, 246, ancho, 78); self.caja(r, 'Micrófono')
+        barra = pg.Rect(r.x + 18, r.y + 40, ancho - 130, 18)
+        pg.draw.rect(w, (34, 39, 62), barra, border_radius=9)
+        frac = np.clip((det.nivel + 60) / 60, 0, 1)
+        col = (64, 201, 120) if det.nivel < -6 else (255, 92, 92)
+        if frac > 0:
+            pg.draw.rect(w, col, (barra.x, barra.y, max(18, int(barra.w * frac)), barra.h), border_radius=9)
+        xp = barra.x + int(barra.w * (det.puerta + 60) / 60)
+        pg.draw.line(w, TENUE, (xp, barra.y - 4), (xp, barra.bottom + 4), 2)
+        self.texto(f'{det.nivel:5.1f} dBFS', (r.right - 18, r.y + 37), self.f_mono, TEXTO, derecha=True)
+
+        # lo que escucha el modelo
+        r = pg.Rect(x0, 336, ancho, 222); self.caja(r, 'Lo que escucha el modelo')
+        y = r.y + 40
+        top = int(np.argmax(det.probs)) if det.probs.sum() > 0 else -1
+        for i, cl in enumerate(clases):
+            p = float(det.probs[i]) if det.probs.sum() > 0 else 0.0
+            self.texto(cl, (r.x + 18, y - 2), self.f_peq, TEXTO if i == top else TENUE)
+            b = pg.Rect(r.x + 120, y + 2, ancho - 200, 12)
+            pg.draw.rect(w, (34, 39, 62), b, border_radius=6)
+            if p > 0.005:
+                pg.draw.rect(w, COLOR[cl] if i == top else (70, 78, 110), (b.x, b.y, max(12, int(b.w * p)), b.h), border_radius=6)
+            self.texto(f'{p:4.0%}', (r.right - 18, y - 2), self.f_mono, TEXTO if i == top else TENUE, derecha=True)
+            y += 22
+        xt = r.x + 120 + int((ancho - 200) * tau)
+        pg.draw.line(w, (255, 255, 255), (xt, r.y + 36), (xt, r.y + 40 + 22 * len(clases) - 6), 1)
+        self.texto(f'τ = {tau}', (xt - 18, r.y + 12), self.f_peq, TENUE)
+
+        # mando
+        r = pg.Rect(x0, 570, 250, 138); self.caja(r, 'Mando')
+        botones = [('←', 'izquierda', mando.direccion == 'izquierda'), ('→', 'derecha', mando.direccion == 'derecha'),
+                   ('A', 'arriba', mando.salto > 0), ('B', None, True), ('START', None, mando.start > 0)]
+        bx, by = r.x + 18, r.y + 44
+        for k, (et, cl, on) in enumerate(botones):
+            bw = 92 if et == 'START' else 40
+            if k == 3:
+                bx, by = r.x + 18, r.y + 90
+            br = pg.Rect(bx, by, bw, 34)
+            c = COLOR.get(cl, (54, 211, 204)) if on else (34, 39, 62)
+            pg.draw.rect(w, c, br, border_radius=8)
+            self.texto(et, br.center, self.f_txt, (14, 17, 30) if on else TENUE, centro=True)
+            bx += bw + 10
+        if mando.pausado:
+            self.texto('pausa', (r.right - 18, r.y + 12), self.f_peq, COLOR['espera'], derecha=True)
+
+        # historial
+        r = pg.Rect(x0 + 262, 570, ancho - 262, 138); self.caja(r, 'Historial')
+        y = r.y + 38
+        for h in list(historial)[-4:][::-1]:
+            self.texto(h['hora'], (r.x + 18, y), self.f_mono, TENUE)
+            self.texto(h['orden'], (r.x + 98, y - 2), self.f_txt, COLOR[h['orden']])
+            self.texto(f"{h['ms_total']:.0f} ms", (r.right - 18, y), self.f_mono, TENUE, derecha=True)
+            y += 24
+        if not historial:
+            self.texto('Aún no hay órdenes', (r.x + 18, y), self.f_txt, BORDE)
+
+        self.texto('Órdenes: derecha · izquierda · arriba · alto · espera · sigue      Enter: START   R: reiniciar   F12: captura   Esc: salir',
+                   (24, 722), self.f_peq, TENUE)
+        self.texto(f'{fps:4.0f} fps', (1256, 4), self.f_peq, BORDE, derecha=True)
+
+
+# ----------------------------------------------------------------------------------------------
+def main():
+    ap = argparse.ArgumentParser(description='Mario por voz · Grupo 9')
+    ap.add_argument('--rom', help='ruta a tu copia de Super Mario Bros (.nes); no se sube a ningún lado')
+    ap.add_argument('--sin-juego', action='store_true', help='solo el panel de voz')
+    ap.add_argument('--mic', type=int, default=None, help='número del micrófono (ver --listar-mics)')
+    ap.add_argument('--listar-mics', action='store_true')
+    ap.add_argument('--wav', help='usar un archivo .wav (16 kHz, mono) en lugar del micrófono')
+    ap.add_argument('--modelo', default=str(MODELO))
+    ap.add_argument('--salto', type=float, default=SALTO_S)
+    ap.add_argument('--consecutivas', type=int, default=CONSECUTIVAS)
+    ap.add_argument('--puerta', type=float, default=PUERTA_DBFS)
+    ap.add_argument('--captura', help='guardar una captura en esta ruta tras --cuadros cuadros y salir (para pruebas)')
+    ap.add_argument('--cuadros', type=int, default=120)
+    a = ap.parse_args()
+
+    if a.listar_mics:
+        import sounddevice as sd
+        for i, d in enumerate(sd.query_devices()):
+            if d['max_input_channels'] > 0 and d['hostapi'] == 0:
+                print(i, d['name'], '(por defecto)' if i == sd.default.device[0] else '')
+        return
+
+    torch.set_num_threads(1)
+    modelo = ModeloVoz(a.modelo)
+    det = Detector(modelo, a.salto, a.consecutivas, BLOQUEO_S, a.puerta)
+
+    env = None
+    if a.rom and not a.sin_juego:
+        rom = Path(a.rom)
+        if not rom.exists():
+            sys.exit(f'No encuentro la ROM: {rom}')
+        from nes_py import NESEnv
+        env = NESEnv(str(rom))
+        env.reset()
+    elif not a.sin_juego:
+        print('Sin --rom: se abre solo el panel de voz. Para jugar: python demo/demo_voz.py --rom "ruta/a/tu/rom.nes"')
+
+    mic = ArchivoComoMicrofono(a.wav, modelo.sr) if a.wav else Microfono(modelo.sr, dispositivo=a.mic)
+    eventos, parar = queue.Queue(), threading.Event()
+    hilo = threading.Thread(target=hilo_detector, args=(mic, det, eventos, parar), daemon=True)
+    hilo.start()
+
+    import pygame
+    pygame.init()
+    pan = Pantalla(pygame, mic.nombre, env is not None)
+    reloj = pygame.time.Clock()
+    mando, historial, ultima = Mando(), deque(maxlen=50), None
+    REGISTROS.mkdir(exist_ok=True)
+    sello = datetime.now().strftime('%Y%m%d_%H%M%S')
+    f_csv = open(REGISTROS / f'latencias_{sello}.csv', 'w', newline='', encoding='utf-8')
+    csv_w = csv.writer(f_csv)
+    csv_w.writerow(['hora', 'orden', 'confianza', 'ms_modelo', 'ms_ventana_a_disparo', 'ms_disparo_a_boton', 'ms_total'])
+    cuadro = env.screen.copy() if env is not None else None
+    n = 0
+    try:
+        corriendo = True
+        while corriendo:
+            for e in pygame.event.get():
+                if e.type == pygame.QUIT or (e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE):
+                    corriendo = False
+                elif e.type == pygame.KEYDOWN and e.key == pygame.K_RETURN:
+                    mando.pulsar_start()
+                elif e.type == pygame.KEYDOWN and e.key == pygame.K_r and env is not None:
+                    env.reset(); mando = Mando()
+                elif e.type == pygame.KEYDOWN and e.key == pygame.K_F12:
+                    pygame.image.save(pan.win, str(REGISTROS / f'captura_{datetime.now():%H%M%S}.png'))
+            while not eventos.empty():
+                ev = eventos.get()
+                mando.aplicar(ev['orden'])
+                ev['t_aplicado'] = time.perf_counter()
+                ev['ms_total'] = (ev['t_aplicado'] - ev['t_ventana']) * 1000
+                ev['hora'] = datetime.now().strftime('%H:%M:%S')
+                ultima = ev
+                historial.append(ev)
+                csv_w.writerow([ev['hora'], ev['orden'], round(ev['prob'], 3), round(ev['ms_modelo'], 1),
+                                round((ev['t_disparo'] - ev['t_ventana']) * 1000, 1),
+                                round((ev['t_aplicado'] - ev['t_disparo']) * 1000, 1), round(ev['ms_total'], 1)])
+                f_csv.flush()
+            if env is not None:
+                env.step(mando.byte())
+                cuadro = env.screen
+            mando.avanzar()
+            pan.dibujar(cuadro, det, mando, ultima, historial, modelo.clases, modelo.tau, reloj.get_fps())
+            pygame.display.flip()
+            reloj.tick(60)
+            n += 1
+            if a.captura and n >= a.cuadros:
+                pygame.image.save(pan.win, a.captura)
+                corriendo = False
+    finally:
+        parar.set()
+        mic.cerrar()
+        f_csv.close()
+        pygame.quit()
+        if env is not None:
+            env.close()
+
+
+if __name__ == '__main__':
+    main()

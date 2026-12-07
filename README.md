@@ -17,6 +17,7 @@ Una persona con movilidad reducida en las manos dice una orden en español
 | `Paso3d_Modelo_voz_grupo.ipynb` | El modelo de voz ajustado con las cinco personas del grupo (se ejecuta en local; el modelo resultante no se publica porque se entrenó con voces) |
 | `Paso3e_Control_MSWC.ipynb` | Compara en el MSWC el modelo del Paso 3 con el del Paso 3d y decide cuál usa la demo: el del Paso 3, porque el ajustado da más falsas alarmas (se ejecuta en Kaggle) |
 | `Paso4_Modelo_juego.ipynb` | Modelo de juego: CNN + memoria (GRU, LSTM o ninguna) que predice los botones del paso siguiente, comparado con «repetir el último botón» |
+| `demo/` | La demo: `JUGAR.bat` abre una ventana que escucha el micrófono y mueve a Mario en nes-py con el modelo de voz del Paso 3. Cada uno pone su propia ROM; ver `demo/README.md` |
 | `modelos/` | Lo que generaron las corridas de los cuadernos en Kaggle: `voz/modelo_voz.pt` (modelo de voz final, FT), `voz/cuerpo_preentrenado.pt`, `juego/modelo_juego.pt` (CNN + LSTM) y, en cada carpeta, `historial.csv` y `resultados.json` con las tablas |
 | `GUIA_GRABAR.md` | Guía para que otra persona descargue solo el programa de grabación, grabe su voz y envíe el ZIP |
 | `herramientas/` | `GRABAR.bat`: doble clic para grabar las órdenes con el formato del Dataset C; al final crea un ZIP para enviar · `grabar_app.py`: la ventana · `COMO_GRABAR.md`: instrucciones para quien graba y consentimiento |

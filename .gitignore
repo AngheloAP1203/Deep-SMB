@@ -10,3 +10,6 @@ Grupo9_voces_*.zip
 
 # La ROM es de cada uno: nunca se sube
 *.nes
+
+# Registros de la demo (latencias y capturas de cada sesión)
+demo/registros/
