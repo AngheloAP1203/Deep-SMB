@@ -15,7 +15,7 @@ Una persona con movilidad reducida en las manos dice una orden en español
 | `Paso3b_Voz_propia.ipynb` | Prueba del modelo de voz con grabaciones propias hechas con el micrófono de la laptop (se ejecuta en local; las grabaciones no se publican) |
 | `Paso4_Modelo_juego.ipynb` | Modelo de juego: CNN + memoria (GRU, LSTM o ninguna) que predice los botones del paso siguiente, comparado con «repetir el último botón» |
 | `modelos/` | Lo que generaron las corridas de los cuadernos en Kaggle: `voz/modelo_voz.pt` (modelo de voz final, FT), `voz/cuerpo_preentrenado.pt`, `juego/modelo_juego.pt` (CNN + LSTM) y, en cada carpeta, `historial.csv` y `resultados.json` con las tablas |
-| `herramientas/` | `grabar_app.py`: ventana para grabar las órdenes con el formato del Dataset C · `COMO_GRABAR.md`: instrucciones y consentimiento |
+| `herramientas/` | `GRABAR.bat`: doble clic para grabar las órdenes con el formato del Dataset C; al final crea un ZIP para enviar · `grabar_app.py`: la ventana · `COMO_GRABAR.md`: instrucciones para quien graba y consentimiento |
 | `figuras/` | Las figuras que generan los cuadernos: `P*` del Dataset A, `C*` del Dataset C, `V*` del modelo de voz y `J*` del modelo de juego (las mismas que se ven dentro de ellos) |
 | `Plan_y_avance.md` | Plan del proyecto, estado de cada parte, decisiones pendientes y qué sigue |
 

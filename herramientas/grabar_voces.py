@@ -17,6 +17,7 @@ import csv
 import datetime as dt
 import random
 import sys
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -66,6 +67,38 @@ def mejor_segundo(x):
     e = np.convolve(x ** 2, np.ones(SR), mode='valid')
     i = int(np.argmax(e))
     return x[i:i + SR]
+
+
+def codigo_hablante():
+    """Código anónimo de quien graba. Si ya hay grabaciones, se reutiliza el de ellas;
+    si no, se crea uno al azar (V + 4 letras/números). No lleva el nombre de nadie."""
+    manif = DESTINO / 'manifiesto.csv'
+    if manif.exists():
+        with open(manif, encoding='utf-8') as f:
+            filas = list(csv.DictReader(f))
+        if filas and filas[-1].get('hablante'):
+            return filas[-1]['hablante']
+    archivo = DESTINO / 'codigo.txt'
+    if archivo.exists():
+        return archivo.read_text(encoding='utf-8').strip()
+    letras = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+    codigo = 'V' + ''.join(random.SystemRandom().choice(letras) for _ in range(4))
+    DESTINO.mkdir(exist_ok=True)
+    archivo.write_text(codigo, encoding='utf-8')
+    return codigo
+
+
+def crear_zip(codigo):
+    """Empaqueta todo lo grabado en un ZIP en el Escritorio (o en la carpeta de usuario)."""
+    escritorio = next((d for d in [Path.home() / 'Desktop', Path.home() / 'OneDrive' / 'Desktop',
+                                   Path.home() / 'OneDrive' / 'Escritorio', Path.home() / 'Escritorio']
+                       if d.is_dir()), Path.home())
+    destino = escritorio / f'Grupo9_voces_{codigo}.zip'
+    with zipfile.ZipFile(destino, 'w', zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(DESTINO.rglob('*')):
+            if f.is_file():
+                z.write(f, Path(f'Grupo9_voces_{codigo}') / f.relative_to(DESTINO))
+    return destino
 
 
 def probar():
