@@ -36,6 +36,7 @@ BLOQUEO_S = 1.0        # después de una orden, la palabra sigue en la ventana: 
 PUERTA_DBFS = -50.0    # ventanas más bajas que esto se toman como silencio sin pasar por el modelo
 SALTO_CUADROS = 30     # «arriba» mantiene A pulsado 30 cuadros (0.5 s): salto alto
 START_CUADROS = 6      # pulso de START para pausar, reanudar o empezar
+MODO_JUEGO = 0x0770    # RAM de Super Mario Bros: 0 = título, 1 = jugando, 3 = fin del juego
 
 BOTON = {'derecha': 0b10000000, 'izquierda': 0b01000000, 'abajo': 0b00100000, 'arriba': 0b00010000,
          'start': 0b00001000, 'select': 0b00000100, 'B': 0b00000010, 'A': 0b00000001}
@@ -238,25 +239,29 @@ class Mando:
         self.salto = 0               # cuadros que falta mantener A
         self.start = 0               # cuadros que falta mantener START
         self.pausado = False
-        self.en_titulo = True        # el primer START empieza la partida, no pausa
+        self.en_titulo = True        # lo actualiza el bucle principal leyendo la RAM del juego
+        self.empezar = False         # se pidió empezar: se pulsa START hasta que el juego arranque
 
     def aplicar(self, orden):
+        if self.en_titulo:                 # en el título cualquier orden empieza la partida
+            self.empezar = True
+            return
         if orden in ('derecha', 'izquierda'):
             self.direccion = orden
         elif orden == 'arriba':
             self.salto = SALTO_CUADROS
         elif orden == 'alto':
             self.direccion, self.salto = None, 0
-        elif orden == 'espera' and not self.pausado and not self.en_titulo:
+        elif orden == 'espera' and not self.pausado:
             self.start, self.pausado = START_CUADROS, True
-        elif orden == 'sigue' and (self.pausado or self.en_titulo):
-            self.start, self.pausado, self.en_titulo = START_CUADROS, False, False   # también empieza desde el título
+        elif orden == 'sigue' and self.pausado:
+            self.start, self.pausado = START_CUADROS, False
 
     def pulsar_start(self):
-        self.start = START_CUADROS
         if self.en_titulo:
-            self.en_titulo = False
+            self.empezar = True
         else:
+            self.start = START_CUADROS
             self.pausado = not self.pausado
 
     def byte(self):
@@ -336,8 +341,8 @@ class Pantalla:
             img = pg.surfarray.make_surface(np.ascontiguousarray(cuadro.swapaxes(0, 1)))
             w.blit(pg.transform.scale(img, self.juego.size), self.juego)
             pg.draw.rect(w, BORDE, self.juego, 2, border_radius=4)
-            if mando.en_titulo:
-                img = self.f_titulo.render('Di «sigue» para empezar', True, (14, 17, 30))
+            if mando.en_titulo and not mando.empezar:
+                img = self.f_titulo.render('Di una orden para empezar', True, (14, 17, 30))
                 caja = img.get_rect(center=(self.juego.centerx, self.juego.bottom - 44)).inflate(36, 16)
                 pg.draw.rect(w, COLOR['sigue'], caja, border_radius=caja.h // 2)
                 w.blit(img, img.get_rect(center=caja.center))
@@ -516,6 +521,14 @@ def main():
                                 round((ev['t_aplicado'] - ev['t_disparo']) * 1000, 1), round(ev['ms_total'], 1)])
                 f_csv.flush()
             if env is not None:
+                # en el título, con el modo demostración, a veces hace falta más de un START
+                mando.en_titulo = int(env.ram[MODO_JUEGO]) == 0
+                if mando.en_titulo:
+                    mando.pausado = False
+                    if mando.empezar and mando.start == 0 and n % 20 == 0:
+                        mando.start = START_CUADROS
+                else:
+                    mando.empezar = False
                 env.step(mando.byte())
                 cuadro = env.screen
             mando.avanzar()
