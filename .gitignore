@@ -3,3 +3,10 @@ CONTEXTO_Grupo9.md
 Plan_y_avance_Grupo9.md
 Plan_y_avance_Grupo9_v2.md
 LEEME_Kaggle.md
+
+# Grabaciones de voz: datos personales (Ley 29733). Solo en esta computadora, nunca en GitHub
+voces/
+Grupo9_voces_*.zip
+
+# La ROM es de cada uno: nunca se sube
+*.nes
