@@ -14,6 +14,7 @@ Una persona con movilidad reducida en las manos dice una orden en español
 | `Paso3_Modelo_voz.ipynb` | Modelo de voz: pre-entrenamiento con 100 palabras del MSWC y comparación de desde cero, feature extraction y fine-tuning en las órdenes |
 | `Paso3b_Voz_propia.ipynb` | Prueba del modelo de voz con grabaciones propias hechas con el micrófono de la laptop (se ejecuta en local; las grabaciones no se publican) |
 | `Paso4_Modelo_juego.ipynb` | Modelo de juego: CNN + memoria (GRU, LSTM o ninguna) que predice los botones del paso siguiente, comparado con «repetir el último botón» |
+| `modelos/` | Lo que generaron las corridas de los cuadernos en Kaggle: `voz/modelo_voz.pt` (modelo de voz final, FT), `voz/cuerpo_preentrenado.pt`, `juego/modelo_juego.pt` (CNN + LSTM) y, en cada carpeta, `historial.csv` y `resultados.json` con las tablas |
 | `herramientas/` | `grabar_app.py`: ventana para grabar las órdenes con el formato del Dataset C · `COMO_GRABAR.md`: instrucciones y consentimiento |
 | `figuras/` | Las figuras que generan los cuadernos: `P*` del Dataset A, `C*` del Dataset C, `V*` del modelo de voz y `J*` del modelo de juego (las mismas que se ven dentro de ellos) |
 | `Plan_y_avance.md` | Plan del proyecto, estado de cada parte, decisiones pendientes y qué sigue |
@@ -32,6 +33,7 @@ se quedan en Kaggle; no caben en el repositorio.
 | Cuaderno del Dataset C, ejecutado | https://www.kaggle.com/code/angheloap12/paso-2-dataset-c-grupo-9 |
 | Dataset C ya procesado (salida del cuaderno, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/smb-dataset-c-grupo9 |
 | Cuaderno del modelo de voz, ejecutado (su Output tiene `modelo_voz.pt`) | https://www.kaggle.com/code/angheloap12/paso-3-modelo-de-voz-grupo-9 |
+| Cuaderno del modelo de juego, ejecutado (su Output tiene `modelo_juego.pt`) | https://www.kaggle.com/code/angheloap12/paso-4-modelo-de-juego-grupo-9 |
 
 Para continuar el trabajo, empezar por `Plan_y_avance.md`: la sección 3 dice qué
 está hecho y la sección 6 el orden de lo que falta.
@@ -74,8 +76,26 @@ está hecho y la sección 6 el orden de lo que falta.
 **Prueba con voz propia (en la laptop)**
 
 1. Grabar con `python herramientas/grabar_app.py` (queda en `~/Grabaciones_Grupo9`).
-2. Bajar `modelo_voz.pt` del Output del cuaderno del modelo de voz a `~/Modelos_Grupo9/`.
+2. Copiar `modelos/voz/modelo_voz.pt` a `~/Modelos_Grupo9/` (es el mismo archivo del Output del cuaderno del modelo de voz).
 3. `pip install torch librosa soundfile pandas matplotlib nbconvert` y ejecutar `Paso3b_Voz_propia.ipynb`.
+
+## Modelos ya entrenados
+
+Los archivos de `modelos/` son los mismos que dejaron las versiones ejecutadas de los
+cuadernos en Kaggle. Con ellos se puede usar o evaluar los modelos sin volver a
+entrenar. Solo hay que volver a correr un cuaderno si se cambia su código; si solo
+cambia el texto, basta con editar las celdas de texto.
+
+```python
+import torch
+voz = torch.load("modelos/voz/modelo_voz.pt", map_location="cpu", weights_only=False)
+# claves: pesos, clases, ordenes, umbral, estrategia, configuracion, mu, sigma, cfg
+juego = torch.load("modelos/juego/modelo_juego.pt", map_location="cpu", weights_only=False)
+# claves: pesos, memoria, botones, evaluados, umbral, mu, sigma, cfg
+```
+
+Las clases de las redes están definidas en `Paso3_Modelo_voz.ipynb` y
+`Paso4_Modelo_juego.ipynb`.
 
 ## Fuentes de datos
 

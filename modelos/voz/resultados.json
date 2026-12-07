@@ -1,0 +1,242 @@
+{
+ "semilla": 42,
+ "dispositivo": "cuda",
+ "preentrenamiento": {
+  "modelo": "pre-entrenamiento",
+  "mejor_epoca": 26,
+  "epocas": 30,
+  "segundos": 251,
+  "mejor_acc_val": 0.8816,
+  "acc_test": 0.8886
+ },
+ "busqueda_en_validacion": [
+  {
+   "estrategia": "desde cero",
+   "modelo": "cero lr=0.001",
+   "mejor_epoca": 14,
+   "epocas": 20,
+   "segundos": 24,
+   "mejor_f1_val": 0.8943,
+   "elegido": false
+  },
+  {
+   "estrategia": "desde cero",
+   "modelo": "cero lr=0.003",
+   "mejor_epoca": 19,
+   "epocas": 25,
+   "segundos": 30,
+   "mejor_f1_val": 0.9037,
+   "elegido": true
+  },
+  {
+   "estrategia": "FE",
+   "modelo": "FE lr=0.003",
+   "mejor_epoca": 22,
+   "epocas": 28,
+   "segundos": 15,
+   "mejor_f1_val": 0.8048,
+   "elegido": true
+  },
+  {
+   "estrategia": "FT",
+   "modelo": "FT lr cuerpo=0.0001",
+   "mejor_epoca": 36,
+   "epocas": 40,
+   "segundos": 47,
+   "mejor_f1_val": 0.8541,
+   "elegido": false
+  },
+  {
+   "estrategia": "FT",
+   "modelo": "FT lr cuerpo=0.0003",
+   "mejor_epoca": 20,
+   "epocas": 26,
+   "segundos": 31,
+   "mejor_f1_val": 0.9064,
+   "elegido": true
+  }
+ ],
+ "elegido": {
+  "FE": "FE lr=0.003",
+  "FT": "FT lr cuerpo=0.0003",
+  "desde cero": "cero lr=0.003"
+ },
+ "umbral": {
+  "FE": 0.9,
+  "FT": 0.8,
+  "desde cero": 0.85,
+  "FT sin equilibrio": 0.7
+ },
+ "final": "FT",
+ "test": [
+  {
+   "estrategia": "FE",
+   "condicion": "limpio",
+   "exactitud": 0.9236,
+   "f1_macro": 0.8727,
+   "falsas_alarmas": 0.0353,
+   "falso_rechazo": 0.1605
+  },
+  {
+   "estrategia": "FE",
+   "condicion": "ruido 10 dB",
+   "exactitud": 0.9154,
+   "f1_macro": 0.8499,
+   "falsas_alarmas": 0.0353,
+   "falso_rechazo": 0.1914
+  },
+  {
+   "estrategia": "FE",
+   "condicion": "ruido 0 dB",
+   "exactitud": 0.8683,
+   "f1_macro": 0.7578,
+   "falsas_alarmas": 0.0243,
+   "falso_rechazo": 0.3951
+  },
+  {
+   "estrategia": "FT",
+   "condicion": "limpio",
+   "exactitud": 0.9561,
+   "f1_macro": 0.9273,
+   "falsas_alarmas": 0.0397,
+   "falso_rechazo": 0.0556
+  },
+  {
+   "estrategia": "FT",
+   "condicion": "ruido 10 dB",
+   "exactitud": 0.9593,
+   "f1_macro": 0.9267,
+   "falsas_alarmas": 0.0353,
+   "falso_rechazo": 0.0556
+  },
+  {
+   "estrategia": "FT",
+   "condicion": "ruido 0 dB",
+   "exactitud": 0.9382,
+   "f1_macro": 0.8951,
+   "falsas_alarmas": 0.0375,
+   "falso_rechazo": 0.1235
+  },
+  {
+   "estrategia": "desde cero",
+   "condicion": "limpio",
+   "exactitud": 0.9236,
+   "f1_macro": 0.8491,
+   "falsas_alarmas": 0.0287,
+   "falso_rechazo": 0.2037
+  },
+  {
+   "estrategia": "desde cero",
+   "condicion": "ruido 10 dB",
+   "exactitud": 0.8927,
+   "f1_macro": 0.7644,
+   "falsas_alarmas": 0.0177,
+   "falso_rechazo": 0.3457
+  },
+  {
+   "estrategia": "desde cero",
+   "condicion": "ruido 0 dB",
+   "exactitud": 0.8455,
+   "f1_macro": 0.6446,
+   "falsas_alarmas": 0.0199,
+   "falso_rechazo": 0.5185
+  }
+ ],
+ "test_por_clase": [
+  {
+   "index": "alto",
+   "FE": 0.867,
+   "FT": 0.911,
+   "desde cero": 0.978,
+   "clips en test": 45
+  },
+  {
+   "index": "derecha",
+   "FE": 0.667,
+   "FT": 0.944,
+   "desde cero": 0.889,
+   "clips en test": 18
+  },
+  {
+   "index": "izquierda",
+   "FE": 0.833,
+   "FT": 1.0,
+   "desde cero": 1.0,
+   "clips en test": 18
+  },
+  {
+   "index": "arriba",
+   "FE": 0.885,
+   "FT": 0.962,
+   "desde cero": 0.615,
+   "clips en test": 26
+  },
+  {
+   "index": "espera",
+   "FE": 0.769,
+   "FT": 0.923,
+   "desde cero": 0.385,
+   "clips en test": 13
+  },
+  {
+   "index": "sigue",
+   "FE": 0.881,
+   "FT": 0.952,
+   "desde cero": 0.714,
+   "clips en test": 42
+  },
+  {
+   "index": "desconocido",
+   "FE": 0.949,
+   "FT": 0.956,
+   "desde cero": 0.971,
+   "clips en test": 408
+  },
+  {
+   "index": "silencio",
+   "FE": 1.0,
+   "FT": 1.0,
+   "desde cero": 0.956,
+   "clips en test": 45
+  }
+ ],
+ "genero": [
+  {
+   "modelo": "FT",
+   "genero": "FEMALE",
+   "clips": 37,
+   "falso_rechazo": 0.0811
+  },
+  {
+   "modelo": "FT",
+   "genero": "MALE",
+   "clips": 90,
+   "falso_rechazo": 0.0333
+  },
+  {
+   "modelo": "FT",
+   "genero": "FEMALE",
+   "clips": 37,
+   "falso_rechazo": 0.0811
+  },
+  {
+   "modelo": "FT",
+   "genero": "MALE",
+   "clips": 90,
+   "falso_rechazo": 0.0333
+  },
+  {
+   "modelo": "FT sin equilibrio",
+   "genero": "FEMALE",
+   "clips": 37,
+   "falso_rechazo": 0.027
+  },
+  {
+   "modelo": "FT sin equilibrio",
+   "genero": "MALE",
+   "clips": 90,
+   "falso_rechazo": 0.0333
+  }
+ ],
+ "latencia_ms_cpu_1_hilo": 7.07
+}

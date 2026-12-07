@@ -1,0 +1,148 @@
+{
+ "semilla": 42,
+ "dispositivo": "cuda",
+ "evaluados": [
+  "derecha",
+  "izquierda",
+  "B",
+  "A"
+ ],
+ "linea_base": {
+  "derecha": {
+   "val": 0.9512,
+   "test": 0.9574
+  },
+  "izquierda": {
+   "val": 0.7977,
+   "test": 0.7864
+  },
+  "B": {
+   "val": 0.9961,
+   "test": 0.9831
+  },
+  "A": {
+   "val": 0.8276,
+   "test": 0.793
+  },
+  "F1 macro": {
+   "val": 0.8931,
+   "test": 0.88
+  }
+ },
+ "busqueda_en_validacion": [
+  {
+   "modelo": "GRU lr=0.001",
+   "memoria": "gru",
+   "lr": 0.001,
+   "esquema": "nivel",
+   "mejor_ap_macro_val": 0.5079,
+   "epoca_elegida": 11,
+   "epocas_corridas": 12,
+   "segundos": 277.2476,
+   "elegido": false
+  },
+  {
+   "modelo": "GRU lr=0.0003",
+   "memoria": "gru",
+   "lr": 0.0003,
+   "esquema": "nivel",
+   "mejor_ap_macro_val": 0.5013,
+   "epoca_elegida": 9,
+   "epocas_corridas": 12,
+   "segundos": 280.3585,
+   "elegido": false
+  },
+  {
+   "modelo": "LSTM lr=0.001",
+   "memoria": "lstm",
+   "lr": 0.001,
+   "esquema": "nivel",
+   "mejor_ap_macro_val": 0.5284,
+   "epoca_elegida": 5,
+   "epocas_corridas": 8,
+   "segundos": 182.8885,
+   "elegido": true
+  },
+  {
+   "modelo": "sin memoria lr=0.001",
+   "memoria": "ninguna",
+   "lr": 0.001,
+   "esquema": "nivel",
+   "mejor_ap_macro_val": 0.4982,
+   "epoca_elegida": 7,
+   "epocas_corridas": 10,
+   "segundos": 83.9354,
+   "elegido": false
+  }
+ ],
+ "final": "LSTM lr=0.001",
+ "umbral": {
+  "derecha": 0.35,
+  "izquierda": 0.4,
+  "B": 0.05,
+  "A": 0.5
+ },
+ "test": [
+  {
+   "botón": "derecha",
+   "ventanas con el botón": 985.0,
+   "F1 red": 0.774,
+   "F1 repetir último": 0.9574,
+   "AUC-ROC": 0.7067,
+   "AP": 0.7586,
+   "prevalencia": 0.6073
+  },
+  {
+   "botón": "izquierda",
+   "ventanas con el botón": 147.0,
+   "F1 red": 0.1848,
+   "F1 repetir último": 0.7864,
+   "AUC-ROC": 0.5835,
+   "AP": 0.1352,
+   "prevalencia": 0.0906
+  },
+  {
+   "botón": "B",
+   "ventanas con el botón": 1388.0,
+   "F1 red": 0.9223,
+   "F1 repetir último": 0.9831,
+   "AUC-ROC": 0.7474,
+   "AP": 0.9326,
+   "prevalencia": 0.8557
+  },
+  {
+   "botón": "A",
+   "ventanas con el botón": 371.0,
+   "F1 red": 0.4199,
+   "F1 repetir último": 0.793,
+   "AUC-ROC": 0.6653,
+   "AP": 0.3507,
+   "prevalencia": 0.2287
+  },
+  {
+   "botón": "macro",
+   "ventanas con el botón": NaN,
+   "F1 red": 0.5752,
+   "F1 repetir último": 0.88,
+   "AUC-ROC": 0.6757,
+   "AP": 0.5443,
+   "prevalencia": NaN
+  }
+ ],
+ "memorizacion": [
+  {
+   "partición": "por nivel (niveles nuevos en validación)",
+   "ventanas val": 1622,
+   "AP macro val": 0.5284
+  },
+  {
+   "partición": "por episodio (niveles ya vistos)",
+   "ventanas val": 1814,
+   "AP macro val": 0.6723
+  }
+ ],
+ "latencia_ms_cpu_1_hilo": {
+  "ventana": 3.83,
+  "paso": 1.3
+ }
+}
