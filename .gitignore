@@ -13,3 +13,4 @@ Grupo9_voces_*.zip
 
 # Registros de la demo (latencias y capturas de cada sesión)
 demo/registros/
+__pycache__/
