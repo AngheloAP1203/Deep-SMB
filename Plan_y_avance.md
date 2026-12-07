@@ -79,6 +79,7 @@ Con **problema + datos bien hechos (12 puntos) se aprueba**. Por eso el esfuerzo
 - El cuaderno integra el **Paso 0** (respuesta al profesor sobre los filtros) como su Parte 3, así que `01_Dataset_Derivado_Kaggle.ipynb` **queda retirado**. Ver §10, corrección 2.
 - **Dataset C** (`Paso2_Dataset_C_voz.ipynb`) ejecutado completo en Kaggle (versión 4, 1589 s, sin errores; la versión 4 corrige los pesos de muestreo para que solo igualen mujeres y hombres dentro de cada orden, y guarda ruido MUSAN aparte para val y test). Órdenes elegidas por la celda: alto, derecha, izquierda, arriba (saltar), espera (pausar) y sigue (reanudar). 45,006 clips finales: KWS train 4,760 · val 432 · test 615 (8 clases) y FE train 32,304 · val 2,846 · test 4,049 (100 palabras). Ningún hablante en dos particiones. En test hay pocos clips de mujeres en algunas órdenes («espera» 1, «derecha» 3): el MSWC tiene muy pocos (19 y 38 en total).
 - **Modelo de voz** (`Paso3_Modelo_voz.ipynb`) ejecutado completo en Kaggle con GPU T4 (versión 1, 497 s, sin errores). CNN de 583,336 parámetros (2.33 MB). Pre-entrenamiento con 100 palabras: exactitud 0.882 en val y 0.889 en test. En las órdenes, F1 macro en val: desde cero 0.904, FE 0.805, FT 0.906; se elige FT. En test (una sola vez, con el umbral τ = 0.8 elegido en val) FT da F1 macro 0.927 limpio, 0.927 con ruido a 10 dB y 0.895 a 0 dB; falsas alarmas 0.040 y falso rechazo 0.056 en limpio (desde cero: F1 0.849 · 0.764 · 0.645; FE: 0.873 · 0.850 · 0.758). Falso rechazo por género en test con FT: mujeres 0.081 (37 clips), hombres 0.033 (90 clips); sin el equilibrio por género: 0.027 y 0.033. Latencia en CPU de Kaggle (1 hilo): 7.1 ms por clip. La lectura de cada resultado va en el cuaderno, debajo de su tabla.
+- **Prueba con voz propia** (`Paso3b_Voz_propia.ipynb`, ejecutado en la laptop): 210 clips grabados por una persona del grupo con el micrófono de la laptop (25 por orden en 5 formas de hablar, 40 de otras palabras, 20 de silencio). Con el nivel llevado a −20 dBFS: F1 macro 0.800 (0.927 en el test del MSWC), falsas alarmas 0.033 y falso rechazo 0.260 (39 de 150 órdenes; 0.056 en el MSWC). Ninguna orden se confundió con otra: las perdidas salen «desconocido» o «silencio». «sigue» es la más difícil (0.52). Latencia del modelo en la laptop: 5.6 ms. Las grabaciones no se publican.
 - **nes-py** corre en la laptop (gym-super-mario-bros); se usó para comprobar las direcciones de RAM de la posición de Mario.
 - El Output de la versión 5 está publicado como dataset `smb-dataset-a-grupo9`. Los cuadernos de los modelos lo añaden con **Add Input → Your Work** y leen `dataset_A/frames_84.npy` y `dataset_A/manifiesto_ventanas.csv` sin volver a procesar la fuente.
 
@@ -225,7 +226,7 @@ En cada caso se compara contra **entrenar desde cero**, para mostrar si la trans
 | Líneas base: persistencia («repetir el último botón») para el juego; sin fine-tuning y sin ruido para la voz | voz hecho (desde cero, FE y FT; test con y sin ruido) · juego pendiente |
 | Ajustes solo con validación; **test una sola vez al final** | voz hecho · juego pendiente |
 | **Umbral de la sigmoide elegido en validación**, con el valor reportado | voz hecho (umbral de confianza τ = 0.8) · juego pendiente |
-| Latencia de toda la cadena en ms (meta ≤ 300 ms desde que termina la palabra) | modelo de voz solo: 7.1 ms en CPU de Kaggle · cadena completa pendiente |
+| Latencia de toda la cadena en ms (meta ≤ 300 ms desde que termina la palabra) | modelo de voz solo: 7.1 ms en CPU de Kaggle y 5.6 ms en la laptop · cadena completa pendiente |
 | Cada resultado con su interpretación, escrita por nosotros | voz hecho (borrador para que el grupo lo revise) · juego pendiente |
 
 Él dijo que tendría «algún modelo de referencia» para debatir en clase. Las líneas base son la defensa: si nuestro modelo no le gana a «repetir el último botón», hay que decirlo nosotros antes de que lo diga él.
@@ -289,7 +290,7 @@ En cada caso se compara contra **entrenar desde cero**, para mostrar si la trans
 | **Describa su arquitectura** | Tabla capa por capa con formas y parámetros; por qué cada kernel y cada stride |
 | ¿Por qué GRU? | Recuerda la secuencia; menos parámetros que LSTM. Si no lo comparamos, lo decimos |
 | ¿Dónde está el feature extraction y dónde el fine-tuning? | Voz: entrenar con muchas palabras del MSWC (FE) y ajustar a las órdenes (FT), comparado contra desde cero |
-| ¿Cómo saben que funciona con otra voz? | Test de MSWC con hablantes que el modelo no oyó; nuestras voces solo si llegamos a grabarlas |
+| ¿Cómo saben que funciona con otra voz? | Test de MSWC con hablantes que el modelo no oyó; y 210 grabaciones propias con el micrófono de la laptop (`Paso3b_Voz_propia.ipynb`): ahí el falso rechazo sube a 0.260 |
 | ¿Por qué el % de bordes no bajaba? | Era relativo al máximo de la misma imagen; lo cambiamos por medidas absolutas (Dataset A, Parte 3) |
 | ¿Por qué solo un jugador? | Limitación del dataset; lo compensamos probando en niveles no vistos |
 | ¿Qué pasa si le quitan una capa a la CNN? | Hay que poder contestarlo, aunque sea razonando: menos capacidad, campo receptivo más chico |

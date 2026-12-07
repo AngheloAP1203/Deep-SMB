@@ -12,6 +12,8 @@ Una persona con movilidad reducida en las manos dice una orden en español
 | `Paso1_Dataset_A.ipynb` | Construcción del Dataset A (secuencias de juego) a partir de smbdataset |
 | `Paso2_Dataset_C_voz.ipynb` | Construcción del Dataset C (órdenes de voz) a partir del MSWC español y del ruido de MUSAN |
 | `Paso3_Modelo_voz.ipynb` | Modelo de voz: pre-entrenamiento con 100 palabras del MSWC y comparación de desde cero, feature extraction y fine-tuning en las órdenes |
+| `Paso3b_Voz_propia.ipynb` | Prueba del modelo de voz con grabaciones propias hechas con el micrófono de la laptop (se ejecuta en local; las grabaciones no se publican) |
+| `herramientas/` | `grabar_app.py`: ventana para grabar las órdenes con el formato del Dataset C · `COMO_GRABAR.md`: instrucciones y consentimiento |
 | `figuras/` | Las figuras que generan los cuadernos: `P*` del Dataset A, `C*` del Dataset C y `V*` del modelo de voz (las mismas que se ven dentro de ellos) |
 | `Plan_y_avance.md` | Plan del proyecto, estado de cada parte, decisiones pendientes y qué sigue |
 
@@ -60,6 +62,12 @@ está hecho y la sección 6 el orden de lo que falta.
 2. **Add Input**: `smb-dataset-c-grupo9`.
 3. **Accelerator: GPU T4**. **Internet** no hace falta.
 4. **Save Version → Save & Run All** (unos 8 minutos con GPU).
+
+**Prueba con voz propia (en la laptop)**
+
+1. Grabar con `python herramientas/grabar_app.py` (queda en `~/Grabaciones_Grupo9`).
+2. Bajar `modelo_voz.pt` del Output del cuaderno del modelo de voz a `~/Modelos_Grupo9/`.
+3. `pip install torch librosa soundfile pandas matplotlib nbconvert` y ejecutar `Paso3b_Voz_propia.ipynb`.
 
 ## Fuentes de datos
 
