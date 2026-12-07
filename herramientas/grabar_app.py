@@ -1,0 +1,269 @@
+"""Ventana para grabar las órdenes de voz. Doble clic o: python grabar_app.py
+
+Usa la misma lista de clips y el mismo formato que grabar_voces.py
+(1 s, 16 kHz, mono). Los audios se guardan en ~/Grabaciones_Grupo9, fuera del repo.
+"""
+import csv
+import datetime as dt
+import tkinter as tk
+from tkinter import ttk
+
+import numpy as np
+import sounddevice as sd
+import soundfile as sf
+
+import grabar_voces as gv
+
+FONDO, VERDE, ROJO, GRIS = '#1e1e1e', '#3fb950', '#f85149', '#8b949e'
+
+
+def entradas():
+    """Micrófonos (API MME de Windows, sin el «Asignador»): {índice: nombre}."""
+    return {i: d['name'] for i, d in enumerate(sd.query_devices())
+            if d['max_input_channels'] > 0 and d['hostapi'] == 0 and 'Asignador' not in d['name']}
+
+
+def refrescar_dispositivos():
+    sd._terminate()
+    sd._initialize()
+
+
+class App:
+    def __init__(self, r):
+        self.r = r
+        r.title('Grabar órdenes de voz · Grupo 9')
+        r.configure(bg=FONDO)
+        r.geometry('820x560')
+        self.estilo = dict(bg=FONDO, fg='white')
+        self.flujo = None
+        self.nivel = 0.0
+        self.mics = entradas()
+        self.pantalla_microfono()
+
+    # ---------- utilidades ----------
+    def limpiar(self):
+        for w in self.r.winfo_children():
+            w.destroy()
+
+    def etiqueta(self, texto, tam=14, color='white', **kw):
+        l = tk.Label(self.r, text=texto, font=('Segoe UI', tam), bg=FONDO, fg=color,
+                     wraplength=760, justify='center', **kw)
+        l.pack(pady=6)
+        return l
+
+    def boton(self, texto, cmd, tam=14, color='#238636'):
+        b = tk.Button(self.r, text=texto, command=cmd, font=('Segoe UI', tam, 'bold'), bg=color,
+                      fg='white', activebackground=color, relief='flat', padx=18, pady=8)
+        b.pack(pady=6)
+        return b
+
+    # ---------- pantalla 1: micrófono ----------
+    def pantalla_microfono(self):
+        self.limpiar()
+        self.etiqueta('Paso 1 · Micrófono', 22)
+        self.etiqueta('Conecta tu micrófono ahora. Cuando lo conectes, aparece y se elige solo.\n'
+                      'Luego di «hola, uno, dos, tres»: la barra se debe mover hasta el verde.', 13, GRIS)
+        self.combo = ttk.Combobox(self.r, state='readonly', width=70, font=('Segoe UI', 11))
+        self.combo.pack(pady=8)
+        self.combo.bind('<<ComboboxSelected>>', lambda e: self.abrir_medidor())
+        self.aviso = self.etiqueta('', 13, VERDE)
+        self.barra = tk.Canvas(self.r, width=600, height=34, bg='#30363d', highlightthickness=0)
+        self.barra.pack(pady=10)
+        self.txt_nivel = self.etiqueta('', 12, GRIS)
+        f = tk.Frame(self.r, bg=FONDO); f.pack(pady=8)
+        tk.Label(f, text='Género (opcional):', bg=FONDO, fg='white', font=('Segoe UI', 12)).pack(side='left')
+        self.genero = ttk.Combobox(f, state='readonly', values=['M', 'F', 'otro', 'prefiero no decir'], width=16)
+        self.genero.set('M'); self.genero.pack(side='left', padx=8)
+        self.boton('Usar este micrófono  →', self.empezar)
+        self.llenar_combo(self.mic_por_defecto())
+        self.abrir_medidor()
+        self.r.after(100, self.pintar_barra)
+        self.r.after(2000, self.vigilar_conexiones)
+
+    def mic_por_defecto(self):
+        d = sd.default.device[0]
+        return d if d in self.mics else next(iter(self.mics), None)
+
+    def llenar_combo(self, elegido):
+        self.ids = list(self.mics)
+        self.combo['values'] = [f'[{i}] {n}' for i, n in self.mics.items()]
+        if elegido in self.ids:
+            self.combo.current(self.ids.index(elegido))
+
+    def mic_elegido(self):
+        k = self.combo.current()
+        return self.ids[k] if k >= 0 else None
+
+    def vigilar_conexiones(self):
+        if not hasattr(self, 'combo') or not self.combo.winfo_exists():
+            return
+        self.cerrar_medidor()
+        nombres_antes = set(self.mics.values())
+        defecto_antes = self.mics.get(sd.default.device[0])
+        try:
+            refrescar_dispositivos()
+            self.mics = entradas()
+        except Exception:
+            pass
+        nuevos = [i for i, n in self.mics.items() if n not in nombres_antes]
+        quitados = nombres_antes - set(self.mics.values())
+        defecto = self.mics.get(sd.default.device[0])
+        if not nuevos and defecto and defecto != defecto_antes:
+            nuevos = [sd.default.device[0]]
+        if nuevos:
+            self.llenar_combo(nuevos[0])
+            self.aviso.config(text=f'✔ Detecté un micrófono nuevo: {self.mics[nuevos[0]]}', fg=VERDE)
+        else:
+            actual = self.combo.get()
+            self.llenar_combo(None)
+            if actual in self.combo['values']:
+                self.combo.set(actual)
+            else:
+                self.combo.current(0) if self.ids else None
+            if quitados:
+                self.aviso.config(text=f'Se desconectó: {", ".join(quitados)}', fg=ROJO)
+        self.abrir_medidor()
+        self.r.after(2000, self.vigilar_conexiones)
+
+    def abrir_medidor(self):
+        self.cerrar_medidor()
+        mic = self.mic_elegido()
+        if mic is None:
+            return
+
+        def cb(x, *_):
+            self.nivel = float(np.sqrt(np.mean(x ** 2)))
+        try:
+            self.flujo = sd.InputStream(device=mic, channels=1, samplerate=gv.SR, callback=cb)
+            self.flujo.start()
+        except Exception as e:
+            self.aviso.config(text=f'No se pudo abrir ese micrófono: {e}', fg=ROJO)
+            self.flujo = None
+
+    def cerrar_medidor(self):
+        if self.flujo is not None:
+            try:
+                self.flujo.stop(); self.flujo.close()
+            except Exception:
+                pass
+            self.flujo = None
+        self.nivel = 0.0
+
+    def pintar_barra(self):
+        if not hasattr(self, 'barra') or not self.barra.winfo_exists():
+            return
+        db = 20 * np.log10(self.nivel + 1e-9)
+        frac = min(max((db + 60) / 60, 0), 1)       # -60 dBFS = vacío, 0 dBFS = lleno
+        color = ROJO if db > -3 else VERDE if db > -35 else '#d29922'
+        self.barra.delete('all')
+        self.barra.create_rectangle(0, 0, 600 * frac, 34, fill=color, width=0)
+        self.barra.create_line(600 * 25 / 60, 0, 600 * 25 / 60, 34, fill='white')   # -35 dBFS
+        self.txt_nivel.config(text=f'{db:5.0f} dBFS   (amarillo = bajo · verde = bien · rojo = muy fuerte)')
+        self.r.after(80, self.pintar_barra)
+
+    def empezar(self):
+        self.mic = self.mic_elegido()
+        if self.mic is None:
+            return
+        self.cerrar_medidor()
+        g = self.genero.get()
+        self.gen = '' if g == 'prefiero no decir' else g
+        gv.DESTINO.mkdir(exist_ok=True)
+        self.manif = gv.DESTINO / 'manifiesto.csv'
+        if not self.manif.exists():
+            with open(self.manif, 'w', newline='', encoding='utf-8') as f:
+                csv.writer(f).writerow(['archivo', 'clase', 'dicho', 'ronda', 'forma', 'hablante', 'genero',
+                                        'nivel_dbfs', 'pico', 'mic', 'fecha'])
+        self.clips = gv.lista_de_clips()
+        self.k = next((i for i, c in enumerate(self.clips)
+                       if not (gv.DESTINO / c[0] / f'{c[4]}.wav').exists()), len(self.clips))
+        self.ultimo = None
+        self.grabando = False
+        self.pantalla_grabar()
+
+    # ---------- pantalla 2: grabar ----------
+    def pantalla_grabar(self):
+        self.limpiar()
+        self.lbl_prog = self.etiqueta('', 12, GRIS)
+        self.lbl_forma = self.etiqueta('', 16, '#58a6ff')
+        self.etiqueta('Di esta palabra:', 13, GRIS)
+        self.lbl_palabra = self.etiqueta('', 64)
+        self.lbl_estado = self.etiqueta('', 18)
+        self.btn = self.boton('●  GRABAR   (barra espaciadora)', self.grabar, 18, '#da3633')
+        f = tk.Frame(self.r, bg=FONDO); f.pack(pady=4)
+        for t, c in [('↺ Repetir la anterior', self.repetir), ('▶ Escuchar la anterior', self.escuchar)]:
+            tk.Button(f, text=t, command=c, font=('Segoe UI', 12), bg='#30363d', fg='white',
+                      relief='flat', padx=12, pady=6).pack(side='left', padx=8)
+        self.etiqueta('Una sola palabra · dila justo cuando la pantalla diga «¡AHORA!» · natural, sin alargarla.\n'
+                      'Puedes cerrar la ventana cuando quieras: al abrirla otra vez sigue donde quedaste.', 11, GRIS)
+        self.r.bind('<space>', lambda e: self.grabar())
+        self.mostrar()
+
+    def mostrar(self):
+        if self.k >= len(self.clips):
+            self.lbl_prog.config(text=f'{len(self.clips)} / {len(self.clips)}')
+            self.lbl_forma.config(text='')
+            self.lbl_palabra.config(text='¡Terminaste!', fg=VERDE)
+            self.lbl_estado.config(text=f'Los audios están en {gv.DESTINO}', fg='white')
+            self.btn.config(state='disabled')
+            return
+        clase, dicho, ronda, forma, _ = self.clips[self.k]
+        n_ronda = {'r1': 'Ronda 1 de 5', 'r2': 'Ronda 2 de 5', 'r3': 'Ronda 3 de 5', 'r4': 'Ronda 4 de 5',
+                   'r5': 'Ronda 5 de 5', 'otras': 'Otras palabras', 'silencio': 'Silencio'}[ronda]
+        self.lbl_prog.config(text=f'Clip {self.k + 1} de {len(self.clips)}  ·  {n_ronda}')
+        self.lbl_forma.config(text=f'Cómo decirla: {forma}')
+        self.lbl_palabra.config(text=dicho.upper() if clase != 'silencio' else '(no digas nada)', fg='white')
+
+    def grabar(self):
+        if self.grabando or self.k >= len(self.clips):
+            return
+        self.grabando = True
+        self.btn.config(state='disabled')
+        self.lbl_estado.config(text='Prepárate...', fg='#d29922')
+        self.r.after(500, self._grabar)
+
+    def _grabar(self):
+        self.lbl_estado.config(text='● ¡AHORA!', fg=ROJO)
+        self.r.update()
+        try:
+            x = gv.grabar(self.mic, gv.TOMA)
+        except Exception as e:
+            self.lbl_estado.config(text=f'Error con el micrófono: {e}', fg=ROJO)
+            self.grabando = False; self.btn.config(state='normal'); return
+        clase, dicho, ronda, forma, nombre = self.clips[self.k]
+        y = x[:gv.SR] if clase == 'silencio' else gv.mejor_segundo(x)
+        niv, pico = gv.nivel_dbfs(y), float(np.abs(y).max())
+        (gv.DESTINO / clase).mkdir(exist_ok=True)
+        sf.write(gv.DESTINO / clase / f'{nombre}.wav', (np.clip(y, -1, 1) * 32767).astype(np.int16),
+                 gv.SR, subtype='PCM_16')
+        with open(self.manif, 'a', newline='', encoding='utf-8') as f:
+            csv.writer(f).writerow([f'{clase}/{nombre}.wav', clase, dicho, ronda, forma, 'H01', self.gen,
+                                    round(niv, 1), round(pico, 3), self.mic,
+                                    dt.datetime.now().isoformat(timespec='seconds')])
+        self.ultimo = y
+        if pico >= 0.99:
+            self.lbl_estado.config(text='Muy fuerte (saturado): aléjate un poco y pulsa «Repetir la anterior»', fg=ROJO)
+        elif clase != 'silencio' and niv < -38:
+            self.lbl_estado.config(text='Muy bajo: acércate o habla más fuerte y pulsa «Repetir la anterior»', fg='#d29922')
+        else:
+            self.lbl_estado.config(text=f'✔ Guardado ({niv:.0f} dBFS)', fg=VERDE)
+        self.k += 1
+        self.grabando = False
+        self.btn.config(state='normal')
+        self.mostrar()
+
+    def repetir(self):
+        if self.k > 0 and not self.grabando:
+            self.k -= 1
+            self.lbl_estado.config(text='Repite esta:', fg='#d29922')
+            self.mostrar()
+
+    def escuchar(self):
+        if self.ultimo is not None:
+            sd.play(self.ultimo, gv.SR)
+
+
+if __name__ == '__main__':
+    raiz = tk.Tk()
+    App(raiz)
+    raiz.mainloop()
