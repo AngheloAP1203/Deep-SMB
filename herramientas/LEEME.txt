@@ -1,0 +1,25 @@
+GRABAR ÓRDENES DE VOZ · GRUPO 9 (Deep Learning, UPAO)
+
+1. Primero descomprime el ZIP: clic derecho en el archivo → "Extraer todo".
+   No lo abras desde dentro del ZIP, porque así no funciona.
+
+2. En la carpeta que sale, haz doble clic en GRABAR.bat
+   - Si Windows pregunta si quieres ejecutarlo, pulsa "Ejecutar".
+     Si muestra "Windows protegió su PC": "Más información" y luego "Ejecutar de todas formas".
+   - Si dice que no encuentra Python, se abre la página para instalarlo.
+     En el instalador marca "Add python.exe to PATH". Después vuelve a abrir GRABAR.bat.
+   - La primera vez tarda 1 o 2 minutos porque instala lo necesario.
+
+3. En la ventana:
+   - Elige el micrófono y di "hola, uno, dos, tres": la barra tiene que llegar al verde.
+   - Elige tu género (puede ser "prefiero no decir").
+   - Lee el texto de consentimiento y marca "Acepto".
+   - Graba cada palabra con la barra espaciadora. Habla cuando la pantalla diga "¡AHORA!".
+   - Son 210 clips, unos 15 minutos. Puedes cerrar y seguir después: retoma donde quedaste.
+
+4. Al terminar pulsa "Crear ZIP para enviar".
+   En tu Escritorio aparece Grupo9_voces_XXXXX.zip.
+   Envíaselo a Anghelo por chat privado. No lo publiques en ningún lado.
+
+El programa no pide tu nombre: te da un código al azar.
+Tus audios quedan en la carpeta Grabaciones_Grupo9 de tu usuario. Puedes borrarla después de enviar el ZIP.

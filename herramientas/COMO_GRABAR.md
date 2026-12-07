@@ -8,8 +8,10 @@ fuera del repositorio. No se suben a GitHub. En Kaggle solo van como dataset **p
 
 ## Para quien va a grabar (unos 15 minutos)
 
-1. Descarga el programa: https://github.com/AngheloAP1203/Deep-SMB/archive/refs/heads/main.zip
-2. Descomprime el ZIP y abre la carpeta `herramientas`.
+La guía paso a paso está en [`GUIA_GRABAR.md`](../GUIA_GRABAR.md). En resumen:
+
+1. Descarga solo el programa (10 KB): https://github.com/AngheloAP1203/Deep-SMB/releases/latest/download/Grabar_voces_Grupo9.zip
+2. Descomprímelo (clic derecho → Extraer todo).
 3. Haz doble clic en **`GRABAR.bat`**.
    - Si dice que no encuentra Python, se abre la página para instalarlo. En el instalador marca
      **«Add python.exe to PATH»** y vuelve a abrir `GRABAR.bat`.
