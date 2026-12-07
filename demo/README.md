@@ -9,7 +9,7 @@ El programa escucha el micrófono, reconoce la orden con el modelo de voz del Pa
    El `.gitignore` bloquea los `.nes`: nunca se sube a GitHub ni a Kaggle.
 2. Doble clic en **`JUGAR.bat`**. La primera vez instala lo necesario (pygame-ce, nes-py, torch,
    librosa, sounddevice).
-3. En la pantalla de título di **«sigue»** (o pulsa Enter) para empezar.
+3. En la pantalla de título di cualquier orden (o pulsa Enter) para empezar.
 
 Sin ROM se abre solo la **prueba de voz**: el panel del micrófono y del modelo, con la lista de órdenes.
 Sirve para practicar antes de jugar.
@@ -32,7 +32,7 @@ python demo/demo_voz.py --rom "ruta/a/tu/rom.nes" --mic 1
 | arriba | salta (A pulsado 0.5 s, salto alto) | A |
 | alto | se detiene | suelta → y ← |
 | espera | pausa el juego | START |
-| sigue | reanuda, o empieza desde el título | START |
+| sigue | reanuda | START |
 
 B queda pulsado siempre, así Mario corre (decisión del grupo, `Plan_y_avance.md` §7).
 
