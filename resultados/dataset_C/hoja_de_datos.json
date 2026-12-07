@@ -1,0 +1,95 @@
+{
+  "nombre": "Dataset C · Órdenes de voz (derivado propio, Grupo 9)",
+  "fecha": "2026-12-06",
+  "fuentes": [
+    {
+      "nombre": "Multilingual Spoken Words Corpus, español (Mazumder et al., 2021)",
+      "url": "https://huggingface.co/datasets/MLCommons/ml_spoken_words",
+      "licencia": "CC BY 4.0"
+    },
+    {
+      "nombre": "MUSAN, parte noise (Snyder et al., 2015)",
+      "url": "https://huggingface.co/datasets/FluidInference/musan",
+      "licencia": "Creative Commons o dominio público según cada archivo (ver LICENSE de MUSAN)"
+    }
+  ],
+  "semilla": 42,
+  "orden_de_cada_accion": {
+    "frenar": "alto",
+    "derecha": "derecha",
+    "izquierda": "izquierda",
+    "saltar": "arriba",
+    "pausar": "espera",
+    "reanudar": "sigue"
+  },
+  "acciones_sin_palabra": [],
+  "regla_eleccion": "palabra candidata con más clips, fuera de las 100 más frecuentes y con al menos 50 clips",
+  "clases_kws": [
+    "alto",
+    "derecha",
+    "izquierda",
+    "arriba",
+    "espera",
+    "sigue",
+    "desconocido",
+    "silencio"
+  ],
+  "palabras_fe": 100,
+  "transformaciones": {
+    "audio": "Opus 48 kHz → float32 → 16000 Hz (resample_poly) → 1 s exacto → int16",
+    "volumen": "voz a -20.0 dBFS (pico ≤ 0.99); silencio sin escalar",
+    "entrada_modelo": "log-Mel 40×101 (ventana 400, salto 160), z por banda con train",
+    "codificacion": "multiclase con softmax (una etiqueta por clip)",
+    "particion": "por hablante, 80/10/10 buscando la más cercana para cada orden; la misma para FE y KWS",
+    "limpieza": [
+      "no encontrado",
+      "error",
+      "duración",
+      "silencioso",
+      "saturado",
+      "duplicado"
+    ],
+    "balanceo": "solo train: peso por clase en la pérdida + peso de muestreo que iguala géneros dentro de cada clase",
+    "aumentacion": "solo train, al vuelo: desplazamiento ±100 ms, ganancia ±6.0 dB, ruido MUSAN de train SNR (0.0, 20.0) dB con p=0.8, SpecAugment"
+  },
+  "volumen": {
+    "clips": 45006,
+    "kws_por_particion": {
+      "train": 4760,
+      "val": 432,
+      "test": 615
+    },
+    "fe_por_particion": {
+      "train": 32304,
+      "val": 2846,
+      "test": 4049
+    },
+    "hablantes_por_particion": {
+      "train": 6143,
+      "val": 803,
+      "test": 769
+    }
+  },
+  "limpieza": {
+    "fe": {
+      "no encontrado": 0,
+      "error": 0,
+      "duración": 13,
+      "silencioso": 738,
+      "saturado": 50,
+      "duplicado": 0,
+      "total quitado": 801,
+      "quedan": 39199
+    },
+    "kws": {
+      "no encontrado": 0,
+      "error": 0,
+      "duración": 3,
+      "silencioso": 82,
+      "saturado": 8,
+      "duplicado": 0,
+      "total quitado": 93,
+      "quedan": 5378
+    }
+  }
+}

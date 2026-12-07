@@ -1,0 +1,8 @@
+,train,val,test
+total,125206.0,1714.0,1740.0
+start_select,0.0,0.0,0.0
+hueco,0.0,0.0,0.0
+transicion,0.0,0.0,2.0
+congelada,7294.0,92.0,116.0
+final,117912.0,1622.0,1622.0
+% conservado,94.2,94.6,93.2

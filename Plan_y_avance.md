@@ -1,7 +1,7 @@
 # Proyecto final — Grupo 9 · Plan, avance y cumplimiento de la rúbrica
 
 **Control por voz en español de un emulador NES** · Deep Learning · UPAO
-Versión 2 — 5 de diciembre de 2026 · estado actualizado al 6 de diciembre de 2026.
+Versión 2 — 5 de diciembre de 2026 · estado actualizado al 7 de diciembre de 2026.
 
 > Qué cambió respecto de la v1: ocho correcciones, listadas en la sección 10. El estado de hoy está en la sección 3.
 
@@ -85,13 +85,15 @@ Con **problema + datos bien hechos (12 puntos) se aprueba**. Por eso el esfuerzo
 - **Dataset C** (`Paso2_Dataset_C_voz.ipynb`) ejecutado completo en Kaggle (versión 4, 1589 s, sin errores; la versión 4 corrige los pesos de muestreo para que solo igualen mujeres y hombres dentro de cada orden, y guarda ruido MUSAN aparte para val y test). Órdenes elegidas por la celda: alto, derecha, izquierda, arriba (saltar), espera (pausar) y sigue (reanudar). 45,006 clips finales: KWS train 4,760 · val 432 · test 615 (8 clases) y FE train 32,304 · val 2,846 · test 4,049 (100 palabras). Ningún hablante en dos particiones. En test hay pocos clips de mujeres en algunas órdenes («espera» 1, «derecha» 3): el MSWC tiene muy pocos (19 y 38 en total).
 - **Modelo de voz** (`Paso3_Modelo_voz.ipynb`) ejecutado completo en Kaggle con GPU T4 (versión 1, 497 s, sin errores). CNN de 583,336 parámetros (2.33 MB). Pre-entrenamiento con 100 palabras: exactitud 0.882 en val y 0.889 en test. En las órdenes, F1 macro en val: desde cero 0.904, FE 0.805, FT 0.906; se elige FT. En test (una sola vez, con el umbral τ = 0.8 elegido en val) FT da F1 macro 0.927 limpio, 0.927 con ruido a 10 dB y 0.895 a 0 dB; falsas alarmas 0.040 y falso rechazo 0.056 en limpio (desde cero: F1 0.849 · 0.764 · 0.645; FE: 0.873 · 0.850 · 0.758). Falso rechazo por género en test con FT: mujeres 0.081 (37 clips), hombres 0.033 (90 clips); sin el equilibrio por género: 0.027 y 0.033. Latencia en CPU de Kaggle (1 hilo): 7.1 ms por clip. La lectura de cada resultado va en el cuaderno, debajo de su tabla.
 - **Prueba con voz propia** (`Paso3b_Voz_propia.ipynb`, ejecutado en la laptop): 210 clips grabados por una persona del grupo con el micrófono de la laptop (25 por orden en 5 formas de hablar, 40 de otras palabras, 20 de silencio). Con el nivel llevado a −20 dBFS: F1 macro 0.800 (0.927 en el test del MSWC), falsas alarmas 0.033 y falso rechazo 0.260 (39 de 150 órdenes; 0.056 en el MSWC). Ninguna orden se confundió con otra: las perdidas salen «desconocido» o «silencio». «sigue» es la más difícil (0.52). Latencia del modelo en la laptop: 5.6 ms. Las grabaciones no se publican.
-- **Voces del grupo** (`Paso3c_Voces_grupo.ipynb`, ejecutado en la laptop): 5 personas (4 hombres y 1 mujer), 210 clips cada una, 1,050 en total, con consentimiento y código anónimo. Modelo del Paso 3 con nivel a −20 dBFS: falso rechazo entre 0.260 y 0.360 según la persona (0.305 en total, 229 de 750), falsas alarmas 0.050 (15 de 300); la mujer 0.320 y los hombres 0.302, dentro del rango de los hombres (con una sola mujer no se puede concluir sobre sesgo por género). Una sola orden tomada por otra. Ajuste fino LOSO (se ajusta con 4 personas y se prueba con la quinta; épocas elegidas solo con las 4): falso rechazo de 0.305 a 0.165 (124 de 750), F1 macro de 0.753 a 0.859, falsas alarmas iguales (0.050); mejora a las 5 personas. Falta comprobar en Kaggle que el ajuste no empeora el test del MSWC.
-- **Modelo con las voces del grupo** (`Paso3d_Modelo_voz_grupo.ipynb`, ejecutado en la laptop): la misma receta del LOSO, ahora con las 5 personas (1,050 clips) y 15 épocas (la mediana de las elegidas en el LOSO); 128 s en CPU. No se publica porque se entrenó con voces; está en un dataset privado de Kaggle. `Paso3e_Control_MSWC.ipynb` lo compara en Kaggle con el del Paso 3 en el MSWC y decide cuál usa la demo (regla fijada antes: F1 macro en val baja como mucho 0.02 y falsas alarmas como mucho 0.02). **Resultado (Paso 3e, Kaggle, GPU T4, 42 s):** el modelo del Paso 3 reproduce su test (0.927 · 0.040 · 0.056). En val sin ruido el ajustado baja el F1 de 0.946 a 0.939 pero sus falsas alarmas son 0.028 (> 0.02), así que **la demo usa el modelo del Paso 3**. En test: F1 0.927 → 0.918, falsas alarmas 0.040 → 0.057, F1 con ruido a 0 dB 0.895 → 0.841; falso rechazo de mujeres 0.081 → 0.054 (37 clips).
+- **Voces del grupo** (`Paso3c_Voces_grupo.ipynb`, ejecutado en la laptop): 5 personas (4 hombres y 1 mujer), 210 clips cada una, 1,050 en total, con consentimiento y código anónimo. Modelo del Paso 3 con nivel a −20 dBFS: falso rechazo entre 0.260 y 0.360 según la persona (0.305 en total, 229 de 750), falsas alarmas 0.050 (15 de 300); la mujer 0.320 y los hombres 0.302, dentro del rango de los hombres (con una sola mujer no se puede concluir sobre sesgo por género). Una sola orden tomada por otra. Ajuste fino LOSO (se ajusta con 4 personas y se prueba con la quinta; épocas elegidas solo con las 4): falso rechazo de 0.305 a 0.165 (124 de 750), F1 macro de 0.753 a 0.859, falsas alarmas iguales (0.050); mejora a las 5 personas. Si el ajuste empeora el MSWC se comprobó después, en el Paso 3e.
+- **Modelo con las voces del grupo** (`Paso3d_Modelo_voz_grupo.ipynb`, ejecutado en la laptop): la misma receta del LOSO, ahora con las 5 personas (1,050 clips) y 15 épocas (la mediana de las elegidas en el LOSO); 128 s en CPU. No se publica porque se entrenó con voces; está en un dataset privado de Kaggle. `Paso3e_Control_MSWC.ipynb` lo compara en Kaggle con el del Paso 3 en el MSWC y decide cuál usa la demo (regla fijada antes: F1 macro en val baja como mucho 0.02 y falsas alarmas como mucho 0.02). **Resultado (Paso 3e, Kaggle, GPU T4, 41 s):** el modelo del Paso 3 reproduce su test (0.927 · 0.040 · 0.056). En val sin ruido el ajustado baja el F1 de 0.946 a 0.939 pero sus falsas alarmas son 0.028 (> 0.02), así que **la demo usa el modelo del Paso 3**. En test: F1 0.927 → 0.918, falsas alarmas 0.040 → 0.057, F1 con ruido a 0 dB 0.895 → 0.841; falso rechazo de mujeres 0.081 → 0.054 (37 clips).
 - **Modelo de juego** (`Paso4_Modelo_juego.ipynb`) ejecutado en Kaggle con GPU T4 (versión 2, 1142.5 s, sin errores). En validación: GRU 0.508 y 0.501 de AP macro (tasas 1e-3 y 3e-4), LSTM 0.528, CNN sin memoria 0.498; se elige CNN + LSTM (1,073,576 parámetros, 4.29 MB). Umbrales por botón en validación: derecha 0.35, izquierda 0.4, B 0.05, A 0.5. En test (niveles nuevos), F1 macro 0.575 frente a 0.880 de «repetir el último botón»: la red pierde en los cuatro botones; AUC-ROC macro 0.676 y AP macro 0.544. Con partición por episodio la AP macro de validación sube a 0.672 (+0.144): memoriza el decorado. 7 de 32 filtros de la primera capa se parecen a Sobel. Latencia en CPU (1 hilo): 3.8 ms por ventana, 1.3 ms paso a paso.
 - **nes-py** corre en la laptop (gym-super-mario-bros); se usó para comprobar las direcciones de RAM de la posición de Mario.
+- **Demo** (`demo/demo_voz.py`, se abre con `demo/JUGAR.bat`): micrófono → modelo de voz del Paso 3 → botones → nes-py. Se probó con la ROM pasándole grabaciones; falta probarla hablando al micrófono y medir el tiempo de toda la cadena. Cada sesión guarda sus tiempos en `demo/registros/` (no se sube).
+- **Archivos que dejaron las corridas en Kaggle:** los pequeños están en `resultados/` (Datasets A y C y Paso 3e) y en `modelos/` (Pasos 3 y 4), copiados tal cual. La lista de lo hecho y lo que falta está en `CHECKLIST.md`.
 - El Output de la versión 5 está publicado como dataset `smb-dataset-a-grupo9`. Los cuadernos de los modelos lo añaden con **Add Input → Your Work** y leen `dataset_A/frames_84.npy` y `dataset_A/manifiesto_ventanas.csv` sin volver a procesar la fuente.
 
-**Pendiente:** documento final, demo y ensayo. Lo que pide la rúbrica oficial y todavía falta está en la §12.
+**Pendiente:** probar la demo hablando, documento final y ensayo. Lo que pide la rúbrica oficial y todavía falta está en la §12.
 
 > **Dato que falta y del que depende todo lo demás: la fecha de entrega.** El profesor dijo que publicaría la rúbrica oficial «la siguiente semana» con la fecha. Hasta saberla, el orden de la §6 es una prioridad, no un cronograma. **Alguien tiene que confirmarla esta semana.**
 
@@ -104,7 +106,7 @@ Con **problema + datos bien hechos (12 puntos) se aprueba**. Por eso el esfuerzo
 | **smbdataset** | Partidas de Super Mario: fotogramas + botones pulsados | CC BY 4.0 |
 | **MSWC español** | Palabras habladas en español, miles de hablantes | CC BY 4.0 |
 | **MUSAN** | Ruido, música y habla para aumentación y prueba de falsas alarmas | Creative Commons o dominio público, según cada archivo |
-| **Grabaciones propias** (más adelante, opcional) | Las órdenes con nuestras voces, solo como prueba extra | Propia, con consentimiento |
+| **Grabaciones propias** | Las órdenes con nuestras voces: 5 personas, 1,050 clips (Pasos 3b a 3e). No se publican | Propia, con consentimiento |
 
 Con ellas construimos **3 datasets propios**:
 
@@ -218,7 +220,7 @@ Y hay que poder responder, sin leer: por qué la CNN reduce 84×84 a 7×7 antes 
 
 | Dónde | Feature extraction | Fine-tuning | Estado |
 |---|---|---|---|
-| **Voz (garantizado)** | Entrenar con MSWC (miles de voces) | Ajustar a las órdenes con sus clips del MSWC, tasa de aprendizaje más baja (las grabaciones propias, si llegan, solo como prueba) | hecho (`Paso3_Modelo_voz.ipynb`, Partes 5 y 6; comparado con desde cero) |
+| **Voz (garantizado)** | Entrenar con MSWC (miles de voces) | Ajustar a las órdenes con sus clips del MSWC, tasa de aprendizaje más baja (las grabaciones del grupo se usaron como prueba y para un ajuste aparte, Pasos 3b a 3e) | hecho (`Paso3_Modelo_voz.ipynb`, Partes 5 y 6; comparado con desde cero) |
 | Juego → salto (opcional) | LSTM congelada, solo se entrena la cabeza | Descongelar la LSTM con tasa baja | pendiente |
 
 En cada caso se compara contra **entrenar desde cero**, para mostrar si la transferencia aporta. Sin esa comparación, no se puede sustentar que sirvió.
@@ -243,11 +245,11 @@ En cada caso se compara contra **entrenar desde cero**, para mostrar si la trans
 
 | Qué | Estado |
 |---|---|
-| Demo: jugar Mario por voz en una laptop (nes-py) | pendiente nes-py ya corre; falta conectarle la voz |
+| Demo: jugar Mario por voz en una laptop (nes-py) | programa hecho (`demo/`) y probado con la ROM pasándole grabaciones; falta probarlo hablando |
 | Reparto: cada integrante explica un dataset o un modelo | decide el grupo |
 | Ensayo con las preguntas de la §8 | pendiente **agendar fecha** |
 
-> nes-py ya corre en la laptop. Lo que falta para la demo es la cadena completa: micrófono → modelo de voz → botones → emulador, y medir su latencia.
+> La cadena micrófono → modelo de voz → botones → emulador ya está en `demo/demo_voz.py`. Falta probarla hablando al micrófono y medir su latencia con el CSV que guarda cada sesión.
 
 ---
 
@@ -262,7 +264,8 @@ En cada caso se compara contra **entrenar desde cero**, para mostrar si la trans
 | 5 | Modelo de voz: MSWC (muchas palabras) → órdenes → comparación con desde cero | `Paso3_Modelo_voz.ipynb` | hecho, con la lectura de cada resultado |
 | 6 | Modelo de juego + tabla de arquitectura + hiperparámetros + resultados | `Paso4_Modelo_juego.ipynb` | hecho, con la lectura de cada resultado |
 | 7 | Dataset B + cabeza de salto | `Paso5_Dataset_B_salto.ipynb` | pendiente si hay tiempo |
-| 8 | Documento final, demo y ensayo de defensa | — | pendiente |
+| 8 | Demo | `demo/demo_voz.py` | programa hecho; falta probarlo hablando |
+| 9 | Documento final y ensayo de defensa | — | pendiente |
 
 **Fuera del alcance** (y lo decimos nosotros, no esperamos a que lo pregunte): despliegue, MLOps, servicio web, otros juegos de NES, órdenes nuevas con pocos ejemplos, modelo 1-A de autoencoder + k-means.
 
@@ -271,7 +274,7 @@ En cada caso se compara contra **entrenar desde cero**, para mostrar si la trans
 ## 7. Decisiones que el grupo tiene que aprobar
 
 1. **Las órdenes de voz.** Las propone el Dataset A a partir de los datos. Quedaron **6**: alto, derecha, izquierda y arriba (saltar) salen de los datos; espera y sigue (pausar y reanudar con start) son de control, **no 8**. La palabra de cada acción es la que más clips tiene en el MSWC (Dataset C, Parte 2): «salta» tenía 61 clips, «arriba» 192; «pausa» 6, «espera» 113. Propuesta: corregir el documento al número real en lugar de inventar órdenes.
-2. **Voces. Decidido (6 dic 2026): de momento no podemos grabar; se avanza solo con MSWC.** Entrenamiento, ajuste y prueba salen del MSWC (prueba con hablantes que el modelo nunca oyó). Más adelante, si hay tiempo, cada uno graba 10 repeticiones de cada orden y se usan solo como prueba extra con nuestras voces. Si no, el acento peruano queda como limitación.
+2. **Voces.** El 6 dic se decidió avanzar solo con MSWC. Después sí grabamos: 5 personas, 210 clips cada una (Pasos 3b y 3c), porque con el micrófono de la laptop el modelo perdía muchas órdenes. El modelo ajustado con esas voces (Paso 3d) no pasó el control del Paso 3e, así que la demo usa el modelo del Paso 3.
 3. **El botón B** (pulsado casi siempre). Mantenerlo como uno de los 8 botones con su peso, o quitarlo de la predicción. Decidido para la demo: B queda pulsado siempre y no lleva orden de voz.
 4. **Normalización de las imágenes.** Global de train o por fotograma. La figura del Dataset A ayuda; si no está claro, se comparan las dos en validación.
 5. **El salto adaptativo.** Si no hay tiempo, la orden de saltar («arriba») usa un pulso de duración fija (que además es la línea base) y se dice así. No se promete en la demo algo que no esté hecho.
@@ -379,6 +382,7 @@ La salida de la celda de guardado (tamaño y volumen) y la figura `P10_antes_des
 - El cuaderno se ejecutó completo en Kaggle (versión 3, Save & Run All, 7791 s, sin errores).
 - Se corrigieron frases del cuaderno que no coincidían con sus salidas: rango de y, tiempo de la Parte 4, submuestreo de «nada» (no se aplicó: 11,667 < 48,696), estadístico de val (ahora sobre 200 ventanas por partición), hoja de datos. Se vuelve a ejecutar en Kaggle para que texto, código y salidas sean de la misma corrida.
 - `LEEME_Kaggle.md` sale del repositorio público (tenía instrucciones viejas); los pasos para correrlo están en el README.
+- Después se volvió a ejecutar: el Output publicado como `smb-dataset-a-grupo9` es el de la versión 5, y sus tablas pequeñas están en `resultados/dataset_A/`.
 
 
 ---
@@ -389,9 +393,9 @@ La entrega se califica en la plataforma con **3 criterios que suman 20 puntos**.
 
 | Criterio | Pts | Qué pide | Qué hay hoy | Qué falta |
 |---|---|---|---|---|
-| **CE3_CD1** | 10 | Seleccionar, adaptar e implementar redes profundas (CNN, LSTM, GRU o Transformers), optimizar el rendimiento y justificar estándares éticos: evitar sesgos, garantizar equidad, uso eficiente de recursos | Dataset A listo y sin fuga; arquitecturas planeadas (§5.3) | Entrenar los modelos; **medir sesgos y eficiencia** (12.1 y 12.2) |
-| **AG-C1** | 5 | Evaluar el impacto social, legal y ético, proponer medidas de mitigación y justificar la alineación con el desarrollo sostenible y la equidad en contextos locales y globales | Motivación de accesibilidad (§1); licencias CC BY 4.0 citadas | Sección de impacto, legal y ODS (12.3) |
-| **AG-C11** | 5 | Usar PyTorch para construir, entrenar y validar; evaluar limitaciones y rendimiento; ajustar hiperparámetros; experimentación reproducible | `Dataset` de PyTorch, semilla 42, cuaderno público en Kaggle con su Output, código en GitHub, hoja de datos | Búsqueda de hiperparámetros en validación, curvas, métricas, sección de limitaciones con números (§5.5) |
+| **CE3_CD1** | 10 | Seleccionar, adaptar e implementar redes profundas (CNN, LSTM, GRU o Transformers), optimizar el rendimiento y justificar estándares éticos: evitar sesgos, garantizar equidad, uso eficiente de recursos | Modelo de voz (CNN) y de juego (CNN + LSTM, comparada con GRU y sin memoria) entrenados; falso rechazo por género en test; parámetros, tamaño y latencia en CPU de cada modelo (§3) | Latencia de la cadena completa hablando (demo); escribir sesgo y eficiencia en el documento (12.1 y 12.2) |
+| **AG-C1** | 5 | Evaluar el impacto social, legal y ético, proponer medidas de mitigación y justificar la alineación con el desarrollo sostenible y la equidad en contextos locales y globales | Motivación de accesibilidad (§1); licencias CC BY 4.0 citadas; grabaciones con consentimiento y código anónimo, sin publicar | Sección de impacto, legal y ODS (12.3) |
+| **AG-C11** | 5 | Usar PyTorch para construir, entrenar y validar; evaluar limitaciones y rendimiento; ajustar hiperparámetros; experimentación reproducible | `Dataset` de PyTorch, semilla 42, cuadernos públicos en Kaggle con su Output, código y resultados en GitHub, hojas de datos; elección en validación (voz: desde cero, FE o FT y el umbral τ; juego: GRU con dos tasas, LSTM o sin memoria, y umbral por botón); curvas (`V6_curvas_ordenes.png`, `J5_curvas.png`) y métricas en test | Sección de limitaciones con números en el documento (§5.5) |
 
 ### 12.1 Sesgo y equidad (CE3_CD1)
 

@@ -1,0 +1,9 @@
+tipo,condicion,n,Δ % bordes (medida antigua),energía fondo: suav / sin suav,% fotogramas con menos textura,contraste: suav / sin suav,% fotogramas donde Mario destaca más
+agua,original,100,-1.37,0.61,100%,1.25,97%
+agua,ruido σ=0.05,100,-1.45,0.56,100%,1.28,97%
+castillo,original,100,-2.86,0.59,100%,1.35,97%
+castillo,ruido σ=0.05,100,-3.04,0.56,100%,1.37,100%
+exterior,original,100,-0.95,0.60,100%,1.14,84%
+exterior,ruido σ=0.05,100,-1.12,0.55,100%,1.19,96%
+subterraneo,original,100,-1.71,0.59,100%,1.31,99%
+subterraneo,ruido σ=0.05,100,-2.08,0.55,100%,1.36,99%

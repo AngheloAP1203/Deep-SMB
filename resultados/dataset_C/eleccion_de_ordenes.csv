@@ -1,0 +1,16 @@
+acción,palabra,clips,muy_frecuente,elegida
+frenar,alto,390,False,True
+frenar,para,9333,True,False
+frenar,quieto,12,False,False
+frenar,frena,13,False,False
+derecha,derecha,170,False,True
+izquierda,izquierda,174,False,True
+saltar,salta,61,False,False
+saltar,salto,44,False,False
+saltar,arriba,192,False,True
+saltar,sube,45,False,False
+pausar,pausa,6,False,False
+pausar,espera,113,False,True
+reanudar,sigue,432,False,True
+reanudar,continúa,117,False,False
+reanudar,continua,58,False,False

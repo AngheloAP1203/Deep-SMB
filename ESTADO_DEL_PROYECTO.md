@@ -5,7 +5,9 @@ Actualizado el 7 de diciembre de 2026.
 
 Este archivo es el resumen para el grupo: la idea, el plan que teníamos, lo que ya salió y lo que
 falta. El detalle (rúbrica punto por punto, decisiones, preguntas del profesor) está en
-`Plan_y_avance.md`. Todos los números de aquí salen de cuadernos ya ejecutados.
+`Plan_y_avance.md`, y la lista de lo hecho y lo que falta en `CHECKLIST.md`. Todos los números
+de aquí salen de cuadernos ya ejecutados; los archivos que dejaron las corridas de Kaggle están en
+`resultados/` y `modelos/`.
 
 ## La idea
 
@@ -28,7 +30,7 @@ Una persona que no puede usar bien las manos dice una orden en español («derec
 | 3e | Comprobar que ese modelo no empeora con el MSWC | `Paso3e_Control_MSWC.ipynb` | hecho: la demo usa el modelo del Paso 3 |
 | 4 | Modelo de juego: CNN + memoria (GRU o LSTM) | `Paso4_Modelo_juego.ipynb` | hecho |
 | 5 | Dataset B y salto corto o largo | — | solo si hay tiempo |
-| 6 | Demo: micrófono → modelo de voz → botones → emulador | `demo/demo_voz.py` | programa hecho; falta probarlo con la ROM y hablando |
+| 6 | Demo: micrófono → modelo de voz → botones → emulador | `demo/demo_voz.py` | programa hecho y probado con la ROM pasándole grabaciones; falta probarlo hablando al micrófono |
 | 7 | Documento final (incluye impacto social, legal, ético y ODS) | — | falta |
 | 8 | Ensayo de la exposición | — | falta |
 
@@ -82,9 +84,9 @@ Cambios respecto del plan original:
 
 ## Lo que falta
 
-1. **Demo:** el programa ya está (`demo/JUGAR.bat`, explicado en `demo/README.md`). Falta jugar con
-   la ROM propia, ajustar si algo no se siente bien y medir el tiempo de toda la cadena hablando
-   (meta: 300 ms o menos). La ROM no se sube a ningún lado.
+1. **Demo:** el programa ya está (`demo/JUGAR.bat`, explicado en `demo/README.md`) y se probó con
+   la ROM pasándole grabaciones. Falta jugar hablando al micrófono, ajustar si algo no se siente
+   bien y medir el tiempo de toda la cadena (meta: 300 ms o menos). La ROM no se sube a ningún lado.
 2. **Documento final:** impacto social, legal (licencias, ROM, Ley 29733 por las grabaciones) y
    ético, ODS, limitaciones con números, y por qué no se usó un modelo grande como Whisper.
 3. **Ensayo** y reparto de quién explica cada parte.

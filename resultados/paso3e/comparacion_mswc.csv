@@ -1,0 +1,13 @@
+,condicion,modelo,exactitud,f1_macro,falsas_alarmas,falso_rechazo
+val,sin ruido,Paso 3,0.9699,0.9463,0.0186,0.0636
+val,ruido 10 dB,Paso 3,0.9583,0.9248,0.028,0.0818
+val,ruido 0 dB,Paso 3,0.9421,0.9014,0.028,0.1364
+val,sin ruido,ajustado con el grupo,0.9699,0.9394,0.028,0.0364
+val,ruido 10 dB,ajustado con el grupo,0.9398,0.8819,0.0621,0.0545
+val,ruido 0 dB,ajustado con el grupo,0.9051,0.8306,0.0714,0.1455
+test,sin ruido,Paso 3,0.9561,0.9273,0.0397,0.0556
+test,ruido 10 dB,Paso 3,0.9593,0.9267,0.0353,0.0556
+test,ruido 0 dB,Paso 3,0.9382,0.8951,0.0375,0.1235
+test,sin ruido,ajustado con el grupo,0.9463,0.9183,0.0574,0.0432
+test,ruido 10 dB,ajustado con el grupo,0.9252,0.888,0.0773,0.0617
+test,ruido 0 dB,ajustado con el grupo,0.8878,0.8406,0.0949,0.1111

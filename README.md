@@ -16,14 +16,16 @@ Una persona con movilidad reducida en las manos dice una orden en español
 | `Paso3c_Voces_grupo.ipynb` | El modelo de voz con cinco personas del grupo (por persona y por género) y ajuste fino *leave-one-speaker-out* (se ejecuta en local; las grabaciones no se publican) |
 | `Paso3d_Modelo_voz_grupo.ipynb` | El modelo de voz ajustado con las cinco personas del grupo (se ejecuta en local; el modelo resultante no se publica porque se entrenó con voces) |
 | `Paso3e_Control_MSWC.ipynb` | Compara en el MSWC el modelo del Paso 3 con el del Paso 3d y decide cuál usa la demo: el del Paso 3, porque el ajustado da más falsas alarmas (se ejecuta en Kaggle) |
-| `Paso4_Modelo_juego.ipynb` | Modelo de juego: CNN + memoria (GRU, LSTM o ninguna) que predice los botones del paso siguiente, comparado con «repetir el último botón» |
+| `Paso4_Modelo_juego.ipynb` | Modelo de juego: CNN + memoria (GRU, LSTM o ninguna; en validación ganó la LSTM) que predice los botones del paso siguiente, comparado con «repetir el último botón» |
 | `demo/` | La demo: `JUGAR.bat` abre una ventana que escucha el micrófono y mueve a Mario en nes-py con el modelo de voz del Paso 3. Cada uno pone su propia ROM; ver `demo/README.md` |
 | `modelos/` | Lo que generaron las corridas de los cuadernos en Kaggle: `voz/modelo_voz.pt` (modelo de voz final, FT), `voz/cuerpo_preentrenado.pt`, `juego/modelo_juego.pt` (CNN + LSTM) y, en cada carpeta, `historial.csv` y `resultados.json` con las tablas |
 | `GUIA_GRABAR.md` | Guía para que otra persona descargue solo el programa de grabación, grabe su voz y envíe el ZIP |
 | `herramientas/` | `GRABAR.bat`: doble clic para grabar las órdenes con el formato del Dataset C; al final crea un ZIP para enviar · `grabar_app.py`: la ventana · `COMO_GRABAR.md`: instrucciones para quien graba y consentimiento |
 | `figuras/` | Las figuras que generan los cuadernos: `P*` del Dataset A, `C*` del Dataset C, `V*` del modelo de voz y `J*` del modelo de juego (las mismas que se ven dentro de ellos) |
-| `capturas/` | Capturas de las tablas y figuras de los cuadernos ejecutados en la laptop (`Paso3b_*`, `Paso3c_*` y `Paso3e_*`, una por celda de resultados) |
+| `capturas/` | Capturas de las tablas y figuras de los Pasos 3b y 3c (ejecutados en la laptop) y 3e (ejecutado en Kaggle), una por celda de resultados; el número es el de la celda |
+| `resultados/` | Los archivos pequeños que dejaron en Kaggle los cuadernos de los Datasets A y C y del Paso 3e (tablas CSV y JSON), copiados tal cual; ver `resultados/README.md` |
 | `ESTADO_DEL_PROYECTO.md` | Resumen para el grupo: la idea, el plan, los resultados hasta hoy y lo que falta |
+| `CHECKLIST.md` | Lista de lo hecho y lo que falta del plan |
 | `Plan_y_avance.md` | Plan del proyecto, estado de cada parte, decisiones pendientes y qué sigue |
 
 Los cuadernos están subidos ya ejecutados, así que se pueden leer todas sus tablas y
@@ -67,7 +69,7 @@ está hecho y la sección 6 el orden de lo que falta.
 1. En Kaggle: **File → Import Notebook** y subir `Paso2_Dataset_C_voz.ipynb`.
 2. **Internet: On**: descarga el MSWC español y MUSAN de Hugging Face. No necesita Input.
 3. **Accelerator: None**.
-4. **Save Version → Save & Run All** (unos 25 minutos; casi todo es la descarga).
+4. **Save Version → Save & Run All**. Lo más lento es la descarga del MSWC (853 s en la versión entregada).
 5. **Output → New Dataset**, igual que con el A.
 
 **Modelo de voz**
