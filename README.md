@@ -13,11 +13,13 @@ Una persona con movilidad reducida en las manos dice una orden en español
 | `Paso2_Dataset_C_voz.ipynb` | Construcción del Dataset C (órdenes de voz) a partir del MSWC español y del ruido de MUSAN |
 | `Paso3_Modelo_voz.ipynb` | Modelo de voz: pre-entrenamiento con 100 palabras del MSWC y comparación de desde cero, feature extraction y fine-tuning en las órdenes |
 | `Paso3b_Voz_propia.ipynb` | Prueba del modelo de voz con grabaciones propias hechas con el micrófono de la laptop (se ejecuta en local; las grabaciones no se publican) |
+| `Paso3c_Voces_grupo.ipynb` | El modelo de voz con cinco personas del grupo (por persona y por género) y ajuste fino *leave-one-speaker-out* (se ejecuta en local; las grabaciones no se publican) |
 | `Paso4_Modelo_juego.ipynb` | Modelo de juego: CNN + memoria (GRU, LSTM o ninguna) que predice los botones del paso siguiente, comparado con «repetir el último botón» |
 | `modelos/` | Lo que generaron las corridas de los cuadernos en Kaggle: `voz/modelo_voz.pt` (modelo de voz final, FT), `voz/cuerpo_preentrenado.pt`, `juego/modelo_juego.pt` (CNN + LSTM) y, en cada carpeta, `historial.csv` y `resultados.json` con las tablas |
 | `GUIA_GRABAR.md` | Guía para que otra persona descargue solo el programa de grabación, grabe su voz y envíe el ZIP |
 | `herramientas/` | `GRABAR.bat`: doble clic para grabar las órdenes con el formato del Dataset C; al final crea un ZIP para enviar · `grabar_app.py`: la ventana · `COMO_GRABAR.md`: instrucciones para quien graba y consentimiento |
 | `figuras/` | Las figuras que generan los cuadernos: `P*` del Dataset A, `C*` del Dataset C, `V*` del modelo de voz y `J*` del modelo de juego (las mismas que se ven dentro de ellos) |
+| `capturas/` | Capturas de las tablas y figuras de los cuadernos ejecutados en la laptop (`Paso3b_*` y `Paso3c_*`, una por celda de resultados) |
 | `Plan_y_avance.md` | Plan del proyecto, estado de cada parte, decisiones pendientes y qué sigue |
 
 Los cuadernos están subidos ya ejecutados, así que se pueden leer todas sus tablas y
@@ -79,6 +81,12 @@ está hecho y la sección 6 el orden de lo que falta.
 1. Grabar con `python herramientas/grabar_app.py` (queda en `~/Grabaciones_Grupo9`).
 2. Copiar `modelos/voz/modelo_voz.pt` a `~/Modelos_Grupo9/` (es el mismo archivo del Output de la versión 1 del cuaderno del modelo de voz en Kaggle).
 3. `pip install torch librosa soundfile pandas matplotlib nbconvert` y ejecutar `Paso3b_Voz_propia.ipynb`.
+
+**Voces del grupo (en la laptop)**
+
+1. Cada persona graba con `GRABAR.bat` (ver `GUIA_GRABAR.md`) y envía su ZIP.
+2. Cada ZIP se descomprime en `voces/<código>/` (la carpeta `voces/` no se sube).
+3. Ejecutar `Paso3c_Voces_grupo.ipynb` (unos 50 minutos en CPU por el ajuste fino).
 
 ## Modelos ya entrenados
 
