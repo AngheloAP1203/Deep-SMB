@@ -1,0 +1,97 @@
+# Estado del proyecto · Grupo 9
+
+**Control por voz en español de un emulador NES** · Deep Learning, UPAO 2026-20
+Actualizado el 7 de diciembre de 2026.
+
+Este archivo es el resumen para el grupo: la idea, el plan que teníamos, lo que ya salió y lo que
+falta. El detalle (rúbrica punto por punto, decisiones, preguntas del profesor) está en
+`Plan_y_avance.md`. Todos los números de aquí salen de cuadernos ya ejecutados.
+
+## La idea
+
+Una persona que no puede usar bien las manos dice una orden en español («derecha», «arriba»,
+«alto») y Mario la hace en un emulador de NES. Para eso hay dos modelos:
+
+- **Modelo de voz:** escucha 1 segundo de audio y dice qué orden fue, o que no fue ninguna.
+- **Modelo de juego:** aprende de partidas grabadas qué botones se pulsan en cada momento.
+
+## El plan original y cómo va
+
+| # | Paso | Cuaderno | Estado |
+|---|---|---|---|
+| 1 | Dataset A: partidas de Mario (smbdataset) | `Paso1_Dataset_A.ipynb` | hecho |
+| 2 | Dataset C: órdenes de voz (MSWC español + ruido MUSAN) | `Paso2_Dataset_C_voz.ipynb` | hecho |
+| 3 | Modelo de voz: pre-entrenar con 100 palabras y ajustar a las órdenes | `Paso3_Modelo_voz.ipynb` | hecho |
+| 3b | Probar el modelo de voz con una voz del grupo | `Paso3b_Voz_propia.ipynb` | hecho |
+| 3c | Probar con 5 personas del grupo y ajuste fino LOSO | `Paso3c_Voces_grupo.ipynb` | hecho |
+| 3d | Entrenar el modelo de voz con las 5 personas | `Paso3d_Modelo_voz_grupo.ipynb` | hecho |
+| 3e | Comprobar que ese modelo no empeora con el MSWC | `Paso3e_Control_MSWC.ipynb` | corriendo en Kaggle |
+| 4 | Modelo de juego: CNN + memoria (GRU o LSTM) | `Paso4_Modelo_juego.ipynb` | hecho |
+| 5 | Dataset B y salto corto o largo | — | solo si hay tiempo |
+| 6 | Demo: micrófono → modelo de voz → botones → emulador | — | falta |
+| 7 | Documento final (incluye impacto social, legal, ético y ODS) | — | falta |
+| 8 | Ensayo de la exposición | — | falta |
+
+Cambios respecto del plan original:
+
+- Quedaron **6 órdenes**, no 8: alto, derecha, izquierda, arriba (saltar), espera (pausa) y sigue.
+  Se eligió la palabra con más clips en el MSWC para cada acción.
+- Al principio no íbamos a grabar voces. Al final sí grabamos 5 personas, porque el modelo
+  perdía muchas órdenes con el micrófono de la laptop.
+- El modelo 1-A (autoencoder + k-means) se recortó.
+
+## Resultados hasta hoy
+
+### Datos
+
+- **Dataset A:** 737,134 fotogramas → 184,176 pasos a 15 Hz. Partición por nivel (21 niveles en
+  train, 5 en val, 6 en test), para que el test sea con niveles que el modelo no vio.
+- **Dataset C:** 45,006 clips. Ningún hablante está en dos particiones. Las mujeres son minoría
+  en el MSWC (23 % de los clips frente a 52 % de hombres), así que se equilibró por género.
+
+### Modelo de voz (CNN, 583,336 parámetros, 2.33 MB)
+
+| Prueba | F1 macro | Falsas alarmas | Falso rechazo |
+|---|---|---|---|
+| Test del MSWC, sin ruido | 0.927 | 0.040 | 0.056 |
+| Test del MSWC, ruido a 0 dB | 0.895 | — | — |
+| Una voz del grupo, micrófono de la laptop (3b) | 0.800 | 0.033 | 0.260 |
+| 5 personas del grupo, modelo del Paso 3 (3c) | 0.753 | 0.050 | 0.305 |
+| 5 personas del grupo, con ajuste fino LOSO (3c) | 0.859 | 0.050 | 0.165 |
+
+- Fine-tuning (0.906 en val) le ganó a feature extraction (0.805) y quedó casi igual que entrenar
+  desde cero (0.904). En test con ruido es donde se nota: a 0 dB, FT 0.895 y desde cero 0.645.
+- Con voces reales el problema es que **no reconoce** la orden (falso rechazo), casi nunca que
+  confunda una orden con otra.
+- LOSO: se ajusta con 4 personas y se prueba con la quinta, que el modelo no oyó. El falso
+  rechazo bajó en las 5 personas, también en la única mujer, aunque solo se ajustó con hombres.
+  Con una sola mujer no se puede concluir nada sobre sesgo por género.
+- Latencia del modelo: 5.6 ms por clip en la laptop.
+
+### Modelo de juego (CNN + LSTM, 1,073,576 parámetros)
+
+- En test (niveles nuevos), F1 macro 0.575. «Repetir el último botón» da 0.880: **la red no le
+  gana a esa línea base**. Lo decimos nosotros en la exposición antes de que lo pregunte el profesor.
+- Si se parte por episodio en vez de por nivel, la AP en validación sube 0.144: el modelo memoriza
+  el decorado. Por eso se partió por nivel.
+
+## Lo que falta
+
+1. **Paso 3e** (corriendo ahora en Kaggle): si el modelo ajustado con nuestras voces no empeora el
+   MSWC (F1 baja como mucho 0.02 y falsas alarmas como mucho 0.02 en validación), la demo usa ese
+   modelo; si no, usa el del Paso 3. La regla se fijó antes de ver el resultado.
+2. **Demo** en la laptop con nes-py: ventana de 1 s que se va moviendo, nivel a −20 dBFS, umbral
+   0.8, y medir el tiempo de toda la cadena (meta: 300 ms o menos). Cada uno usa su propia copia
+   del juego; la ROM no se sube a ningún lado.
+3. **Documento final:** impacto social, legal (licencias, ROM, Ley 29733 por las grabaciones) y
+   ético, ODS, limitaciones con números, y por qué no se usó un modelo grande como Whisper.
+4. **Ensayo** y reparto de quién explica cada parte.
+5. Opcional: Dataset B (salto corto o largo) y más voces de mujeres.
+
+Falta confirmar la **fecha de entrega**.
+
+## Privacidad
+
+Las grabaciones de voz son datos personales (Ley 29733). No están en GitHub ni en ningún dataset
+público. El modelo ajustado con ellas tampoco se publica: está solo en un dataset privado de
+Kaggle. Los cuadernos solo muestran números por persona con código anónimo.

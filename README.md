@@ -14,12 +14,15 @@ Una persona con movilidad reducida en las manos dice una orden en español
 | `Paso3_Modelo_voz.ipynb` | Modelo de voz: pre-entrenamiento con 100 palabras del MSWC y comparación de desde cero, feature extraction y fine-tuning en las órdenes |
 | `Paso3b_Voz_propia.ipynb` | Prueba del modelo de voz con grabaciones propias hechas con el micrófono de la laptop (se ejecuta en local; las grabaciones no se publican) |
 | `Paso3c_Voces_grupo.ipynb` | El modelo de voz con cinco personas del grupo (por persona y por género) y ajuste fino *leave-one-speaker-out* (se ejecuta en local; las grabaciones no se publican) |
+| `Paso3d_Modelo_voz_grupo.ipynb` | El modelo de voz ajustado con las cinco personas del grupo (se ejecuta en local; el modelo resultante no se publica porque se entrenó con voces) |
+| `Paso3e_Control_MSWC.ipynb` | Compara en el MSWC el modelo del Paso 3 con el del Paso 3d y decide cuál usa la demo (se ejecuta en Kaggle; resultados pendientes) |
 | `Paso4_Modelo_juego.ipynb` | Modelo de juego: CNN + memoria (GRU, LSTM o ninguna) que predice los botones del paso siguiente, comparado con «repetir el último botón» |
 | `modelos/` | Lo que generaron las corridas de los cuadernos en Kaggle: `voz/modelo_voz.pt` (modelo de voz final, FT), `voz/cuerpo_preentrenado.pt`, `juego/modelo_juego.pt` (CNN + LSTM) y, en cada carpeta, `historial.csv` y `resultados.json` con las tablas |
 | `GUIA_GRABAR.md` | Guía para que otra persona descargue solo el programa de grabación, grabe su voz y envíe el ZIP |
 | `herramientas/` | `GRABAR.bat`: doble clic para grabar las órdenes con el formato del Dataset C; al final crea un ZIP para enviar · `grabar_app.py`: la ventana · `COMO_GRABAR.md`: instrucciones para quien graba y consentimiento |
 | `figuras/` | Las figuras que generan los cuadernos: `P*` del Dataset A, `C*` del Dataset C, `V*` del modelo de voz y `J*` del modelo de juego (las mismas que se ven dentro de ellos) |
 | `capturas/` | Capturas de las tablas y figuras de los cuadernos ejecutados en la laptop (`Paso3b_*` y `Paso3c_*`, una por celda de resultados) |
+| `ESTADO_DEL_PROYECTO.md` | Resumen para el grupo: la idea, el plan, los resultados hasta hoy y lo que falta |
 | `Plan_y_avance.md` | Plan del proyecto, estado de cada parte, decisiones pendientes y qué sigue |
 
 Los cuadernos están subidos ya ejecutados, así que se pueden leer todas sus tablas y
@@ -39,7 +42,7 @@ se quedan en Kaggle; no caben en el repositorio.
 | Cuaderno de las voces del grupo (ejecutado en la laptop; en Kaggle solo se ve, porque las grabaciones no se suben) | https://www.kaggle.com/code/angheloap12/paso-3c-voces-del-grupo-grupo-9 |
 | Cuaderno del modelo de juego, ejecutado (el modelo está en `modelos/juego/`; en Kaggle, en el Output de la versión 2) | https://www.kaggle.com/code/angheloap12/paso-4-modelo-de-juego-grupo-9 |
 
-Para continuar el trabajo, empezar por `Plan_y_avance.md`: la sección 3 dice qué
+Para ver rápido cómo vamos, leer `ESTADO_DEL_PROYECTO.md`. Para continuar el trabajo, `Plan_y_avance.md`: la sección 3 dice qué
 está hecho y la sección 6 el orden de lo que falta.
 
 ## Cómo correrlo
