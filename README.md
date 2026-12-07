@@ -40,7 +40,9 @@ se quedan en Kaggle; no caben en el repositorio.
 | Cuaderno del Dataset C, ejecutado | https://www.kaggle.com/code/angheloap12/paso-2-dataset-c-grupo-9 |
 | Dataset C ya procesado (salida del cuaderno, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/smb-dataset-c-grupo9 |
 | Cuaderno del modelo de voz, ejecutado (el modelo está en `modelos/voz/`; en Kaggle, en el Output de la versión 1) | https://www.kaggle.com/code/angheloap12/paso-3-modelo-de-voz-grupo-9 |
+| Cuaderno de la prueba con una voz propia (ejecutado en la laptop; en Kaggle solo se ve) | https://www.kaggle.com/code/angheloap12/paso-3b-voz-propia-grupo-9 |
 | Cuaderno de las voces del grupo (ejecutado en la laptop; en Kaggle solo se ve, porque las grabaciones no se suben) | https://www.kaggle.com/code/angheloap12/paso-3c-voces-del-grupo-grupo-9 |
+| Cuaderno que entrena el modelo con las cinco voces del grupo (ejecutado en la laptop; el modelo no se publica) | https://www.kaggle.com/code/angheloap12/paso-3d-modelo-con-voces-del-grupo-grupo-9 |
 | Cuaderno que compara en el MSWC el modelo del Paso 3 con el ajustado con las voces del grupo, ejecutado (el modelo ajustado está en un dataset privado) | https://www.kaggle.com/code/angheloap12/paso-3e-control-mswc-grupo-9 |
 | Cuaderno del modelo de juego, ejecutado (el modelo está en `modelos/juego/`; en Kaggle, en el Output de la versión 2) | https://www.kaggle.com/code/angheloap12/paso-4-modelo-de-juego-grupo-9 |
 

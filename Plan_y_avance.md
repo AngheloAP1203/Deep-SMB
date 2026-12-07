@@ -73,7 +73,10 @@ Con **problema + datos bien hechos (12 puntos) se aprueba**. Por eso el esfuerzo
 | Dataset C ya procesado (público, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/smb-dataset-c-grupo9 |
 | Cuaderno del modelo de voz, ejecutado (público; el modelo está en `modelos/voz/` del repo y en el Output de la versión 1) | https://www.kaggle.com/code/angheloap12/paso-3-modelo-de-voz-grupo-9 |
 | Cuaderno del modelo de juego, ejecutado (público; el modelo está en `modelos/juego/` del repo y en el Output de la versión 2) | https://www.kaggle.com/code/angheloap12/paso-4-modelo-de-juego-grupo-9 |
+| Cuaderno de la prueba con una voz propia, ejecutado en la laptop (público) | https://www.kaggle.com/code/angheloap12/paso-3b-voz-propia-grupo-9 |
 | Cuaderno de las voces del grupo, ejecutado en la laptop (público; las grabaciones no se suben) | https://www.kaggle.com/code/angheloap12/paso-3c-voces-del-grupo-grupo-9 |
+| Cuaderno del modelo con las cinco voces del grupo, ejecutado en la laptop (público; el modelo no se publica) | https://www.kaggle.com/code/angheloap12/paso-3d-modelo-con-voces-del-grupo-grupo-9 |
+| Cuaderno de la comparación en el MSWC (Paso 3e, público) | https://www.kaggle.com/code/angheloap12/paso-3e-control-mswc-grupo-9 |
 
 **Hecho:**
 
