@@ -36,6 +36,7 @@ se quedan en Kaggle; no caben en el repositorio.
 | Cuaderno del Dataset C, ejecutado | https://www.kaggle.com/code/angheloap12/paso-2-dataset-c-grupo-9 |
 | Dataset C ya procesado (salida del cuaderno, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/smb-dataset-c-grupo9 |
 | Cuaderno del modelo de voz, ejecutado (el modelo está en `modelos/voz/`; en Kaggle, en el Output de la versión 1) | https://www.kaggle.com/code/angheloap12/paso-3-modelo-de-voz-grupo-9 |
+| Cuaderno de las voces del grupo (ejecutado en la laptop; en Kaggle solo se ve, porque las grabaciones no se suben) | https://www.kaggle.com/code/angheloap12/paso-3c-voces-del-grupo-grupo-9 |
 | Cuaderno del modelo de juego, ejecutado (el modelo está en `modelos/juego/`; en Kaggle, en el Output de la versión 2) | https://www.kaggle.com/code/angheloap12/paso-4-modelo-de-juego-grupo-9 |
 
 Para continuar el trabajo, empezar por `Plan_y_avance.md`: la sección 3 dice qué
