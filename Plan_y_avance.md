@@ -71,8 +71,8 @@ Con **problema + datos bien hechos (12 puntos) se aprueba**. Por eso el esfuerzo
 | Dataset A ya procesado, para los cuadernos de los modelos (público, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/smb-dataset-a-grupo9 |
 | Cuaderno del Dataset C, ejecutado | https://www.kaggle.com/code/angheloap12/paso-2-dataset-c-grupo-9 |
 | Dataset C ya procesado (público, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/smb-dataset-c-grupo9 |
-| Cuaderno del modelo de voz, ejecutado (público; su Output tiene `modelo_voz.pt`) | https://www.kaggle.com/code/angheloap12/paso-3-modelo-de-voz-grupo-9 |
-| Cuaderno del modelo de juego, ejecutado (público; su Output tiene `modelo_juego.pt`) | https://www.kaggle.com/code/angheloap12/paso-4-modelo-de-juego-grupo-9 |
+| Cuaderno del modelo de voz, ejecutado (público; el modelo está en `modelos/voz/` del repo y en el Output de la versión 1) | https://www.kaggle.com/code/angheloap12/paso-3-modelo-de-voz-grupo-9 |
+| Cuaderno del modelo de juego, ejecutado (público; el modelo está en `modelos/juego/` del repo y en el Output de la versión 2) | https://www.kaggle.com/code/angheloap12/paso-4-modelo-de-juego-grupo-9 |
 
 **Hecho:**
 
