@@ -25,7 +25,7 @@ Una persona que no puede usar bien las manos dice una orden en español («derec
 | 3b | Probar el modelo de voz con una voz del grupo | `Paso3b_Voz_propia.ipynb` | hecho |
 | 3c | Probar con 5 personas del grupo y ajuste fino LOSO | `Paso3c_Voces_grupo.ipynb` | hecho |
 | 3d | Entrenar el modelo de voz con las 5 personas | `Paso3d_Modelo_voz_grupo.ipynb` | hecho |
-| 3e | Comprobar que ese modelo no empeora con el MSWC | `Paso3e_Control_MSWC.ipynb` | corriendo en Kaggle |
+| 3e | Comprobar que ese modelo no empeora con el MSWC | `Paso3e_Control_MSWC.ipynb` | hecho: la demo usa el modelo del Paso 3 |
 | 4 | Modelo de juego: CNN + memoria (GRU o LSTM) | `Paso4_Modelo_juego.ipynb` | hecho |
 | 5 | Dataset B y salto corto o largo | — | solo si hay tiempo |
 | 6 | Demo: micrófono → modelo de voz → botones → emulador | — | falta |
@@ -58,6 +58,7 @@ Cambios respecto del plan original:
 | Una voz del grupo, micrófono de la laptop (3b) | 0.800 | 0.033 | 0.260 |
 | 5 personas del grupo, modelo del Paso 3 (3c) | 0.753 | 0.050 | 0.305 |
 | 5 personas del grupo, con ajuste fino LOSO (3c) | 0.859 | 0.050 | 0.165 |
+| Test del MSWC, modelo ajustado con las 5 personas (3e) | 0.918 | 0.057 | 0.043 |
 
 - Fine-tuning (0.906 en val) le ganó a feature extraction (0.805) y quedó casi igual que entrenar
   desde cero (0.904). En test con ruido es donde se nota: a 0 dB, FT 0.895 y desde cero 0.645.
@@ -66,6 +67,10 @@ Cambios respecto del plan original:
 - LOSO: se ajusta con 4 personas y se prueba con la quinta, que el modelo no oyó. El falso
   rechazo bajó en las 5 personas, también en la única mujer, aunque solo se ajustó con hombres.
   Con una sola mujer no se puede concluir nada sobre sesgo por género.
+- Paso 3e: el modelo ajustado con las 5 personas pierde menos órdenes, pero en el MSWC dispara más
+  órdenes que nadie dijo (falsas alarmas en validación 0.028, límite 0.02; con ruido a 0 dB, 0.071
+  contra 0.028). Por la regla fijada antes de ver los resultados, **la demo usa el modelo del Paso 3**.
+  Ajustar con pocas personas mejora para ellas y empeora para el resto; eso va en el informe.
 - Latencia del modelo: 5.6 ms por clip en la laptop.
 
 ### Modelo de juego (CNN + LSTM, 1,073,576 parámetros)
@@ -77,16 +82,13 @@ Cambios respecto del plan original:
 
 ## Lo que falta
 
-1. **Paso 3e** (corriendo ahora en Kaggle): si el modelo ajustado con nuestras voces no empeora el
-   MSWC (F1 baja como mucho 0.02 y falsas alarmas como mucho 0.02 en validación), la demo usa ese
-   modelo; si no, usa el del Paso 3. La regla se fijó antes de ver el resultado.
-2. **Demo** en la laptop con nes-py: ventana de 1 s que se va moviendo, nivel a −20 dBFS, umbral
+1. **Demo** en la laptop con nes-py y el modelo de voz del Paso 3: ventana de 1 s que se va moviendo, nivel a −20 dBFS, umbral
    0.8, y medir el tiempo de toda la cadena (meta: 300 ms o menos). Cada uno usa su propia copia
    del juego; la ROM no se sube a ningún lado.
-3. **Documento final:** impacto social, legal (licencias, ROM, Ley 29733 por las grabaciones) y
+2. **Documento final:** impacto social, legal (licencias, ROM, Ley 29733 por las grabaciones) y
    ético, ODS, limitaciones con números, y por qué no se usó un modelo grande como Whisper.
-4. **Ensayo** y reparto de quién explica cada parte.
-5. Opcional: Dataset B (salto corto o largo) y más voces de mujeres.
+3. **Ensayo** y reparto de quién explica cada parte.
+4. Opcional: Dataset B (salto corto o largo) y más voces de mujeres.
 
 Falta confirmar la **fecha de entrega**.
 
