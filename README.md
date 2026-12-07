@@ -32,8 +32,8 @@ se quedan en Kaggle; no caben en el repositorio.
 | Dataset A ya procesado (salida del cuaderno, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/smb-dataset-a-grupo9 |
 | Cuaderno del Dataset C, ejecutado | https://www.kaggle.com/code/angheloap12/paso-2-dataset-c-grupo-9 |
 | Dataset C ya procesado (salida del cuaderno, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/smb-dataset-c-grupo9 |
-| Cuaderno del modelo de voz, ejecutado (su Output tiene `modelo_voz.pt`) | https://www.kaggle.com/code/angheloap12/paso-3-modelo-de-voz-grupo-9 |
-| Cuaderno del modelo de juego, ejecutado (su Output tiene `modelo_juego.pt`) | https://www.kaggle.com/code/angheloap12/paso-4-modelo-de-juego-grupo-9 |
+| Cuaderno del modelo de voz, ejecutado (el modelo está en `modelos/voz/`; en Kaggle, en el Output de la versión 1) | https://www.kaggle.com/code/angheloap12/paso-3-modelo-de-voz-grupo-9 |
+| Cuaderno del modelo de juego, ejecutado (el modelo está en `modelos/juego/`; en Kaggle, en el Output de la versión 2) | https://www.kaggle.com/code/angheloap12/paso-4-modelo-de-juego-grupo-9 |
 
 Para continuar el trabajo, empezar por `Plan_y_avance.md`: la sección 3 dice qué
 está hecho y la sección 6 el orden de lo que falta.
@@ -76,7 +76,7 @@ está hecho y la sección 6 el orden de lo que falta.
 **Prueba con voz propia (en la laptop)**
 
 1. Grabar con `python herramientas/grabar_app.py` (queda en `~/Grabaciones_Grupo9`).
-2. Copiar `modelos/voz/modelo_voz.pt` a `~/Modelos_Grupo9/` (es el mismo archivo del Output del cuaderno del modelo de voz).
+2. Copiar `modelos/voz/modelo_voz.pt` a `~/Modelos_Grupo9/` (es el mismo archivo del Output de la versión 1 del cuaderno del modelo de voz en Kaggle).
 3. `pip install torch librosa soundfile pandas matplotlib nbconvert` y ejecutar `Paso3b_Voz_propia.ipynb`.
 
 ## Modelos ya entrenados
