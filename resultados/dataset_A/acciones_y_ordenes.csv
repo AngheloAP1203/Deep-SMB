@@ -1,0 +1,9 @@
+,% pasos train,duración mediana (ms),orden de voz,candidata
+derecha,39.47,333,derecha,True
+quieto,31.16,200,alto,True
+salto_derecha,16.61,267,arriba (avanzando),True
+izquierda,7.88,267,izquierda,True
+salto,2.99,133,arriba,True
+salto_izquierda,1.46,133,arriba (retrocediendo),True
+botón_abajo,0.41,267,—,False
+botón_arriba,0.03,1200,—,False

@@ -1,0 +1,7 @@
+,perdidas,perdidas,perdidas,perdidas,tiempo_pulsado_vs_real,tiempo_pulsado_vs_real,tiempo_pulsado_vs_real,tiempo_pulsado_vs_real
+boton,A,B,derecha,izquierda,A,B,derecha,izquierda
+regla,,,,,,,,
+OR,0.0%,0.0%,0.0%,0.0%,1.16×,1.01×,1.04×,1.15×
+moda combinación,2.3%,4.2%,2.9%,3.8%,0.95×,1.00×,0.99×,0.97×
+moda por bit (elegida),0.2%,0.1%,0.6%,1.2%,1.05×,1.00×,1.01×,1.05×
+punto,0.8%,1.0%,1.8%,2.5%,1.00×,1.00×,1.00×,1.00×
