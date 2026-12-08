@@ -7,7 +7,8 @@ nunca se sube al repositorio.
     python demo/demo_voz.py --rom "C:/ruta/a/tu/rom.nes"
     python demo/demo_voz.py --sin-juego        # solo el panel de voz, para probar el micrófono
 
-Teclas: M = cambiar de micrófono · V = velocidad del juego · P = modo práctica · Enter = START · R = reiniciar el juego · F12 = captura · Esc = salir.
+Todo se maneja con la voz: «espera» pausa y abre un menú (velocidad, práctica, micrófono, volver a empezar,
+salir) que se recorre con derecha/izquierda y se elige con arriba. Para quien acompaña hay teclas: M = cambiar de micrófono · V = velocidad del juego · P = modo práctica · Enter = START · R = reiniciar el juego · F12 = captura · Esc = salir.
 """
 import argparse
 import csv
@@ -307,6 +308,8 @@ class Mando:
         if self.en_titulo:                 # en el título cualquier orden empieza la partida
             self.empezar = True
             return
+        if self.pausado and orden != 'sigue':    # en pausa las demás órdenes manejan el menú (ver MenuPausa)
+            return
         if orden in ('derecha', 'izquierda'):
             ahora = time.perf_counter()
             if orden == self.ultima_dir and (self.mover > 0 or ahora - self.t_dir < REPETIR_S):
@@ -369,6 +372,59 @@ class Mando:
         self.start = max(0, self.start - 1)
 
 
+EN_MENU = {'derecha': 'baja en el menú', 'izquierda': 'sube en el menú', 'arriba': 'elige en el menú', 'alto': 'cancela'}
+
+
+class MenuPausa:
+    """Menú de la pausa. Se maneja solo con la voz, con las mismas seis órdenes:
+    «derecha» baja, «izquierda» sube, «arriba» elige, «alto» cancela y «sigue» vuelve al juego."""
+    OPCIONES = ['seguir', 'velocidad', 'practica', 'microfono', 'reiniciar', 'salir']
+
+    def __init__(self, velocidad, practica, nombre_mic, con_mic=True):
+        self.velocidad, self.practica, self.nombre_mic = velocidad, practica, nombre_mic
+        self.opciones = [o for o in self.OPCIONES if con_mic or o != 'microfono']
+        self.abrir()
+
+    def abrir(self):
+        self.sel, self.confirma, self.aviso = 0, None, ''
+
+    def filas(self):
+        texto = {'seguir': ('Seguir jugando', ''),
+                 'velocidad': ('Velocidad', f'{self.velocidad:.0%}'),
+                 'practica': ('Modo práctica', 'sí · vidas sin fin' if self.practica else 'no'),
+                 'microfono': ('Cambiar micrófono', self.nombre_mic),
+                 'reiniciar': ('Volver a empezar', 'mundo 1-1'),
+                 'salir': ('Salir del juego', '')}
+        return [texto[o] for o in self.opciones]
+
+    def orden(self, o):
+        """Aplica una orden al menú. Devuelve lo que debe hacer el bucle principal o None."""
+        if o in ('derecha', 'izquierda'):
+            self.sel = (self.sel + (1 if o == 'derecha' else -1)) % len(self.opciones)
+            self.confirma, self.aviso = None, ''
+            return None
+        if o == 'alto':
+            self.confirma, self.aviso = None, 'Cancelado'
+            return None
+        if o != 'arriba':
+            return None
+        op = self.opciones[self.sel]
+        if op == 'velocidad':
+            self.velocidad = VELOCIDADES[(VELOCIDADES.index(self.velocidad) + 1) % len(VELOCIDADES)]
+            self.aviso = f'Velocidad {self.velocidad:.0%}'
+            return None
+        if op == 'practica':
+            self.practica = not self.practica
+            self.aviso = 'Modo práctica activado' if self.practica else 'Modo práctica apagado'
+            return None
+        if op in ('reiniciar', 'salir') and self.confirma != op:
+            # acciones que no se deshacen: piden decir «arriba» dos veces
+            self.confirma, self.aviso = op, 'Di «arriba» otra vez para confirmar · «alto» cancela'
+            return None
+        self.confirma = None
+        return op
+
+
 # ----------------------------------------------------------------------------------------------
 # Interfaz
 # ----------------------------------------------------------------------------------------------
@@ -414,6 +470,30 @@ class Pantalla:
         self.win.blit(img, r)
         return r
 
+    def dibujar_menu(self, menu):
+        pg, w, j = self.pg, self.win, self.juego
+        velo = pg.Surface(j.size, pg.SRCALPHA); velo.fill((10, 12, 24, 215))
+        w.blit(velo, j)
+        self.texto('EN PAUSA', (j.centerx, j.y + 52), self.f_titulo, COLOR['espera'], centro=True)
+        self.texto('«derecha» baja · «izquierda» sube · «arriba» elige · «sigue» vuelve al juego',
+                   (j.centerx, j.y + 86), self.f_peq, TENUE, centro=True)
+        y = j.y + 120
+        for k, (etiqueta, valor) in enumerate(menu.filas()):
+            on = k == menu.sel
+            fila = pg.Rect(j.x + 50, y, j.w - 100, 56)
+            pg.draw.rect(w, COLOR['arriba'] if on else (30, 35, 56), fila, border_radius=12)
+            tinta = (14, 17, 30) if on else TEXTO
+            self.texto(etiqueta, (fila.x + 22, fila.y + 8), self.f_titulo, tinta)
+            if valor:
+                valor = valor if len(valor) <= 30 else valor[:29] + '…'
+                self.texto(valor, (fila.right - 20, fila.y + 16), self.f_txt, tinta if on else TENUE, derecha=True)
+            y += 66
+        if menu.aviso:
+            img = self.f_txt.render(menu.aviso, True, COLOR['alto'] if menu.confirma else COLOR['sigue'])
+            caja = img.get_rect(center=(j.centerx, j.bottom - 40)).inflate(28, 14)
+            pg.draw.rect(w, FONDO, caja, border_radius=caja.h // 2)
+            w.blit(img, img.get_rect(center=caja.center))
+
     def dibujar(self, cuadro, det, mando, ultima, historial, clases, tau, fps):
         pg, w = self.pg, self.win
         w.fill(FONDO)
@@ -436,10 +516,8 @@ class Pantalla:
                 caja = img.get_rect(center=(self.juego.centerx, self.juego.bottom - 44)).inflate(36, 16)
                 pg.draw.rect(w, COLOR['sigue'], caja, border_radius=caja.h // 2)
                 w.blit(img, img.get_rect(center=caja.center))
-            if mando.pausado:
-                velo = pg.Surface(self.juego.size, pg.SRCALPHA); velo.fill((10, 12, 24, 150))
-                w.blit(velo, self.juego)
-                self.texto('EN PAUSA · di «sigue»', self.juego.center, self.f_titulo, COLOR['espera'], centro=True)
+            if mando.pausado and getattr(self, 'menu', None):
+                self.dibujar_menu(self.menu)
         else:
             self.caja(self.juego, 'Prueba de voz · sin juego')
             j = self.juego
@@ -464,7 +542,7 @@ class Pantalla:
             pg.draw.rect(w, c, (r.x + 18, r.y + 44, 6, 84), border_radius=3)
             self.texto(ICONO[ultima['orden']], (r.x + 72, r.y + 86), self.f_simb, c, centro=True)
             self.texto(ultima['orden'].upper(), (r.x + 110, r.y + 40), self.f_orden, c)
-            self.texto(f"Mario {QUE_HACE[ultima['orden']]} · confianza {ultima['prob']:.0%} · {ultima['ms_total']:.0f} ms",
+            self.texto(f"{ultima.get('que') or 'Mario ' + QUE_HACE[ultima['orden']]} · confianza {ultima['prob']:.0%} · {ultima['ms_total']:.0f} ms",
                        (r.x + 112, r.y + 108), self.f_txt, TENUE)
         else:
             self.texto('Di una orden…', (r.x + 36, r.y + 62), self.f_orden, BORDE)
@@ -500,7 +578,8 @@ class Pantalla:
 
         # mando
         r = pg.Rect(x0, 570, 250, 138); self.caja(r, 'Mando')
-        botones = [('←', 'izquierda', mando.direccion == 'izquierda'), ('→', 'derecha', mando.direccion == 'derecha'),
+        quieto = mando.pausado or mando.mover == 0
+        botones = [('←', 'izquierda', mando.direccion == 'izquierda' and not quieto), ('→', 'derecha', mando.direccion == 'derecha' and not quieto),
                    ('A', 'arriba', mando.salto > 0), ('B', None, True), ('START', None, mando.start > 0)]
         bx, by = r.x + 18, r.y + 44
         for k, (et, cl, on) in enumerate(botones):
@@ -526,8 +605,8 @@ class Pantalla:
         if not historial:
             self.texto('Aún no hay órdenes', (r.x + 18, y), self.f_txt, BORDE)
 
-        self.texto('Órdenes: derecha · izquierda · arriba · alto · espera · sigue      M: micrófono   V: velocidad   P: práctica   Enter: START   R: reiniciar   F12: captura   Esc: salir',
-                   (24, 722), self.f_peq, TENUE)
+        self.texto('Todo va por voz: «espera» abre el menú (velocidad, práctica, micrófono, reiniciar, salir).   '
+                   'Teclas para quien acompaña: M V P Enter R F12 Esc', (24, 722), self.f_peq, TENUE)
         self.texto(f'{fps:4.0f} fps', (1256, 4), self.f_peq, BORDE, derecha=True)
         if getattr(self, 'extra', ''):
             self.texto(self.extra, (1256, 722), self.f_peq, TEXTO, derecha=True)
@@ -629,7 +708,10 @@ def main():
     f_csv = open(REGISTROS / f'latencias_{sello}.csv', 'w', newline='', encoding='utf-8')
     csv_w = csv.writer(f_csv)
     csv_w.writerow(['hora', 'orden', 'confianza', 'ms_modelo', 'ms_ventana_a_disparo', 'ms_disparo_a_boton', 'ms_total'])
-    velocidad, practica = a.velocidad, a.practica
+    menu = MenuPausa(a.velocidad, a.practica, mic.nombre, con_mic=not a.wav)
+    pan.menu = menu
+    reinicio = False
+    prueba_mic = None       # (micrófono anterior, hora): si el nuevo no oye nada, se vuelve al anterior
     cuadro = env.screen.copy() if env is not None else None
     grab = Grabador(sello, pygame) if env is not None else None
     n = 0
@@ -641,16 +723,17 @@ def main():
                     corriendo = False
                 elif e.type == pygame.KEYDOWN and e.key == pygame.K_RETURN:
                     mando.pulsar_start()
+                    menu.abrir()
                 elif e.type == pygame.KEYDOWN and e.key == pygame.K_v:
-                    velocidad = VELOCIDADES[(VELOCIDADES.index(velocidad) + 1) % len(VELOCIDADES)]
+                    menu.velocidad = VELOCIDADES[(VELOCIDADES.index(menu.velocidad) + 1) % len(VELOCIDADES)]
                 elif e.type == pygame.KEYDOWN and e.key == pygame.K_p:
-                    practica = not practica
+                    menu.practica = not menu.practica
                 elif e.type == pygame.KEYDOWN and e.key == pygame.K_r and env is not None:
                     env.reset(); mando = Mando()
                 elif e.type == pygame.KEYDOWN and e.key == pygame.K_m and not a.wav:
                     aviso = mic.siguiente()
                     det.niveles.clear(); det.puerta = det.puerta_max
-                    pan.titulo_mic = mic.nombre
+                    pan.titulo_mic = menu.nombre_mic = mic.nombre
                     print(aviso + ':', mic.nombre)
                 elif e.type == pygame.KEYDOWN and e.key == pygame.K_F12:
                     pygame.image.save(pan.win, str(REGISTROS / f'captura_{datetime.now():%H%M%S}.png'))
@@ -658,7 +741,30 @@ def main():
             while not eventos.empty():
                 ev = eventos.get()
                 ordenes_cuadro.append(ev['orden'])
-                mando.aplicar(ev['orden'])
+                mic_ok, prueba_mic = prueba_mic is not None, None
+                if mando.pausado and ev['orden'] != 'sigue':
+                    ev['que'] = EN_MENU.get(ev['orden'], 'no hace nada en el menú')
+                    accion = menu.orden(ev['orden'])
+                    if accion == 'seguir':
+                        mando.aplicar('sigue')
+                    elif accion == 'microfono':
+                        anterior = mic.dispositivo
+                        print(mic.siguiente() + ':', mic.nombre)
+                        det.niveles.clear(); det.puerta = det.puerta_max
+                        pan.titulo_mic = menu.nombre_mic = mic.nombre
+                        menu.aviso = 'Di una orden con este micrófono (si no oigo nada en 10 s, vuelvo al de antes)'
+                        prueba_mic = (anterior, time.perf_counter())
+                    elif accion == 'reiniciar' and env is not None:
+                        env.reset(); mando = Mando(); reinicio = True   # al volver al título arranca solo
+                    elif accion == 'salir':
+                        corriendo = False
+                    if mic_ok:
+                        menu.aviso = 'Micrófono listo: te escucho bien'
+                else:
+                    pausado_antes = mando.pausado
+                    mando.aplicar(ev['orden'])
+                    if mando.pausado and not pausado_antes:
+                        menu.abrir()
                 ev['t_aplicado'] = time.perf_counter()
                 ev['ms_total'] = (ev['t_aplicado'] - ev['t_ventana']) * 1000
                 ev['hora'] = datetime.now().strftime('%H:%M:%S')
@@ -668,26 +774,38 @@ def main():
                                 round((ev['t_disparo'] - ev['t_ventana']) * 1000, 1),
                                 round((ev['t_aplicado'] - ev['t_disparo']) * 1000, 1), round(ev['ms_total'], 1)])
                 f_csv.flush()
+            if prueba_mic is not None and time.perf_counter() - prueba_mic[1] > 10:
+                try:
+                    mic.abrir(prueba_mic[0])
+                    menu.aviso = 'No oí nada: volví al micrófono de antes'
+                except Exception:
+                    mic.abrir(None)
+                    menu.aviso = 'No oí nada: volví al micrófono de Windows'
+                det.niveles.clear(); det.puerta = det.puerta_max
+                pan.titulo_mic = menu.nombre_mic = mic.nombre
+                prueba_mic = None
             if env is not None:
                 # en el título, con el modo demostración, a veces hace falta más de un START
                 mando.en_titulo = int(env.ram[MODO_JUEGO]) == 0
                 if mando.en_titulo:
                     mando.pausado = False
+                    if reinicio:
+                        mando.empezar, reinicio = True, False
                     if mando.empezar and mando.start == 0 and n % 20 == 0:
                         mando.start = START_CUADROS
                 else:
                     mando.empezar = False
-                if practica and int(env.ram[VIDAS]) < 2:
+                if menu.practica and int(env.ram[VIDAS]) < 2:
                     env.ram[VIDAS] = 2          # el contador empieza en 0: 2 = tres vidas
                 botones = mando.byte()
                 env.step(botones)
                 cuadro = env.screen
-                grab.cuadro(n, env, botones, ordenes_cuadro, velocidad)
+                grab.cuadro(n, env, botones, ordenes_cuadro, menu.velocidad)
             mando.avanzar()
             pan.dibujar(cuadro, det, mando, ultima, historial, modelo.clases, modelo.tau, reloj.get_fps())
             pygame.display.flip()
-            pan.extra = f"velocidad {velocidad:.0%}" + (' · práctica: vidas sin fin' if practica else '')
-            reloj.tick(60 * velocidad)
+            pan.extra = f"velocidad {menu.velocidad:.0%}" + (' · práctica: vidas sin fin' if menu.practica else '')
+            reloj.tick(60 * menu.velocidad)
             n += 1
             if a.captura and n >= a.cuadros:
                 pygame.image.save(pan.win, a.captura)

@@ -31,7 +31,7 @@ python demo/demo_voz.py --rom "ruta/a/tu/rom.nes" --mic 1
 | izquierda | igual, hacia la izquierda | ← (con B) |
 | arriba | salta hacia adelante: A pulsado 0.5 s y avanza 0.75 s en la última dirección (derecha si no hubo otra). Desde quieto avanza 72 px, para pasar tubos | A + → |
 | alto | se detiene: pulsa 0.1 s la dirección contraria para no patinar (con la ROM, el patinazo baja de 59 a 32 px) | suelta → y ←; contraria 0.1 s |
-| espera | pausa el juego | START |
+| espera | pausa el juego y abre el menú de la pausa | START |
 | sigue | jugando: camina sin parar en la última dirección hasta «alto». En pausa: reanuda | → o ←; START en pausa |
 
 B queda pulsado siempre, así Mario corre (decisión del grupo, `Plan_y_avance.md` §7).
@@ -40,16 +40,43 @@ Caminar: una sola «derecha» mueve a Mario unos 33 px (2 bloques). Cada «derec
 2.5 s de la anterior suma 1.5 s más de camino, así que «derecha, derecha, derecha» lo mantiene
 avanzando. Con la ROM: una orden, 33 px; dos seguidas, 257 px. «alto» lo frena en cualquier momento.
 
-Teclas: **M** = cambiar de micrófono · **V** = velocidad del juego (100 %, 75 %, 50 %) · **P** = modo práctica · **Enter** = START · **R** = reiniciar · **F12** = captura · **Esc** = salir.
+## Todo por voz
+
+La demo se puede usar entera sin manos, porque está pensada para personas que no pueden usar un
+control ni un teclado. Para empezar basta decir cualquier orden en la pantalla de título. Al decir
+«espera», el juego se pausa y aparece un menú sobre la pantalla del juego. Se maneja con las mismas
+seis órdenes, así que no hubo que reentrenar nada:
+
+| Orden en la pausa | Qué hace en el menú |
+|---|---|
+| derecha | baja a la opción siguiente |
+| izquierda | sube a la anterior |
+| arriba | elige la opción marcada |
+| alto | cancela una confirmación |
+| sigue | vuelve al juego |
+
+| Opción | Qué hace |
+|---|---|
+| Seguir jugando | igual que «sigue» |
+| Velocidad | 100 %, 75 % o 50 % (a 75 % el juego corre a 45 cuadros por segundo) |
+| Modo práctica | las vidas no bajan de 3 |
+| Cambiar micrófono | busca otra vez los micrófonos y pasa al siguiente |
+| Volver a empezar | vuelve al mundo 1-1 y arranca solo |
+| Salir del juego | cierra la demo |
+
+Volver a empezar y Salir no se pueden deshacer, por eso piden decir «arriba» dos veces; «alto» lo
+cancela. Cambiar de micrófono tiene un riesgo: si el nuevo no oye a la persona, ya no podría volver
+por voz. Por eso, si en 10 s no llega ninguna orden por el micrófono nuevo, la demo vuelve sola al de
+antes.
 
 Jugar por voz es más lento que con un control: entre decir la orden y que Mario la haga pasan unos
-cientos de milisegundos. Para compensarlo hay dos ayudas, como las opciones de accesibilidad de muchos
-juegos. **V** baja la velocidad del juego a 75 % o 50 % (a 75 % corre a 45 cuadros por segundo), y **P**
-activa el modo práctica: las vidas no bajan de 3. Las dos se ven abajo a la derecha y también se pueden
-pasar al abrir: `--velocidad 0.75 --practica`.
+cientos de milisegundos. La velocidad y el modo práctica sirven para compensarlo, como las opciones de
+accesibilidad de muchos juegos. Las dos se ven abajo a la derecha y también se pueden pasar al abrir:
+`--velocidad 0.75 --practica`.
 
-Con **M** la demo vuelve a buscar los micrófonos conectados y pasa al siguiente; arriba a la derecha
-se ve cuál está usando. Sirve para un micrófono que se enchufó con la demo ya abierta.
+Para quien acompaña también hay teclas: **M** = cambiar de micrófono · **V** = velocidad · **P** =
+modo práctica · **Enter** = START · **R** = reiniciar · **F12** = captura · **Esc** = salir. Ninguna
+hace falta para jugar.
 
 ## Cómo decide
 
