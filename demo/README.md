@@ -30,9 +30,9 @@ python demo/demo_voz.py --rom "ruta/a/tu/rom.nes" --mic 1
 | derecha | da un paso corto a la derecha (0.4 s, unos 2 bloques); si la repites, sigue caminando | → (con B) |
 | izquierda | igual, hacia la izquierda | ← (con B) |
 | arriba | salta hacia adelante: A pulsado 0.5 s y avanza 0.75 s en la última dirección (derecha si no hubo otra). Desde quieto avanza 72 px, para pasar tubos | A + → |
-| alto | se detiene en el acto | suelta → y ← |
+| alto | se detiene: pulsa 0.1 s la dirección contraria para no patinar (con la ROM, el patinazo baja de 59 a 32 px) | suelta → y ←; contraria 0.1 s |
 | espera | pausa el juego | START |
-| sigue | reanuda | START |
+| sigue | jugando: camina sin parar en la última dirección hasta «alto». En pausa: reanuda | → o ←; START en pausa |
 
 B queda pulsado siempre, así Mario corre (decisión del grupo, `Plan_y_avance.md` §7).
 

@@ -41,6 +41,8 @@ SALTO_CUADROS = 30     # «arriba» mantiene A pulsado 30 cuadros (0.5 s): salto
 PASO_CUADROS = 24      # una sola «derecha» o «izquierda»: 0.4 s, unos 2 bloques (medido con la ROM)
 SEGUIR_CUADROS = 90    # cada repetición seguida suma 1.5 s: así repetir la orden lo mantiene caminando
 REPETIR_S = 2.5        # una orden cuenta como repetición si llega a menos de esto de la anterior
+FRENO_CUADROS = 6       # «alto»: 0.1 s hacia el lado contrario para no patinar
+CAMINAR_SIEMPRE = 10 ** 9  # «sigue» mientras se juega: camina hasta que se diga «alto»
 SALTO_ADELANTE_CUADROS = 45  # «arriba» avanza a la vez durante 0.75 s, hacia la última dirección (derecha si no hubo)
 START_CUADROS = 6      # pulso de START para pausar, reanudar o empezar
 MODO_JUEGO = 0x0770    # RAM de Super Mario Bros: 0 = título, 1 = jugando, 3 = fin del juego
@@ -189,7 +191,7 @@ class Microfono:
         if dispositivo is None:
             dispositivo = sd.default.device[0]
         flujo = sd.InputStream(device=dispositivo, channels=1, samplerate=self.sr, blocksize=self.sr // 50,
-                               dtype='float32', callback=self._cb)
+                               dtype='float32', latency='low', callback=self._cb)
         if self.flujo is not None:
             self.flujo.stop(); self.flujo.close()
         with self.lock:
@@ -292,6 +294,7 @@ class Mando:
         self.mover = 0               # cuadros que falta caminar en esa dirección
         self.t_dir = -99.0           # cuándo llegó la última orden de dirección
         self.ultima_dir = None       # y cuál fue
+        self.freno, self.freno_cuadros = None, 0   # al decir «alto», pulsa la dirección contraria un momento
         self.salto = 0               # cuadros que falta mantener A
         self.start = 0               # cuadros que falta mantener START
         self.pausado = False
@@ -316,11 +319,19 @@ class Mando:
             self.direccion = self.direccion or self.ultima_dir or 'derecha'
             self.mover = max(self.mover, SALTO_ADELANTE_CUADROS)
         elif orden == 'alto':
+            # frena: unos cuadros hacia el lado contrario cortan el patinazo a la mitad (59 → 32 px, medido con la ROM)
+            if self.direccion and self.mover > 0:
+                self.freno = 'izquierda' if self.direccion == 'derecha' else 'derecha'
+                self.freno_cuadros = FRENO_CUADROS
             self.direccion, self.mover, self.salto, self.ultima_dir = None, 0, 0, None
         elif orden == 'espera' and not self.pausado:
             self.start, self.pausado = START_CUADROS, True
         elif orden == 'sigue' and self.pausado:
             self.start, self.pausado = START_CUADROS, False
+        elif orden == 'sigue':
+            # jugando, «sigue» es caminar sin parar en la última dirección hasta «alto»
+            self.direccion = self.direccion or self.ultima_dir or 'derecha'
+            self.ultima_dir, self.mover = self.direccion, CAMINAR_SIEMPRE
 
     def pulsar_start(self):
         if self.en_titulo:
@@ -338,6 +349,8 @@ class Mando:
         b = BOTON['B']                                   # B siempre pulsado: Mario corre (decisión del grupo)
         if self.direccion and self.mover > 0 and not self.pausado:
             b |= BOTON[self.direccion]
+        elif self.freno_cuadros > 0 and not self.pausado:
+            b |= BOTON[self.freno]
         if self.salto > 0 and not self.pausado:
             b |= BOTON['A']
         if self.start > 0:
@@ -350,6 +363,7 @@ class Mando:
             if self.mover == 0:
                 self.direccion = None
         self.salto = max(0, self.salto - 1)
+        self.freno_cuadros = max(0, self.freno_cuadros - 1)
         self.start = max(0, self.start - 1)
 
 
