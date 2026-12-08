@@ -40,7 +40,13 @@ Caminar: una sola «derecha» mueve a Mario unos 33 px (2 bloques). Cada «derec
 2.5 s de la anterior suma 1.5 s más de camino, así que «derecha, derecha, derecha» lo mantiene
 avanzando. Con la ROM: una orden, 33 px; dos seguidas, 257 px. «alto» lo frena en cualquier momento.
 
-Teclas: **M** = cambiar de micrófono · **Enter** = START · **R** = reiniciar · **F12** = captura · **Esc** = salir.
+Teclas: **M** = cambiar de micrófono · **V** = velocidad del juego (100 %, 75 %, 50 %) · **P** = modo práctica · **Enter** = START · **R** = reiniciar · **F12** = captura · **Esc** = salir.
+
+Jugar por voz es más lento que con un control: entre decir la orden y que Mario la haga pasan unos
+cientos de milisegundos. Para compensarlo hay dos ayudas, como las opciones de accesibilidad de muchos
+juegos. **V** baja la velocidad del juego a 75 % o 50 % (a 75 % corre a 45 cuadros por segundo), y **P**
+activa el modo práctica: las vidas no bajan de 3. Las dos se ven abajo a la derecha y también se pueden
+pasar al abrir: `--velocidad 0.75 --practica`.
 
 Con **M** la demo vuelve a buscar los micrófonos conectados y pasa al siguiente; arriba a la derecha
 se ve cuál está usando. Sirve para un micrófono que se enchufó con la demo ya abierta.

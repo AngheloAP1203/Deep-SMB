@@ -7,7 +7,7 @@ nunca se sube al repositorio.
     python demo/demo_voz.py --rom "C:/ruta/a/tu/rom.nes"
     python demo/demo_voz.py --sin-juego        # solo el panel de voz, para probar el micrófono
 
-Teclas: M = cambiar de micrófono · Enter = START · R = reiniciar el juego · F12 = captura · Esc = salir.
+Teclas: M = cambiar de micrófono · V = velocidad del juego · P = modo práctica · Enter = START · R = reiniciar el juego · F12 = captura · Esc = salir.
 """
 import argparse
 import csv
@@ -45,6 +45,8 @@ FRENO_CUADROS = 6       # «alto»: 0.1 s hacia el lado contrario para no patina
 CAMINAR_SIEMPRE = 10 ** 9  # «sigue» mientras se juega: camina hasta que se diga «alto»
 SALTO_ADELANTE_CUADROS = 45  # «arriba» avanza a la vez durante 0.75 s, hacia la última dirección (derecha si no hubo)
 START_CUADROS = 6      # pulso de START para pausar, reanudar o empezar
+VELOCIDADES = [1.0, 0.75, 0.5]   # V cambia la velocidad del juego: más lento da tiempo a la voz
+VIDAS = 0x075A         # RAM: vidas que quedan menos una
 MODO_JUEGO = 0x0770    # RAM de Super Mario Bros: 0 = título, 1 = jugando, 3 = fin del juego
 
 BOTON = {'derecha': 0b10000000, 'izquierda': 0b01000000, 'abajo': 0b00100000, 'arriba': 0b00010000,
@@ -524,9 +526,11 @@ class Pantalla:
         if not historial:
             self.texto('Aún no hay órdenes', (r.x + 18, y), self.f_txt, BORDE)
 
-        self.texto('Órdenes: derecha · izquierda · arriba · alto · espera · sigue      M: micrófono   Enter: START   R: reiniciar   F12: captura   Esc: salir',
+        self.texto('Órdenes: derecha · izquierda · arriba · alto · espera · sigue      M: micrófono   V: velocidad   P: práctica   Enter: START   R: reiniciar   F12: captura   Esc: salir',
                    (24, 722), self.f_peq, TENUE)
         self.texto(f'{fps:4.0f} fps', (1256, 4), self.f_peq, BORDE, derecha=True)
+        if getattr(self, 'extra', ''):
+            self.texto(self.extra, (1256, 722), self.f_peq, TEXTO, derecha=True)
 
 
 # ----------------------------------------------------------------------------------------------
@@ -541,6 +545,8 @@ def main():
     ap.add_argument('--salto', type=float, default=SALTO_S)
     ap.add_argument('--consecutivas', type=int, default=CONSECUTIVAS)
     ap.add_argument('--puerta', type=float, default=PUERTA_DBFS)
+    ap.add_argument('--velocidad', type=float, default=1.0, choices=VELOCIDADES, help='1, 0.75 o 0.5 de la velocidad normal')
+    ap.add_argument('--practica', action='store_true', help='las vidas no bajan de 3')
     ap.add_argument('--captura', help='guardar una captura en esta ruta tras --cuadros cuadros y salir (para pruebas)')
     ap.add_argument('--cuadros', type=int, default=120)
     a = ap.parse_args()
@@ -581,6 +587,7 @@ def main():
     f_csv = open(REGISTROS / f'latencias_{sello}.csv', 'w', newline='', encoding='utf-8')
     csv_w = csv.writer(f_csv)
     csv_w.writerow(['hora', 'orden', 'confianza', 'ms_modelo', 'ms_ventana_a_disparo', 'ms_disparo_a_boton', 'ms_total'])
+    velocidad, practica = a.velocidad, a.practica
     cuadro = env.screen.copy() if env is not None else None
     n = 0
     try:
@@ -591,6 +598,10 @@ def main():
                     corriendo = False
                 elif e.type == pygame.KEYDOWN and e.key == pygame.K_RETURN:
                     mando.pulsar_start()
+                elif e.type == pygame.KEYDOWN and e.key == pygame.K_v:
+                    velocidad = VELOCIDADES[(VELOCIDADES.index(velocidad) + 1) % len(VELOCIDADES)]
+                elif e.type == pygame.KEYDOWN and e.key == pygame.K_p:
+                    practica = not practica
                 elif e.type == pygame.KEYDOWN and e.key == pygame.K_r and env is not None:
                     env.reset(); mando = Mando()
                 elif e.type == pygame.KEYDOWN and e.key == pygame.K_m and not a.wav:
@@ -621,12 +632,15 @@ def main():
                         mando.start = START_CUADROS
                 else:
                     mando.empezar = False
+                if practica and int(env.ram[VIDAS]) < 2:
+                    env.ram[VIDAS] = 2          # el contador empieza en 0: 2 = tres vidas
                 env.step(mando.byte())
                 cuadro = env.screen
             mando.avanzar()
             pan.dibujar(cuadro, det, mando, ultima, historial, modelo.clases, modelo.tau, reloj.get_fps())
             pygame.display.flip()
-            reloj.tick(60)
+            pan.extra = f"velocidad {velocidad:.0%}" + (' · práctica: vidas sin fin' if practica else '')
+            reloj.tick(60 * velocidad)
             n += 1
             if a.captura and n >= a.cuadros:
                 pygame.image.save(pan.win, a.captura)
