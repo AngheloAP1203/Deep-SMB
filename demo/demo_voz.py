@@ -31,9 +31,9 @@ REGISTROS = Path(__file__).resolve().parent / 'registros'
 
 # Parámetros de la detección en vivo. El modelo, su umbral τ y el nivel a −20 dBFS son los del Paso 3/3b;
 # lo demás es propio de la demo y se puede cambiar por línea de comandos.
-SALTO_S = 0.2          # cada cuánto se mira el último segundo de audio
+SALTO_S = 0.1          # cada cuánto se mira el último segundo de audio (0.1 s: dispara antes que con 0.2 s)
 CONSECUTIVAS = 2       # la misma orden tiene que salir en tantas ventanas seguidas
-BLOQUEO_S = 1.0        # después de una orden, la palabra sigue en la ventana: no se escucha otra durante este tiempo
+BLOQUEO_S = 0.5        # después de una orden no se escucha otra durante este tiempo (la palabra sigue en la ventana)
 PUERTA_DBFS = -50.0    # tope de la puerta: una ventana más baja que la puerta se toma como silencio sin pasar por el modelo
 SOBRE_PISO_DB = 6.0    # la puerta queda 6 dB sobre el ruido de fondo medido, para micrófonos que llegan bajos
 PISO_MIN_DBFS = -75.0  # la puerta nunca baja de aquí
@@ -41,6 +41,7 @@ SALTO_CUADROS = 30     # «arriba» mantiene A pulsado 30 cuadros (0.5 s): salto
 PASO_CUADROS = 24      # una sola «derecha» o «izquierda»: 0.4 s, unos 2 bloques (medido con la ROM)
 SEGUIR_CUADROS = 90    # cada repetición seguida suma 1.5 s: así repetir la orden lo mantiene caminando
 REPETIR_S = 2.5        # una orden cuenta como repetición si llega a menos de esto de la anterior
+SALTO_ADELANTE_CUADROS = 45  # «arriba» avanza a la vez durante 0.75 s, hacia la última dirección (derecha si no hubo)
 START_CUADROS = 6      # pulso de START para pausar, reanudar o empezar
 MODO_JUEGO = 0x0770    # RAM de Super Mario Bros: 0 = título, 1 = jugando, 3 = fin del juego
 
@@ -311,6 +312,9 @@ class Mando:
             self.t_dir, self.ultima_dir = ahora, orden
         elif orden == 'arriba':
             self.salto = SALTO_CUADROS
+            # salta hacia adelante: si estaba quieto, avanza en la última dirección mientras está en el aire
+            self.direccion = self.direccion or self.ultima_dir or 'derecha'
+            self.mover = max(self.mover, SALTO_ADELANTE_CUADROS)
         elif orden == 'alto':
             self.direccion, self.mover, self.salto, self.ultima_dir = None, 0, 0, None
         elif orden == 'espera' and not self.pausado:

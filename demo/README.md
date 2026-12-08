@@ -29,7 +29,7 @@ python demo/demo_voz.py --rom "ruta/a/tu/rom.nes" --mic 1
 |---|---|---|
 | derecha | da un paso corto a la derecha (0.4 s, unos 2 bloques); si la repites, sigue caminando | → (con B) |
 | izquierda | igual, hacia la izquierda | ← (con B) |
-| arriba | salta (A pulsado 0.5 s, salto alto) | A |
+| arriba | salta hacia adelante: A pulsado 0.5 s y avanza 0.75 s en la última dirección (derecha si no hubo otra). Desde quieto avanza 72 px, para pasar tubos | A + → |
 | alto | se detiene en el acto | suelta → y ← |
 | espera | pausa el juego | START |
 | sigue | reanuda | START |
@@ -47,11 +47,15 @@ se ve cuál está usando. Sirve para un micrófono que se enchufó con la demo y
 
 ## Cómo decide
 
-- Cada 0.2 s toma el último segundo de audio, lo lleva a −20 dBFS y lo pasa por el modelo, igual
+- Cada 0.1 s toma el último segundo de audio, lo lleva a −20 dBFS y lo pasa por el modelo, igual
   que en el Paso 3b. Con τ = 0.8: si la orden más probable no llega a 0.8, cuenta como «desconocido».
 - Una orden se ejecuta solo si sale en **2 ventanas seguidas**, para evitar falsas alarmas.
-- Después de una orden no se escucha otra durante 1 s, y la misma orden no se repite hasta que el
+- Después de una orden no se escucha otra durante 0.5 s, y la misma orden no se repite hasta que el
   modelo deje de oírla (la palabra sigue dentro de la ventana un rato).
+- Por qué 0.1 s y 0.5 s: simulamos el micrófono en vivo con 150 órdenes y 60 palabras ajenas o silencios
+  de las grabaciones del grupo. Con 0.2 s y 1 s reconocía 118 de 150 y el 90 % disparaba hasta 310 ms
+  después del final de la palabra; con 0.1 s y 0.5 s, 125 de 150 y hasta 176 ms. Disparos en palabras
+  ajenas o silencio: 5 y 6 de 60. Pedir una sola ventana dispara antes, pero sube a 9 de 60 y no se usó.
 - Si el audio está por debajo de la puerta se toma como silencio sin pasar por el modelo. La puerta queda
   6 dB sobre el ruido de fondo de los últimos 10 s (entre −75 y −50 dBFS), así también funciona con
   micrófonos que llegan bajos. Igual conviene subir el volumen del micrófono en Windows
@@ -72,7 +76,7 @@ Cada sesión guarda `demo/registros/latencias_<fecha>.csv` (no se sube) con una 
 | `ms_total` | la suma: desde el final de esa ventana hasta el botón |
 
 `ms_total` no incluye lo que la palabra tarda en entrar dos veces en la ventana: según dónde termine
-la palabra, eso puede sumar hasta unos 0.4 s más (dos saltos de 0.2 s). Para el informe hay que medirlo
+la palabra, eso puede sumar hasta unos 0.4 s más (dos saltos de 0.1 s, más lo que tarde el modelo en estar seguro). Para el informe hay que medirlo
 hablando de verdad.
 
 ## Privacidad
