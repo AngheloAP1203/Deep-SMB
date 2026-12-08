@@ -7,7 +7,7 @@ nunca se sube al repositorio.
     python demo/demo_voz.py --rom "C:/ruta/a/tu/rom.nes"
     python demo/demo_voz.py --sin-juego        # solo el panel de voz, para probar el micrófono
 
-Todo se maneja con la voz: «espera» pausa y abre un menú (velocidad, práctica, micrófono, volver a empezar,
+Todo se maneja con la voz: «espera» pausa y abre un menú (velocidad, correr, práctica, micrófono, volver a empezar,
 salir) que se recorre con derecha/izquierda y se elige con arriba. Para quien acompaña hay teclas: M = cambiar de micrófono · V = velocidad del juego · P = modo práctica · Enter = START · R = reiniciar el juego · F12 = captura · Esc = salir.
 """
 import argparse
@@ -301,6 +301,7 @@ class Mando:
         self.salto = 0               # cuadros que falta mantener A
         self.start = 0               # cuadros que falta mantener START
         self.pausado = False
+        self.correr = False          # B pulsado: corre más rápido, pero es más difícil de controlar con la voz
         self.en_titulo = True        # lo actualiza el bucle principal leyendo la RAM del juego
         self.empezar = False         # se pidió empezar: se pulsa START hasta que el juego arranque
 
@@ -351,7 +352,7 @@ class Mando:
             return BOTON['start']
         if self.en_titulo:
             return 0
-        b = BOTON['B']                                   # B siempre pulsado: Mario corre (decisión del grupo)
+        b = BOTON['B'] if self.correr else 0             # B = correr; se prende o apaga en el menú de la pausa
         if self.direccion and self.mover > 0 and not self.pausado:
             b |= BOTON[self.direccion]
         elif self.freno_cuadros > 0 and not self.pausado:
@@ -378,10 +379,10 @@ EN_MENU = {'derecha': 'baja en el menú', 'izquierda': 'sube en el menú', 'arri
 class MenuPausa:
     """Menú de la pausa. Se maneja solo con la voz, con las mismas seis órdenes:
     «derecha» baja, «izquierda» sube, «arriba» elige, «alto» cancela y «sigue» vuelve al juego."""
-    OPCIONES = ['seguir', 'velocidad', 'practica', 'microfono', 'reiniciar', 'salir']
+    OPCIONES = ['seguir', 'velocidad', 'correr', 'practica', 'microfono', 'reiniciar', 'salir']
 
-    def __init__(self, velocidad, practica, nombre_mic, con_mic=True):
-        self.velocidad, self.practica, self.nombre_mic = velocidad, practica, nombre_mic
+    def __init__(self, velocidad, practica, nombre_mic, con_mic=True, correr=False):
+        self.velocidad, self.practica, self.nombre_mic, self.correr = velocidad, practica, nombre_mic, correr
         self.opciones = [o for o in self.OPCIONES if con_mic or o != 'microfono']
         self.abrir()
 
@@ -391,6 +392,7 @@ class MenuPausa:
     def filas(self):
         texto = {'seguir': ('Seguir jugando', ''),
                  'velocidad': ('Velocidad', f'{self.velocidad:.0%}'),
+                 'correr': ('Correr (botón B)', 'sí · más rápido' if self.correr else 'no · camina'),
                  'practica': ('Modo práctica', 'sí · vidas sin fin' if self.practica else 'no'),
                  'microfono': ('Cambiar micrófono', self.nombre_mic),
                  'reiniciar': ('Volver a empezar', 'mundo 1-1'),
@@ -412,6 +414,10 @@ class MenuPausa:
         if op == 'velocidad':
             self.velocidad = VELOCIDADES[(VELOCIDADES.index(self.velocidad) + 1) % len(VELOCIDADES)]
             self.aviso = f'Velocidad {self.velocidad:.0%}'
+            return None
+        if op == 'correr':
+            self.correr = not self.correr
+            self.aviso = 'Mario corre (B pulsado)' if self.correr else 'Mario camina (sin B)'
             return None
         if op == 'practica':
             self.practica = not self.practica
@@ -480,14 +486,14 @@ class Pantalla:
         y = j.y + 120
         for k, (etiqueta, valor) in enumerate(menu.filas()):
             on = k == menu.sel
-            fila = pg.Rect(j.x + 50, y, j.w - 100, 56)
+            fila = pg.Rect(j.x + 50, y, j.w - 100, 50)
             pg.draw.rect(w, COLOR['arriba'] if on else (30, 35, 56), fila, border_radius=12)
             tinta = (14, 17, 30) if on else TEXTO
-            self.texto(etiqueta, (fila.x + 22, fila.y + 8), self.f_titulo, tinta)
+            self.texto(etiqueta, (fila.x + 22, fila.y + 5), self.f_titulo, tinta)
             if valor:
                 valor = valor if len(valor) <= 30 else valor[:29] + '…'
-                self.texto(valor, (fila.right - 20, fila.y + 16), self.f_txt, tinta if on else TENUE, derecha=True)
-            y += 66
+                self.texto(valor, (fila.right - 20, fila.y + 13), self.f_txt, tinta if on else TENUE, derecha=True)
+            y += 58
         if menu.aviso:
             img = self.f_txt.render(menu.aviso, True, COLOR['alto'] if menu.confirma else COLOR['sigue'])
             caja = img.get_rect(center=(j.centerx, j.bottom - 40)).inflate(28, 14)
@@ -580,7 +586,7 @@ class Pantalla:
         r = pg.Rect(x0, 570, 250, 138); self.caja(r, 'Mando')
         quieto = mando.pausado or mando.mover == 0
         botones = [('←', 'izquierda', mando.direccion == 'izquierda' and not quieto), ('→', 'derecha', mando.direccion == 'derecha' and not quieto),
-                   ('A', 'arriba', mando.salto > 0), ('B', None, True), ('START', None, mando.start > 0)]
+                   ('A', 'arriba', mando.salto > 0), ('B', None, mando.correr), ('START', None, mando.start > 0)]
         bx, by = r.x + 18, r.y + 44
         for k, (et, cl, on) in enumerate(botones):
             bw = 92 if et == 'START' else 40
@@ -605,7 +611,7 @@ class Pantalla:
         if not historial:
             self.texto('Aún no hay órdenes', (r.x + 18, y), self.f_txt, BORDE)
 
-        self.texto('Todo va por voz: «espera» abre el menú (velocidad, práctica, micrófono, reiniciar, salir).   '
+        self.texto('Todo va por voz: «espera» abre el menú (velocidad, correr, práctica, micrófono, reiniciar, salir).   '
                    'Teclas para quien acompaña: M V P Enter R F12 Esc', (24, 722), self.f_peq, TENUE)
         self.texto(f'{fps:4.0f} fps', (1256, 4), self.f_peq, BORDE, derecha=True)
         if getattr(self, 'extra', ''):
@@ -668,6 +674,7 @@ def main():
     ap.add_argument('--puerta', type=float, default=PUERTA_DBFS)
     ap.add_argument('--velocidad', type=float, default=1.0, choices=VELOCIDADES, help='1, 0.75 o 0.5 de la velocidad normal')
     ap.add_argument('--practica', action='store_true', help='las vidas no bajan de 3')
+    ap.add_argument('--correr', action='store_true', help='B siempre pulsado: Mario corre')
     ap.add_argument('--captura', help='guardar una captura en esta ruta tras --cuadros cuadros y salir (para pruebas)')
     ap.add_argument('--cuadros', type=int, default=120)
     a = ap.parse_args()
@@ -708,7 +715,7 @@ def main():
     f_csv = open(REGISTROS / f'latencias_{sello}.csv', 'w', newline='', encoding='utf-8')
     csv_w = csv.writer(f_csv)
     csv_w.writerow(['hora', 'orden', 'confianza', 'ms_modelo', 'ms_ventana_a_disparo', 'ms_disparo_a_boton', 'ms_total'])
-    menu = MenuPausa(a.velocidad, a.practica, mic.nombre, con_mic=not a.wav)
+    menu = MenuPausa(a.velocidad, a.practica, mic.nombre, con_mic=not a.wav, correr=a.correr)
     pan.menu = menu
     reinicio = False
     prueba_mic = None       # (micrófono anterior, hora): si el nuevo no oye nada, se vuelve al anterior
@@ -797,6 +804,7 @@ def main():
                     mando.empezar = False
                 if menu.practica and int(env.ram[VIDAS]) < 2:
                     env.ram[VIDAS] = 2          # el contador empieza en 0: 2 = tres vidas
+                mando.correr = menu.correr
                 botones = mando.byte()
                 env.step(botones)
                 cuadro = env.screen

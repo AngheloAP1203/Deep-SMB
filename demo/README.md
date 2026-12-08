@@ -27,18 +27,29 @@ python demo/demo_voz.py --rom "ruta/a/tu/rom.nes" --mic 1
 
 | Orden | Qué hace Mario | Botones |
 |---|---|---|
-| derecha | da un paso corto a la derecha (0.4 s, unos 2 bloques); si la repites, sigue caminando | → (con B) |
-| izquierda | igual, hacia la izquierda | ← (con B) |
-| arriba | salta hacia adelante: A pulsado 0.5 s y avanza 0.75 s en la última dirección (derecha si no hubo otra). Desde quieto avanza 72 px, para pasar tubos | A + → |
+| derecha | da un paso corto a la derecha (0.4 s); si la repites, sigue caminando | → |
+| izquierda | igual, hacia la izquierda | ← |
+| arriba | salta hacia adelante: A pulsado 0.5 s y avanza 0.75 s en la última dirección (derecha si no hubo otra). Desde quieto sube 4.1 bloques y avanza 76 px, para pasar tubos | A + → |
 | alto | se detiene: pulsa 0.1 s la dirección contraria para no patinar (con la ROM, el patinazo baja de 59 a 32 px) | suelta → y ←; contraria 0.1 s |
 | espera | pausa el juego y abre el menú de la pausa | START |
 | sigue | jugando: camina sin parar en la última dirección hasta «alto». En pausa: reanuda | → o ←; START en pausa |
 
-B queda pulsado siempre, así Mario corre (decisión del grupo, `Plan_y_avance.md` §7).
+B (correr) está apagado de entrada y se prende en el menú de la pausa, o al abrir con `--correr`.
+Al principio lo dejamos siempre pulsado para que Mario fuera más rápido, pero al probar la demo
+corría demasiado para controlarlo con la voz, que tarda unos cientos de milisegundos en llegar.
+Medido con la ROM:
 
-Caminar: una sola «derecha» mueve a Mario unos 33 px (2 bloques). Cada «derecha» que llega a menos de
-2.5 s de la anterior suma 1.5 s más de camino, así que «derecha, derecha, derecha» lo mantiene
-avanzando. Con la ROM: una orden, 33 px; dos seguidas, 257 px. «alto» lo frena en cualquier momento.
+| | Sin B (camina) | Con B (corre) |
+|---|---|---|
+| Una sola «derecha» (24 cuadros) | 21 px | 39 px |
+| Velocidad caminando 1.5 s | 69 px/s | 111 px/s |
+| Altura del salto desde quieto | 4.1 bloques | 4.1 bloques |
+| Altura del salto en marcha | 4.4 bloques | 5.2 bloques |
+
+Los tubos más altos del mundo 1-1 tienen 4 bloques, así que caminando se pueden saltar igual.
+
+Caminar: cada «derecha» que llega a menos de 2.5 s de la anterior suma 1.5 s más de camino, así que
+«derecha, derecha, derecha» mantiene a Mario avanzando. «alto» lo frena en cualquier momento.
 
 ## Todo por voz
 
@@ -59,6 +70,7 @@ seis órdenes, así que no hubo que reentrenar nada:
 |---|---|
 | Seguir jugando | igual que «sigue» |
 | Velocidad | 100 %, 75 % o 50 % (a 75 % el juego corre a 45 cuadros por segundo) |
+| Correr (botón B) | prende o apaga B: Mario corre o camina |
 | Modo práctica | las vidas no bajan de 3 |
 | Cambiar micrófono | busca otra vez los micrófonos y pasa al siguiente |
 | Volver a empezar | vuelve al mundo 1-1 y arranca solo |
