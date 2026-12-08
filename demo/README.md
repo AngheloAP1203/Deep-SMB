@@ -87,6 +87,14 @@ Cada sesión guarda `demo/registros/latencias_<fecha>.csv` (no se sube) con una 
 la palabra, eso puede sumar hasta unos 0.4 s más (dos saltos de 0.05 s, más lo que tarde el modelo en estar seguro). Para el informe hay que medirlo
 hablando de verdad.
 
+## Registro de cada partida
+
+Con la ROM, cada sesión guarda también `demo/registros/partida_<fecha>.csv` (no se sube): una fila por
+cuadro con mundo, nivel, posición de Mario (x, y), estado, vidas, botones pulsados y la orden que llegó
+en ese cuadro. Cuando Mario muere se agrega una fila `MUERTE n` y se guarda
+`muerte_<fecha>_<n>_x<posición>.png`: 6 imágenes de los últimos 3 s antes de morir. Con eso se ve en qué
+parte del nivel cuesta más y si la orden llegó tarde.
+
 ## Privacidad
 
 El audio del micrófono no se guarda en ningún archivo: solo se mantiene en memoria el último par de

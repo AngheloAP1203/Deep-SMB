@@ -533,6 +533,48 @@ class Pantalla:
             self.texto(self.extra, (1256, 722), self.f_peq, TEXTO, derecha=True)
 
 
+
+# ----------------------------------------------------------------------------------------------
+# Grabador: deja un registro de la partida para revisarla después (sin audio)
+# ----------------------------------------------------------------------------------------------
+class Grabador:
+    """Guarda cada cuadro del juego en un CSV (posición, estado, vidas, botones y la orden que llegó) y,
+    cuando Mario muere, una tira con las últimas imágenes para ver qué pasó."""
+    ESTADO_MUERE = 0x0B                  # RAM 0x000E: Mario muriendo
+
+    def __init__(self, sello, pygame):
+        self.pg, self.sello, self.n_muertes = pygame, sello, 0
+        self.f = open(REGISTROS / f'partida_{sello}.csv', 'w', newline='', encoding='utf-8')
+        self.w = csv.writer(self.f)
+        self.w.writerow(['cuadro', 'seg', 'mundo', 'nivel', 'x', 'y', 'estado', 'vidas', 'botones', 'orden', 'velocidad'])
+        self.imagenes = deque(maxlen=36)  # una imagen cada 5 cuadros: los últimos 3 s
+        self.previo = None
+        self.t0 = time.perf_counter()
+
+    def cuadro(self, n, env, botones, ordenes, velocidad):
+        ram = env.ram
+        fila = dict(mundo=int(ram[0x075F]) + 1, nivel=int(ram[0x075C]) + 1, x=int(ram[0x6D]) * 256 + int(ram[0x86]),
+                    y=int(ram[0xCE]), estado=int(ram[0x0E]), vidas=int(ram[VIDAS]) + 1)
+        self.w.writerow([n, round(time.perf_counter() - self.t0, 3), fila['mundo'], fila['nivel'], fila['x'], fila['y'],
+                         fila['estado'], fila['vidas'], format(botones, '08b'), '+'.join(ordenes), velocidad])
+        if n % 5 == 0:
+            self.imagenes.append(env.screen.copy())
+        p = self.previo
+        murio = p is not None and ((fila['estado'] == self.ESTADO_MUERE and p['estado'] != self.ESTADO_MUERE) or
+                                   (fila['vidas'] < p['vidas'] and p['estado'] != self.ESTADO_MUERE and p['y'] > 200))
+        if murio:
+            self.n_muertes += 1
+            fotos = list(self.imagenes)[-36::6]   # 6 imágenes en los últimos 3 s
+            tira = np.concatenate(fotos, axis=1)
+            sup = self.pg.surfarray.make_surface(np.ascontiguousarray(tira.transpose(1, 0, 2)))
+            self.pg.image.save(sup, str(REGISTROS / f'muerte_{self.sello}_{self.n_muertes:02d}_x{fila["x"]}.png'))
+            self.w.writerow([n, '', '', '', '', '', '', '', '', f'MUERTE {self.n_muertes}', ''])
+        self.f.flush() if n % 60 == 0 else None
+        self.previo = fila
+
+    def cerrar(self):
+        self.f.close()
+
 # ----------------------------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser(description='Mario por voz · Grupo 9')
@@ -589,6 +631,7 @@ def main():
     csv_w.writerow(['hora', 'orden', 'confianza', 'ms_modelo', 'ms_ventana_a_disparo', 'ms_disparo_a_boton', 'ms_total'])
     velocidad, practica = a.velocidad, a.practica
     cuadro = env.screen.copy() if env is not None else None
+    grab = Grabador(sello, pygame) if env is not None else None
     n = 0
     try:
         corriendo = True
@@ -611,8 +654,10 @@ def main():
                     print(aviso + ':', mic.nombre)
                 elif e.type == pygame.KEYDOWN and e.key == pygame.K_F12:
                     pygame.image.save(pan.win, str(REGISTROS / f'captura_{datetime.now():%H%M%S}.png'))
+            ordenes_cuadro = []
             while not eventos.empty():
                 ev = eventos.get()
+                ordenes_cuadro.append(ev['orden'])
                 mando.aplicar(ev['orden'])
                 ev['t_aplicado'] = time.perf_counter()
                 ev['ms_total'] = (ev['t_aplicado'] - ev['t_ventana']) * 1000
@@ -634,8 +679,10 @@ def main():
                     mando.empezar = False
                 if practica and int(env.ram[VIDAS]) < 2:
                     env.ram[VIDAS] = 2          # el contador empieza en 0: 2 = tres vidas
-                env.step(mando.byte())
+                botones = mando.byte()
+                env.step(botones)
                 cuadro = env.screen
+                grab.cuadro(n, env, botones, ordenes_cuadro, velocidad)
             mando.avanzar()
             pan.dibujar(cuadro, det, mando, ultima, historial, modelo.clases, modelo.tau, reloj.get_fps())
             pygame.display.flip()
@@ -649,6 +696,8 @@ def main():
         parar.set()
         mic.cerrar()
         f_csv.close()
+        if grab is not None:
+            grab.cerrar()
         pygame.quit()
         if env is not None:
             env.close()
