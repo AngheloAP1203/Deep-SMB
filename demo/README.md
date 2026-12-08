@@ -27,14 +27,18 @@ python demo/demo_voz.py --rom "ruta/a/tu/rom.nes" --mic 1
 
 | Orden | Qué hace Mario | Botones |
 |---|---|---|
-| derecha | camina a la derecha y no para hasta otra orden | → (con B) |
-| izquierda | camina a la izquierda | ← (con B) |
+| derecha | da un paso corto a la derecha (0.4 s, unos 2 bloques); si la repites, sigue caminando | → (con B) |
+| izquierda | igual, hacia la izquierda | ← (con B) |
 | arriba | salta (A pulsado 0.5 s, salto alto) | A |
-| alto | se detiene | suelta → y ← |
+| alto | se detiene en el acto | suelta → y ← |
 | espera | pausa el juego | START |
 | sigue | reanuda | START |
 
 B queda pulsado siempre, así Mario corre (decisión del grupo, `Plan_y_avance.md` §7).
+
+Caminar: una sola «derecha» mueve a Mario unos 33 px (2 bloques). Cada «derecha» que llega a menos de
+2.5 s de la anterior suma 1.5 s más de camino, así que «derecha, derecha, derecha» lo mantiene
+avanzando. Con la ROM: una orden, 33 px; dos seguidas, 257 px. «alto» lo frena en cualquier momento.
 
 Teclas: **M** = cambiar de micrófono · **Enter** = START · **R** = reiniciar · **F12** = captura · **Esc** = salir.
 

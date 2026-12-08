@@ -38,6 +38,9 @@ PUERTA_DBFS = -50.0    # tope de la puerta: una ventana más baja que la puerta 
 SOBRE_PISO_DB = 6.0    # la puerta queda 6 dB sobre el ruido de fondo medido, para micrófonos que llegan bajos
 PISO_MIN_DBFS = -75.0  # la puerta nunca baja de aquí
 SALTO_CUADROS = 30     # «arriba» mantiene A pulsado 30 cuadros (0.5 s): salto alto
+PASO_CUADROS = 24      # una sola «derecha» o «izquierda»: 0.4 s, unos 2 bloques (medido con la ROM)
+SEGUIR_CUADROS = 90    # cada repetición seguida suma 1.5 s: así repetir la orden lo mantiene caminando
+REPETIR_S = 2.5        # una orden cuenta como repetición si llega a menos de esto de la anterior
 START_CUADROS = 6      # pulso de START para pausar, reanudar o empezar
 MODO_JUEGO = 0x0770    # RAM de Super Mario Bros: 0 = título, 1 = jugando, 3 = fin del juego
 
@@ -285,6 +288,9 @@ def hilo_detector(mic, detector, eventos, parar):
 class Mando:
     def __init__(self):
         self.direccion = None        # 'derecha', 'izquierda' o None
+        self.mover = 0               # cuadros que falta caminar en esa dirección
+        self.t_dir = -99.0           # cuándo llegó la última orden de dirección
+        self.ultima_dir = None       # y cuál fue
         self.salto = 0               # cuadros que falta mantener A
         self.start = 0               # cuadros que falta mantener START
         self.pausado = False
@@ -296,11 +302,17 @@ class Mando:
             self.empezar = True
             return
         if orden in ('derecha', 'izquierda'):
-            self.direccion = orden
+            ahora = time.perf_counter()
+            if orden == self.ultima_dir and (self.mover > 0 or ahora - self.t_dir < REPETIR_S):
+                self.direccion = orden
+                self.mover += SEGUIR_CUADROS            # «derecha, derecha, derecha»: sigue caminando
+            else:
+                self.direccion, self.mover = orden, PASO_CUADROS   # una sola: un paso corto
+            self.t_dir, self.ultima_dir = ahora, orden
         elif orden == 'arriba':
             self.salto = SALTO_CUADROS
         elif orden == 'alto':
-            self.direccion, self.salto = None, 0
+            self.direccion, self.mover, self.salto, self.ultima_dir = None, 0, 0, None
         elif orden == 'espera' and not self.pausado:
             self.start, self.pausado = START_CUADROS, True
         elif orden == 'sigue' and self.pausado:
@@ -320,7 +332,7 @@ class Mando:
         if self.en_titulo:
             return 0
         b = BOTON['B']                                   # B siempre pulsado: Mario corre (decisión del grupo)
-        if self.direccion and not self.pausado:
+        if self.direccion and self.mover > 0 and not self.pausado:
             b |= BOTON[self.direccion]
         if self.salto > 0 and not self.pausado:
             b |= BOTON['A']
@@ -329,6 +341,10 @@ class Mando:
         return b
 
     def avanzar(self):
+        if not self.pausado and not self.en_titulo:
+            self.mover = max(0, self.mover - 1)
+            if self.mover == 0:
+                self.direccion = None
         self.salto = max(0, self.salto - 1)
         self.start = max(0, self.start - 1)
 
