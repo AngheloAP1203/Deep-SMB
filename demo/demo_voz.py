@@ -314,6 +314,11 @@ class Mando:
             self.pausado = not self.pausado
 
     def byte(self):
+        if self.start > 0:
+            # START va solo: con B pulsado el juego no lo toma en el título (probado con la ROM)
+            return BOTON['start']
+        if self.en_titulo:
+            return 0
         b = BOTON['B']                                   # B siempre pulsado: Mario corre (decisión del grupo)
         if self.direccion and not self.pausado:
             b |= BOTON[self.direccion]
