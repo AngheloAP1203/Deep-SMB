@@ -1,6 +1,6 @@
 # Checklist del proyecto · Grupo 9
 
-Actualizado el 7 de diciembre de 2026. Se marca **[x]** solo lo que tiene un cuaderno ejecutado o
+Actualizado el 8 de diciembre de 2026. Se marca **[x]** solo lo que tiene un cuaderno ejecutado o
 un archivo que lo respalde. Los números están en `ESTADO_DEL_PROYECTO.md` y el detalle en
 `Plan_y_avance.md`.
 
@@ -40,10 +40,12 @@ un archivo que lo respalde. Los números están en `ESTADO_DEL_PROYECTO.md` y el
 
 ## Documento final y exposición
 
-- [ ] Planteamiento: por qué Deep Learning y por qué no un modelo grande como Whisper
-- [ ] Impacto social, legal (licencias, ROM, Ley 29733) y ético, con una mitigación por riesgo
-- [ ] Alineación con los ODS (por ejemplo ODS 10), en Perú y en general
-- [ ] Limitaciones con números (un solo jugador en smbdataset, pocas mujeres, el modelo de juego no le gana a «repetir el último botón»)
+- [x] Planteamiento: por qué Deep Learning y por qué no un modelo grande como Whisper (`IMPACTO_ETICA_Y_LIMITACIONES.md` §1)
+- [x] Impacto social, legal (licencias, ROM, Ley 29733) y ético, con una mitigación por riesgo (§4)
+- [x] Alineación con los ODS (10, 9 y 3), en Perú y en general (§5)
+- [x] Limitaciones con números (§6) y reproducibilidad (§7, `requirements.txt`)
+- [ ] Que el grupo revise `IMPACTO_ETICA_Y_LIMITACIONES.md` y lo pase al documento final
+- [x] Cumplimiento de los 4 criterios de evaluación revisado (`CUMPLIMIENTO_CRITERIOS.md`)
 - [ ] Reparto: quién explica cada parte
 - [ ] Ensayo con las preguntas de la §8 de `Plan_y_avance.md`
 - [ ] Confirmar la fecha de entrega
