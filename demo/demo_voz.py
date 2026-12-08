@@ -31,7 +31,7 @@ REGISTROS = Path(__file__).resolve().parent / 'registros'
 
 # Parámetros de la detección en vivo. El modelo, su umbral τ y el nivel a −20 dBFS son los del Paso 3/3b;
 # lo demás es propio de la demo y se puede cambiar por línea de comandos.
-SALTO_S = 0.1          # cada cuánto se mira el último segundo de audio (0.1 s: dispara antes que con 0.2 s)
+SALTO_S = 0.05         # cada cuánto se mira el último segundo de audio (0.05 s: dispara antes que con 0.1 o 0.2 s)
 CONSECUTIVAS = 2       # la misma orden tiene que salir en tantas ventanas seguidas
 BLOQUEO_S = 0.5        # después de una orden no se escucha otra durante este tiempo (la palabra sigue en la ventana)
 PUERTA_DBFS = -50.0    # tope de la puerta: una ventana más baja que la puerta se toma como silencio sin pasar por el modelo
