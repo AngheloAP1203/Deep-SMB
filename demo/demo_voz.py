@@ -34,7 +34,8 @@ REGISTROS = Path(__file__).resolve().parent / 'registros'
 # lo demás es propio de la demo y se puede cambiar por línea de comandos.
 SALTO_S = 0.05         # cada cuánto se mira el último segundo de audio (0.05 s: dispara antes que con 0.1 o 0.2 s)
 CONSECUTIVAS = 2       # la misma orden tiene que salir en tantas ventanas seguidas
-BLOQUEO_S = 0.5        # después de una orden no se escucha otra durante este tiempo (la palabra sigue en la ventana)
+BLOQUEO_S = 0.3        # la MISMA orden no se repite antes de este tiempo; otra orden distinta puede llegar enseguida
+CORTE_S = 0.2          # tras disparar, el audio hasta 0.2 s después se pone en cero: la palabra ya usada no tapa a la siguiente
 PUERTA_DBFS = -50.0    # tope de la puerta: una ventana más baja que la puerta se toma como silencio sin pasar por el modelo
 SOBRE_PISO_DB = 6.0    # la puerta queda 6 dB sobre el ruido de fondo medido, para micrófonos que llegan bajos
 PISO_MIN_DBFS = -75.0  # la puerta nunca baja de aquí
@@ -131,13 +132,19 @@ class Detector:
         self.salto_s, self.consecutivas, self.bloqueo_s = salto_s, consecutivas, bloqueo_s
         self.puerta_max, self.puerta = puerta_dbfs, puerta_dbfs
         self.niveles = collections.deque(maxlen=int(10 / salto_s))   # los últimos 10 s, para medir el ruido de fondo
-        self.previa, self.cuenta, self.bloqueado_hasta = None, 0, -1.0
-        self.disparada = None   # la última orden disparada no se repite hasta que el modelo deje de oírla
+        self.previa, self.cuenta = None, 0
+        self.ultima, self.t_ultima = None, -99.0   # la última orden disparada y cuándo
+        self.t_corte = -99.0    # el audio anterior a este instante ya se usó: se pone en cero
         # lo que muestra la pantalla
         self.nivel, self.probs, self.escucha, self.ms_modelo = -90.0, np.zeros(len(modelo.clases)), 'silencio', 0.0
 
     def procesar(self, x, t):
         """x: el último segundo de audio; t: el instante en que terminó. Devuelve una orden o None."""
+        n = int(round((self.t_corte - (t - len(x) / self.m.sr)) * self.m.sr))
+        if n > 0:
+            # la orden que ya se disparó sigue dentro de la ventana de 1 s; se borra para que la siguiente
+            # palabra se oiga sola, como en el entrenamiento (clips de una sola palabra)
+            x = x.copy(); x[:min(n, len(x))] = 0
         self.nivel = dbfs(x)
         self.niveles.append(self.nivel)
         if len(self.niveles) >= 5:
@@ -158,12 +165,10 @@ class Detector:
         else:
             self.cuenta = 0
         self.previa = clase
-        if clase != self.disparada:
-            self.disparada = None
-        if (clase in self.m.ordenes and self.cuenta >= self.consecutivas and t >= self.bloqueado_hasta
-                and clase != self.disparada):
-            self.cuenta, self.previa, self.disparada = 0, None, clase
-            self.bloqueado_hasta = t + self.bloqueo_s
+        espera = self.bloqueo_s if clase == self.ultima else 0.0
+        if clase in self.m.ordenes and self.cuenta >= self.consecutivas and t >= self.t_ultima + espera:
+            self.cuenta, self.previa, self.ultima, self.t_ultima = 0, None, clase, t
+            self.t_corte = t + CORTE_S
             return dict(orden=clase, prob=float(p[self.m.clases.index(clase)]), t_ventana=t, ms_modelo=self.ms_modelo)
         return None
 

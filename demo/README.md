@@ -95,9 +95,18 @@ hace falta para jugar.
 - Cada 0.05 s toma el último segundo de audio, lo lleva a −20 dBFS y lo pasa por el modelo, igual
   que en el Paso 3b. Con τ = 0.8: si la orden más probable no llega a 0.8, cuenta como «desconocido».
 - Una orden se ejecuta solo si sale en **2 ventanas seguidas**, para evitar falsas alarmas.
-- Después de una orden no se escucha otra durante 0.5 s, y la misma orden no se repite hasta que el
-  modelo deje de oírla (la palabra sigue dentro de la ventana un rato).
-- Por qué 0.05 s y 0.5 s: simulamos el micrófono en vivo con 150 órdenes y 60 palabras ajenas o silencios
+- Cuando una orden se ejecuta, el audio hasta 0.2 s después se pone en cero en las ventanas
+  siguientes. La palabra ya usada sigue casi un segundo dentro de la ventana, y sin este corte tapa a
+  la que viene detrás. Una orden distinta puede llegar enseguida; la misma orden espera 0.3 s.
+- Por qué el corte: en una partida murió tres veces contra los goombas diciendo «alto» y en seguida
+  «arriba»: el salto llegaba 0.5 a 0.6 s después del alto, que era el bloqueo de 0.5 s que teníamos
+  para todas las órdenes. Simulamos 180 pares de órdenes seguidas con las grabaciones del grupo y
+  pausas de 0.15 a 0.8 s. Con la misma orden dos veces y una pausa de 0.15 a 0.3 s, la segunda pasó
+  de 5 de 15 a 8 o 9 de 15. Con una orden distinta y 0.15 s de pausa, la segunda llega en una mediana
+  de 565 ms desde que se empieza a decir (antes 640 ms). Con órdenes sueltas da lo mismo que antes:
+  126 de 150 y 7 disparos de 60 en palabras ajenas. Esos ~0.5 s que quedan son lo que el modelo
+  necesita oír de la palabra; para bajarlos habría que reentrenar con trozos de palabra.
+- Por qué 0.05 s (medido antes del corte, con un bloqueo de 0.5 s): simulamos el micrófono en vivo con 150 órdenes y 60 palabras ajenas o silencios
   de las grabaciones del grupo. El 90 % de las órdenes disparaba hasta 310 ms después del final de la
   palabra con 0.2 s y 1 s (118 de 150 reconocidas, 5 de 60 disparos en palabras ajenas o silencio);
   176 ms con 0.1 s y 0.5 s (125 de 150, 6 de 60); y 125 ms con 0.05 s y 0.5 s (126 de 150, 7 de 60).
