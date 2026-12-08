@@ -45,7 +45,10 @@ Teclas: **Enter** = START · **R** = reiniciar · **F12** = captura · **Esc** =
 - Una orden se ejecuta solo si sale en **2 ventanas seguidas**, para evitar falsas alarmas.
 - Después de una orden no se escucha otra durante 1 s, y la misma orden no se repite hasta que el
   modelo deje de oírla (la palabra sigue dentro de la ventana un rato).
-- Si el audio está por debajo de −50 dBFS se toma como silencio sin pasar por el modelo.
+- Si el audio está por debajo de la puerta se toma como silencio sin pasar por el modelo. La puerta queda
+  6 dB sobre el ruido de fondo de los últimos 10 s (entre −75 y −50 dBFS), así también funciona con
+  micrófonos que llegan bajos. Igual conviene subir el volumen del micrófono en Windows
+  (Configuración → Sistema → Sonido → Entrada).
 
 El modelo es el del Paso 3 y no el ajustado con nuestras voces: el Paso 3e mostró que el ajustado
 da más falsas alarmas con otras voces.

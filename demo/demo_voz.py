@@ -19,6 +19,7 @@ from collections import deque
 from datetime import datetime
 from pathlib import Path
 
+import collections
 import numpy as np
 import torch
 import torch.nn as nn
@@ -33,7 +34,9 @@ REGISTROS = Path(__file__).resolve().parent / 'registros'
 SALTO_S = 0.2          # cada cuánto se mira el último segundo de audio
 CONSECUTIVAS = 2       # la misma orden tiene que salir en tantas ventanas seguidas
 BLOQUEO_S = 1.0        # después de una orden, la palabra sigue en la ventana: no se escucha otra durante este tiempo
-PUERTA_DBFS = -50.0    # ventanas más bajas que esto se toman como silencio sin pasar por el modelo
+PUERTA_DBFS = -50.0    # tope de la puerta: una ventana más baja que la puerta se toma como silencio sin pasar por el modelo
+SOBRE_PISO_DB = 6.0    # la puerta queda 6 dB sobre el ruido de fondo medido, para micrófonos que llegan bajos
+PISO_MIN_DBFS = -75.0  # la puerta nunca baja de aquí
 SALTO_CUADROS = 30     # «arriba» mantiene A pulsado 30 cuadros (0.5 s): salto alto
 START_CUADROS = 6      # pulso de START para pausar, reanudar o empezar
 MODO_JUEGO = 0x0770    # RAM de Super Mario Bros: 0 = título, 1 = jugando, 3 = fin del juego
@@ -116,7 +119,9 @@ def dbfs(x):
 class Detector:
     def __init__(self, modelo, salto_s=SALTO_S, consecutivas=CONSECUTIVAS, bloqueo_s=BLOQUEO_S, puerta_dbfs=PUERTA_DBFS):
         self.m = modelo
-        self.salto_s, self.consecutivas, self.bloqueo_s, self.puerta = salto_s, consecutivas, bloqueo_s, puerta_dbfs
+        self.salto_s, self.consecutivas, self.bloqueo_s = salto_s, consecutivas, bloqueo_s
+        self.puerta_max, self.puerta = puerta_dbfs, puerta_dbfs
+        self.niveles = collections.deque(maxlen=int(10 / salto_s))   # los últimos 10 s, para medir el ruido de fondo
         self.previa, self.cuenta, self.bloqueado_hasta = None, 0, -1.0
         self.disparada = None   # la última orden disparada no se repite hasta que el modelo deje de oírla
         # lo que muestra la pantalla
@@ -125,6 +130,10 @@ class Detector:
     def procesar(self, x, t):
         """x: el último segundo de audio; t: el instante en que terminó. Devuelve una orden o None."""
         self.nivel = dbfs(x)
+        self.niveles.append(self.nivel)
+        if len(self.niveles) >= 5:
+            piso = float(np.percentile(self.niveles, 20))
+            self.puerta = min(self.puerta_max, max(PISO_MIN_DBFS, piso + SOBRE_PISO_DB))
         if self.nivel < self.puerta:
             p = np.zeros(len(self.m.clases)); p[self.m.clases.index('silencio')] = 1.0
             self.ms_modelo = 0.0
@@ -383,11 +392,11 @@ class Pantalla:
         r = pg.Rect(x0, 246, ancho, 78); self.caja(r, 'Micrófono')
         barra = pg.Rect(r.x + 18, r.y + 40, ancho - 130, 18)
         pg.draw.rect(w, (34, 39, 62), barra, border_radius=9)
-        frac = np.clip((det.nivel + 60) / 60, 0, 1)
+        frac = np.clip((det.nivel + 80) / 80, 0, 1)
         col = (64, 201, 120) if det.nivel < -6 else (255, 92, 92)
         if frac > 0:
             pg.draw.rect(w, col, (barra.x, barra.y, max(18, int(barra.w * frac)), barra.h), border_radius=9)
-        xp = barra.x + int(barra.w * (det.puerta + 60) / 60)
+        xp = barra.x + int(barra.w * (det.puerta + 80) / 80)
         pg.draw.line(w, TENUE, (xp, barra.y - 4), (xp, barra.bottom + 4), 2)
         self.texto(f'{det.nivel:5.1f} dBFS', (r.right - 18, r.y + 37), self.f_mono, TEXTO, derecha=True)
 
