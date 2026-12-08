@@ -1,7 +1,7 @@
 # Estado del proyecto · Grupo 9
 
 **Control por voz en español de un emulador NES** · Deep Learning, UPAO 2026-20
-Actualizado el 7 de diciembre de 2026.
+Actualizado el 8 de diciembre de 2026.
 
 Este archivo es el resumen para el grupo: la idea, el plan que teníamos, lo que ya salió y lo que
 falta. El detalle (rúbrica punto por punto, decisiones, preguntas del profesor) está en
@@ -31,7 +31,7 @@ Una persona que no puede usar bien las manos dice una orden en español («derec
 | 4 | Modelo de juego: CNN + memoria (GRU o LSTM) | `Paso4_Modelo_juego.ipynb` | hecho |
 | 5 | Dataset B y salto corto o largo | — | solo si hay tiempo |
 | 6 | Demo: micrófono → modelo de voz → botones → emulador | `demo/demo_voz.py` | programa hecho y probado con la ROM pasándole grabaciones; falta probarlo hablando al micrófono |
-| 7 | Documento final (incluye impacto social, legal, ético y ODS) | — | falta |
+| 7 | Documento final (incluye impacto social, legal, ético y ODS) | `IMPACTO_ETICA_Y_LIMITACIONES.md` | borrador escrito; falta que el grupo lo revise y lo pase al documento |
 | 8 | Ensayo de la exposición | — | falta |
 
 Cambios respecto del plan original:
@@ -87,8 +87,9 @@ Cambios respecto del plan original:
 1. **Demo:** el programa ya está (`demo/JUGAR.bat`, explicado en `demo/README.md`) y se probó con
    la ROM pasándole grabaciones. Falta jugar hablando al micrófono, ajustar si algo no se siente
    bien y medir el tiempo de toda la cadena (meta: 300 ms o menos). La ROM no se sube a ningún lado.
-2. **Documento final:** impacto social, legal (licencias, ROM, Ley 29733 por las grabaciones) y
-   ético, ODS, limitaciones con números, y por qué no se usó un modelo grande como Whisper.
+2. **Documento final:** el borrador de impacto social, legal y ético, ODS, limitaciones con números
+   y por qué no Whisper ya está en `IMPACTO_ETICA_Y_LIMITACIONES.md`; falta revisarlo y pasarlo al
+   documento. Qué cubre cada criterio de evaluación: `CUMPLIMIENTO_CRITERIOS.md`.
 3. **Ensayo** y reparto de quién explica cada parte.
 4. Opcional: Dataset B (salto corto o largo) y más voces de mujeres.
 

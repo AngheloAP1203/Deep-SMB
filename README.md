@@ -26,6 +26,9 @@ Una persona con movilidad reducida en las manos dice una orden en español
 | `resultados/` | Los archivos pequeños que dejaron en Kaggle los cuadernos de los Datasets A y C y del Paso 3e (tablas CSV y JSON), copiados tal cual; ver `resultados/README.md` |
 | `ESTADO_DEL_PROYECTO.md` | Resumen para el grupo: la idea, el plan, los resultados hasta hoy y lo que falta |
 | `CHECKLIST.md` | Lista de lo hecho y lo que falta del plan |
+| `CUMPLIMIENTO_CRITERIOS.md` | Los 4 criterios de evaluación: qué pide cada uno, qué está cumplido y con qué archivo, y qué falta |
+| `IMPACTO_ETICA_Y_LIMITACIONES.md` | Texto para el documento final: por qué Deep Learning y no Whisper, sesgo y equidad, uso de recursos, impacto social, legal y ético con mitigaciones, ODS, limitaciones con números y reproducibilidad |
+| `requirements.txt` | Dependencias, con las versiones de las corridas |
 | `Plan_y_avance.md` | Plan del proyecto, estado de cada parte, decisiones pendientes y qué sigue |
 
 Los cuadernos están subidos ya ejecutados, así que se pueden leer todas sus tablas y
