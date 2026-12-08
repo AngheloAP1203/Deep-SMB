@@ -36,7 +36,10 @@ python demo/demo_voz.py --rom "ruta/a/tu/rom.nes" --mic 1
 
 B queda pulsado siempre, así Mario corre (decisión del grupo, `Plan_y_avance.md` §7).
 
-Teclas: **Enter** = START · **R** = reiniciar · **F12** = captura · **Esc** = salir.
+Teclas: **M** = cambiar de micrófono · **Enter** = START · **R** = reiniciar · **F12** = captura · **Esc** = salir.
+
+Con **M** la demo vuelve a buscar los micrófonos conectados y pasa al siguiente; arriba a la derecha
+se ve cuál está usando. Sirve para un micrófono que se enchufó con la demo ya abierta.
 
 ## Cómo decide
 

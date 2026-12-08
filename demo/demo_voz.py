@@ -7,7 +7,7 @@ nunca se sube al repositorio.
     python demo/demo_voz.py --rom "C:/ruta/a/tu/rom.nes"
     python demo/demo_voz.py --sin-juego        # solo el panel de voz, para probar el micrófono
 
-Teclas: Enter = START · R = reiniciar el juego · F12 = captura · Esc = salir.
+Teclas: M = cambiar de micrófono · Enter = START · R = reiniciar el juego · F12 = captura · Esc = salir.
 """
 import argparse
 import csv
@@ -159,6 +159,16 @@ class Detector:
         return None
 
 
+def listar_microfonos(refrescar=False):
+    """Micrófonos de Windows (API MME, que acepta 16 kHz). Con refrescar=True vuelve a buscar los que se conectaron."""
+    import sounddevice as sd
+    if refrescar:
+        sd._terminate(); sd._initialize()
+    mme = next(i for i, h in enumerate(sd.query_hostapis()) if h['name'] == 'MME')
+    return [(i, d['name']) for i, d in enumerate(sd.query_devices())
+            if d['hostapi'] == mme and d['max_input_channels'] > 0 and 'Asignador' not in d['name']]
+
+
 class Microfono:
     """Guarda en un búfer circular los últimos segundos del micrófono (16 kHz, mono)."""
 
@@ -167,10 +177,40 @@ class Microfono:
         self.sr, self.buf, self.pos, self.lleno = sr, np.zeros(sr * segundos, np.float32), 0, 0
         self.lock = threading.Lock()
         self.t_ultimo = time.perf_counter()
-        self.nombre = sd.query_devices(dispositivo if dispositivo is not None else sd.default.device[0])['name']
-        self.flujo = sd.InputStream(device=dispositivo, channels=1, samplerate=sr, blocksize=sr // 50,
-                                    dtype='float32', callback=self._cb)
+        self.flujo = None
+        self.abrir(dispositivo)
+
+    def abrir(self, dispositivo):
+        import sounddevice as sd
+        if dispositivo is None:
+            dispositivo = sd.default.device[0]
+        flujo = sd.InputStream(device=dispositivo, channels=1, samplerate=self.sr, blocksize=self.sr // 50,
+                               dtype='float32', callback=self._cb)
+        if self.flujo is not None:
+            self.flujo.stop(); self.flujo.close()
+        with self.lock:
+            self.buf[:], self.pos, self.lleno = 0, 0, 0
+        self.flujo, self.dispositivo = flujo, dispositivo
+        self.nombre = sd.query_devices(dispositivo)['name']
         self.flujo.start()
+
+    def siguiente(self):
+        """Pasa al siguiente micrófono. Antes vuelve a buscar, así aparecen los que se conectaron después."""
+        actual = self.nombre
+        if self.flujo is not None:
+            self.flujo.stop(); self.flujo.close(); self.flujo = None
+        lista = listar_microfonos(refrescar=True)
+        nombres = [n for _, n in lista]
+        k = (nombres.index(actual) + 1) % len(lista) if actual in nombres else 0
+        for j in range(len(lista)):
+            cand, nombre = lista[(k + j) % len(lista)]
+            try:
+                self.abrir(cand)
+                return f'Micrófono {(k + j) % len(lista) + 1} de {len(lista)}'
+            except Exception:
+                continue
+        self.abrir(None)
+        return 'No se pudo abrir otro micrófono; sigue el de Windows'
 
     def _cb(self, datos, n, tiempo, estado):
         x = datos[:, 0]
@@ -445,7 +485,7 @@ class Pantalla:
         if not historial:
             self.texto('Aún no hay órdenes', (r.x + 18, y), self.f_txt, BORDE)
 
-        self.texto('Órdenes: derecha · izquierda · arriba · alto · espera · sigue      Enter: START   R: reiniciar   F12: captura   Esc: salir',
+        self.texto('Órdenes: derecha · izquierda · arriba · alto · espera · sigue      M: micrófono   Enter: START   R: reiniciar   F12: captura   Esc: salir',
                    (24, 722), self.f_peq, TENUE)
         self.texto(f'{fps:4.0f} fps', (1256, 4), self.f_peq, BORDE, derecha=True)
 
@@ -468,9 +508,8 @@ def main():
 
     if a.listar_mics:
         import sounddevice as sd
-        for i, d in enumerate(sd.query_devices()):
-            if d['max_input_channels'] > 0 and d['hostapi'] == 0:
-                print(i, d['name'], '(por defecto)' if i == sd.default.device[0] else '')
+        for i, nombre in listar_microfonos():
+            print(i, nombre, '(por defecto)' if i == sd.default.device[0] else '')
         return
 
     torch.set_num_threads(1)
@@ -515,6 +554,11 @@ def main():
                     mando.pulsar_start()
                 elif e.type == pygame.KEYDOWN and e.key == pygame.K_r and env is not None:
                     env.reset(); mando = Mando()
+                elif e.type == pygame.KEYDOWN and e.key == pygame.K_m and not a.wav:
+                    aviso = mic.siguiente()
+                    det.niveles.clear(); det.puerta = det.puerta_max
+                    pan.titulo_mic = mic.nombre
+                    print(aviso + ':', mic.nombre)
                 elif e.type == pygame.KEYDOWN and e.key == pygame.K_F12:
                     pygame.image.save(pan.win, str(REGISTROS / f'captura_{datetime.now():%H%M%S}.png'))
             while not eventos.empty():
