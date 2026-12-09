@@ -14,3 +14,6 @@ Grupo9_voces_*.zip
 # Registros de la demo (latencias y capturas de cada sesión)
 demo/registros/
 __pycache__/
+
+# copia de datos para subir a Kaggle (se regenera con Paso8a)
+kaggle_paso8/
