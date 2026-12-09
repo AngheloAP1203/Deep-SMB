@@ -97,12 +97,11 @@ def generar(args):
 class RedPeligro(nn.Module):
     """CNN sobre el mapa local + escalares → logit de «sigue vivo» para cada política."""
 
-    def __init__(self, n=len(POLITICAS)):
+    def __init__(self, n=len(POLITICAS), bn=False, dropout=0.0):
         super().__init__()
-        self.conv = nn.Sequential(nn.Conv2d(3, 16, 3, padding=1), nn.ReLU(),
-                                  nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2))
+        self.conv = S.convs(bn)
         self.fc = nn.Sequential(nn.Linear(32 * (S.FILAS // 2) * (S.COLS // 2) + S.N_ESCALARES, 64), nn.ReLU(),
-                                nn.Linear(64, n))
+                                *([nn.Dropout(dropout)] if dropout else []), nn.Linear(64, n))
 
     def forward(self, m, esc):
         return self.fc(torch.cat([self.conv(m).flatten(1), esc], 1))
@@ -125,7 +124,7 @@ class Asistencia:
 
     def __init__(self, ruta):
         ck = torch.load(ruta, map_location='cpu', weights_only=True)
-        self.red = RedPeligro(); self.red.load_state_dict(ck['pesos']); self.red.eval()
+        self.red = RedPeligro(**ck.get('arquitectura', {})); self.red.load_state_dict(ck['pesos']); self.red.eval()
         self.margen = ck.get('margen', 0.2)
 
     def probabilidades(self, ram, caminando):

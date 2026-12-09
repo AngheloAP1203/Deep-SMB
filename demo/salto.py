@@ -143,14 +143,23 @@ def generar(args):
     return {k: np.array(v) for k, v in out.items()}
 
 
+def convs(bn=False):
+    """Dos convoluciones 3×3 (16 y 32 filtros) y max-pooling. Con bn=True lleva batch normalization tras cada una
+    (Paso 8, regularización); sin ella las capas quedan igual que en los Pasos 6 y 7."""
+    capas = []
+    for c_in, c_out in [(3, 16), (16, 32)]:
+        capas += [nn.Conv2d(c_in, c_out, 3, padding=1)] + ([nn.BatchNorm2d(c_out)] if bn else []) + [nn.ReLU()]
+    return nn.Sequential(*capas, nn.MaxPool2d(2))
+
+
 class RedSalto(nn.Module):
     """CNN chica sobre el mapa local + escalares → por candidato: probabilidad de seguir vivo y avance esperado."""
 
-    def __init__(self, n=len(CANDIDATOS)):
+    def __init__(self, n=len(CANDIDATOS), bn=False, dropout=0.0):
         super().__init__()
-        self.conv = nn.Sequential(nn.Conv2d(3, 16, 3, padding=1), nn.ReLU(),
-                                  nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2))
-        self.fc = nn.Sequential(nn.Linear(32 * (FILAS // 2) * (COLS // 2) + N_ESCALARES, 64), nn.ReLU())
+        self.conv = convs(bn)
+        self.fc = nn.Sequential(nn.Linear(32 * (FILAS // 2) * (COLS // 2) + N_ESCALARES, 64), nn.ReLU(),
+                                *([nn.Dropout(dropout)] if dropout else []))
         self.vivo = nn.Linear(64, n)
         self.avance = nn.Linear(64, n)
 
@@ -170,7 +179,7 @@ class Salto:
 
     def __init__(self, ruta):
         ck = torch.load(ruta, map_location='cpu', weights_only=True)
-        self.red = RedSalto(); self.red.load_state_dict(ck['pesos']); self.red.eval()
+        self.red = RedSalto(**ck.get('arquitectura', {})); self.red.load_state_dict(ck['pesos']); self.red.eval()
         self.castigo = ck.get('castigo', 2.0)
 
     def elegir(self, ram, caminando):
