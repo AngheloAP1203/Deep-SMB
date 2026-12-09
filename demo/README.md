@@ -171,7 +171,7 @@ Medido en el Paso 7, con redes que no vieron la partida:
 En el historial, sus acciones salen como «arriba · asistencia» o «alto · asistencia». Se cambia de nivel en el
 menú o al abrir con `--asistencia no|bajo|alto`.
 
-## Salto inteligente (Paso 6)
+## Salto inteligente (Pasos 6 y 8)
 
 Con un solo «arriba» el salto era siempre igual, y en las torres del final del 1-1 se pasaba de largo. Ahora el
 jugador decide **cuándo** saltar y una CNN (`salto.py`, entrenada en `Paso6_Salto_inteligente.ipynb`) decide
@@ -189,6 +189,13 @@ fijo. Pero en los momentos en que el jugador de verdad dijo «arriba», la difer
 Una primera versión, en la que Mario se quedaba quieto al caer, hizo perder más vidas jugando de verdad. Por eso
 viene **apagado**. Se prende desde el menú o al abrir con `--salto-inteligente`. Solo actúa con Mario en el suelo,
 mirando a la derecha y sin correr. La última orden muestra el salto elegido («salto medio, avanza mucho»).
+
+Desde el Paso 8 la demo usa la red `modelos/salto/modelo_salto_paso8.pt`, que agrega batch normalization y dropout y
+se eligió en el experimento 3 (`Paso8b3_Salto_limpio_Kaggle.ipynb`). Al decir «arriba», sobrevive 84.5 % frente a
+82.6 % de lo que hace la demo sin ella; con 7 partidas esa diferencia no es concluyente, así que sigue apagado por
+defecto. Donde sí cambia las cosas es con Mario **quieto** frente a un escalón alto: en la escalera del final de 1-1,
+el salto vertical no avanza nada, y la red elige un salto largo que sube a la torre (82 px,
+`Paso8c_Prueba_emulador.ipynb`). Si te quedas trabado en un escalón, prende «Salto inteligente» en el menú.
 
 ## Tiempos
 
