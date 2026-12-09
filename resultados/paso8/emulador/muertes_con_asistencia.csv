@@ -1,0 +1,288 @@
+partida,cuadro_muerte,prueba,vivo,intervenciones
+20261208_165612,5866,sin asistencia,False,0
+20261208_165612,5866,solo real · bajo,True,1
+20261208_165612,5866,solo real · alto,True,1
+20261208_165612,5866,conjunto + reg · bajo,True,1
+20261208_165612,5866,conjunto + reg · alto,True,1
+20261208_165612,5866,solo real + reg · bajo,True,1
+20261208_165612,5866,solo real + reg · alto,True,1
+20261208_165612,11756,sin asistencia,False,0
+20261208_165612,11756,solo real · bajo,False,0
+20261208_165612,11756,solo real · alto,False,0
+20261208_165612,11756,conjunto + reg · bajo,False,0
+20261208_165612,11756,conjunto + reg · alto,False,0
+20261208_165612,11756,solo real + reg · bajo,False,0
+20261208_165612,11756,solo real + reg · alto,False,0
+20261208_170849,783,sin asistencia,False,0
+20261208_170849,783,solo real · bajo,True,1
+20261208_170849,783,solo real · alto,True,1
+20261208_170849,783,conjunto + reg · bajo,True,1
+20261208_170849,783,conjunto + reg · alto,True,1
+20261208_170849,783,solo real + reg · bajo,True,1
+20261208_170849,783,solo real + reg · alto,True,1
+20261208_170849,1350,sin asistencia,False,0
+20261208_170849,1350,solo real · bajo,True,2
+20261208_170849,1350,solo real · alto,True,2
+20261208_170849,1350,conjunto + reg · bajo,True,2
+20261208_170849,1350,conjunto + reg · alto,True,2
+20261208_170849,1350,solo real + reg · bajo,True,2
+20261208_170849,1350,solo real + reg · alto,True,2
+20261208_170849,3058,sin asistencia,False,0
+20261208_170849,3058,solo real · bajo,True,3
+20261208_170849,3058,solo real · alto,True,3
+20261208_170849,3058,conjunto + reg · bajo,True,3
+20261208_170849,3058,conjunto + reg · alto,True,3
+20261208_170849,3058,solo real + reg · bajo,True,2
+20261208_170849,3058,solo real + reg · alto,True,2
+20261208_170849,4699,sin asistencia,False,0
+20261208_170849,4699,solo real · bajo,True,1
+20261208_170849,4699,solo real · alto,True,1
+20261208_170849,4699,conjunto + reg · bajo,False,1
+20261208_170849,4699,conjunto + reg · alto,False,1
+20261208_170849,4699,solo real + reg · bajo,False,0
+20261208_170849,4699,solo real + reg · alto,False,0
+20261208_170849,5260,sin asistencia,False,0
+20261208_170849,5260,solo real · bajo,True,1
+20261208_170849,5260,solo real · alto,True,1
+20261208_170849,5260,conjunto + reg · bajo,True,1
+20261208_170849,5260,conjunto + reg · alto,True,1
+20261208_170849,5260,solo real + reg · bajo,True,1
+20261208_170849,5260,solo real + reg · alto,True,1
+20261208_170849,5827,sin asistencia,False,0
+20261208_170849,5827,solo real · bajo,True,2
+20261208_170849,5827,solo real · alto,True,2
+20261208_170849,5827,conjunto + reg · bajo,True,2
+20261208_170849,5827,conjunto + reg · alto,True,2
+20261208_170849,5827,solo real + reg · bajo,True,2
+20261208_170849,5827,solo real + reg · alto,True,2
+20261208_170849,7952,sin asistencia,False,0
+20261208_170849,7952,solo real · bajo,False,0
+20261208_170849,7952,solo real · alto,False,0
+20261208_170849,7952,conjunto + reg · bajo,False,0
+20261208_170849,7952,conjunto + reg · alto,False,0
+20261208_170849,7952,solo real + reg · bajo,False,0
+20261208_170849,7952,solo real + reg · alto,False,0
+20261208_170849,8445,sin asistencia,False,0
+20261208_170849,8445,solo real · bajo,False,0
+20261208_170849,8445,solo real · alto,False,0
+20261208_170849,8445,conjunto + reg · bajo,False,0
+20261208_170849,8445,conjunto + reg · alto,False,0
+20261208_170849,8445,solo real + reg · bajo,False,0
+20261208_170849,8445,solo real + reg · alto,False,0
+20261208_170849,9390,sin asistencia,False,0
+20261208_170849,9390,solo real · bajo,True,2
+20261208_170849,9390,solo real · alto,True,3
+20261208_170849,9390,conjunto + reg · bajo,True,2
+20261208_170849,9390,conjunto + reg · alto,True,3
+20261208_170849,9390,solo real + reg · bajo,True,1
+20261208_170849,9390,solo real + reg · alto,True,3
+20261208_170849,10587,sin asistencia,False,0
+20261208_170849,10587,solo real · bajo,True,2
+20261208_170849,10587,solo real · alto,True,2
+20261208_170849,10587,conjunto + reg · bajo,True,2
+20261208_170849,10587,conjunto + reg · alto,True,2
+20261208_170849,10587,solo real + reg · bajo,False,3
+20261208_170849,10587,solo real + reg · alto,True,2
+20261208_170849,13481,sin asistencia,False,0
+20261208_170849,13481,solo real · bajo,True,3
+20261208_170849,13481,solo real · alto,True,3
+20261208_170849,13481,conjunto + reg · bajo,True,3
+20261208_170849,13481,conjunto + reg · alto,True,3
+20261208_170849,13481,solo real + reg · bajo,True,2
+20261208_170849,13481,solo real + reg · alto,True,2
+20261208_170849,16956,sin asistencia,False,0
+20261208_170849,16956,solo real · bajo,True,2
+20261208_170849,16956,solo real · alto,False,1
+20261208_170849,16956,conjunto + reg · bajo,False,1
+20261208_170849,16956,conjunto + reg · alto,False,1
+20261208_170849,16956,solo real + reg · bajo,True,2
+20261208_170849,16956,solo real + reg · alto,True,2
+20261208_170849,17746,sin asistencia,False,0
+20261208_170849,17746,solo real · bajo,True,3
+20261208_170849,17746,solo real · alto,True,3
+20261208_170849,17746,conjunto + reg · bajo,True,2
+20261208_170849,17746,conjunto + reg · alto,True,3
+20261208_170849,17746,solo real + reg · bajo,True,1
+20261208_170849,17746,solo real + reg · alto,True,3
+20261208_171647,1545,sin asistencia,False,0
+20261208_171647,1545,solo real · bajo,True,1
+20261208_171647,1545,solo real · alto,True,1
+20261208_171647,1545,conjunto + reg · bajo,True,1
+20261208_171647,1545,conjunto + reg · alto,True,1
+20261208_171647,1545,solo real + reg · bajo,True,1
+20261208_171647,1545,solo real + reg · alto,True,1
+20261208_171647,3348,sin asistencia,False,0
+20261208_171647,3348,solo real · bajo,True,3
+20261208_171647,3348,solo real · alto,True,3
+20261208_171647,3348,conjunto + reg · bajo,True,3
+20261208_171647,3348,conjunto + reg · alto,True,3
+20261208_171647,3348,solo real + reg · bajo,True,3
+20261208_171647,3348,solo real + reg · alto,True,3
+20261208_171647,5587,sin asistencia,False,0
+20261208_171647,5587,solo real · bajo,True,2
+20261208_171647,5587,solo real · alto,True,2
+20261208_171647,5587,conjunto + reg · bajo,True,2
+20261208_171647,5587,conjunto + reg · alto,True,2
+20261208_171647,5587,solo real + reg · bajo,False,3
+20261208_171647,5587,solo real + reg · alto,True,2
+20261208_171647,7308,sin asistencia,False,0
+20261208_171647,7308,solo real · bajo,True,2
+20261208_171647,7308,solo real · alto,True,2
+20261208_171647,7308,conjunto + reg · bajo,True,1
+20261208_171647,7308,conjunto + reg · alto,True,3
+20261208_171647,7308,solo real + reg · bajo,False,3
+20261208_171647,7308,solo real + reg · alto,True,1
+20261208_171647,8104,sin asistencia,False,0
+20261208_171647,8104,solo real · bajo,True,2
+20261208_171647,8104,solo real · alto,True,2
+20261208_171647,8104,conjunto + reg · bajo,False,2
+20261208_171647,8104,conjunto + reg · alto,True,2
+20261208_171647,8104,solo real + reg · bajo,False,2
+20261208_171647,8104,solo real + reg · alto,False,3
+20261208_171647,8818,sin asistencia,False,0
+20261208_171647,8818,solo real · bajo,True,2
+20261208_171647,8818,solo real · alto,True,2
+20261208_171647,8818,conjunto + reg · bajo,True,2
+20261208_171647,8818,conjunto + reg · alto,True,4
+20261208_171647,8818,solo real + reg · bajo,True,3
+20261208_171647,8818,solo real + reg · alto,True,3
+20261208_171647,10015,sin asistencia,False,0
+20261208_171647,10015,solo real · bajo,True,2
+20261208_171647,10015,solo real · alto,True,2
+20261208_171647,10015,conjunto + reg · bajo,True,1
+20261208_171647,10015,conjunto + reg · alto,True,4
+20261208_171647,10015,solo real + reg · bajo,True,3
+20261208_171647,10015,solo real + reg · alto,True,3
+20261208_171647,11629,sin asistencia,False,0
+20261208_171647,11629,solo real · bajo,False,0
+20261208_171647,11629,solo real · alto,False,0
+20261208_171647,11629,conjunto + reg · bajo,False,0
+20261208_171647,11629,conjunto + reg · alto,False,0
+20261208_171647,11629,solo real + reg · bajo,False,0
+20261208_171647,11629,solo real + reg · alto,False,0
+20261208_171647,12313,sin asistencia,False,0
+20261208_171647,12313,solo real · bajo,False,0
+20261208_171647,12313,solo real · alto,False,0
+20261208_171647,12313,conjunto + reg · bajo,False,0
+20261208_171647,12313,conjunto + reg · alto,False,0
+20261208_171647,12313,solo real + reg · bajo,False,0
+20261208_171647,12313,solo real + reg · alto,False,0
+20261208_171647,13695,sin asistencia,False,0
+20261208_171647,13695,solo real · bajo,False,2
+20261208_171647,13695,solo real · alto,False,2
+20261208_171647,13695,conjunto + reg · bajo,False,2
+20261208_171647,13695,conjunto + reg · alto,False,2
+20261208_171647,13695,solo real + reg · bajo,False,1
+20261208_171647,13695,solo real + reg · alto,False,1
+20261208_212545,5578,sin asistencia,False,0
+20261208_212545,5578,solo real · bajo,True,2
+20261208_212545,5578,solo real · alto,True,2
+20261208_212545,5578,conjunto + reg · bajo,False,3
+20261208_212545,5578,conjunto + reg · alto,False,3
+20261208_212545,5578,solo real + reg · bajo,True,1
+20261208_212545,5578,solo real + reg · alto,False,2
+20261208_212545,6500,sin asistencia,False,0
+20261208_212545,6500,solo real · bajo,True,2
+20261208_212545,6500,solo real · alto,True,2
+20261208_212545,6500,conjunto + reg · bajo,True,2
+20261208_212545,6500,conjunto + reg · alto,True,2
+20261208_212545,6500,solo real + reg · bajo,False,0
+20261208_212545,6500,solo real + reg · alto,True,2
+20261208_212545,8725,sin asistencia,False,0
+20261208_212545,8725,solo real · bajo,False,0
+20261208_212545,8725,solo real · alto,False,0
+20261208_212545,8725,conjunto + reg · bajo,False,0
+20261208_212545,8725,conjunto + reg · alto,False,0
+20261208_212545,8725,solo real + reg · bajo,False,0
+20261208_212545,8725,solo real + reg · alto,False,0
+20261208_222044,3561,sin asistencia,False,0
+20261208_222044,3561,solo real · bajo,True,1
+20261208_222044,3561,solo real · alto,True,1
+20261208_222044,3561,conjunto + reg · bajo,True,1
+20261208_222044,3561,conjunto + reg · alto,True,1
+20261208_222044,3561,solo real + reg · bajo,True,2
+20261208_222044,3561,solo real + reg · alto,True,2
+20261208_222044,5869,sin asistencia,False,0
+20261208_222044,5869,solo real · bajo,False,0
+20261208_222044,5869,solo real · alto,False,0
+20261208_222044,5869,conjunto + reg · bajo,False,0
+20261208_222044,5869,conjunto + reg · alto,False,0
+20261208_222044,5869,solo real + reg · bajo,False,1
+20261208_222044,5869,solo real + reg · alto,False,1
+20261208_222044,6775,sin asistencia,False,0
+20261208_222044,6775,solo real · bajo,True,1
+20261208_222044,6775,solo real · alto,True,1
+20261208_222044,6775,conjunto + reg · bajo,True,1
+20261208_222044,6775,conjunto + reg · alto,True,1
+20261208_222044,6775,solo real + reg · bajo,True,1
+20261208_222044,6775,solo real + reg · alto,True,1
+20261208_222044,8832,sin asistencia,False,0
+20261208_222044,8832,solo real · bajo,False,0
+20261208_222044,8832,solo real · alto,False,0
+20261208_222044,8832,conjunto + reg · bajo,True,1
+20261208_222044,8832,conjunto + reg · alto,True,1
+20261208_222044,8832,solo real + reg · bajo,False,0
+20261208_222044,8832,solo real + reg · alto,True,1
+20261208_222044,10562,sin asistencia,False,0
+20261208_222044,10562,solo real · bajo,False,0
+20261208_222044,10562,solo real · alto,False,0
+20261208_222044,10562,conjunto + reg · bajo,False,0
+20261208_222044,10562,conjunto + reg · alto,False,0
+20261208_222044,10562,solo real + reg · bajo,False,0
+20261208_222044,10562,solo real + reg · alto,False,1
+20261208_222044,11596,sin asistencia,False,0
+20261208_222044,11596,solo real · bajo,False,0
+20261208_222044,11596,solo real · alto,False,0
+20261208_222044,11596,conjunto + reg · bajo,False,0
+20261208_222044,11596,conjunto + reg · alto,False,0
+20261208_222044,11596,solo real + reg · bajo,False,0
+20261208_222044,11596,solo real + reg · alto,False,0
+20261208_222044,13253,sin asistencia,False,0
+20261208_222044,13253,solo real · bajo,False,0
+20261208_222044,13253,solo real · alto,False,0
+20261208_222044,13253,conjunto + reg · bajo,True,1
+20261208_222044,13253,conjunto + reg · alto,True,1
+20261208_222044,13253,solo real + reg · bajo,True,1
+20261208_222044,13253,solo real + reg · alto,True,1
+20261208_222044,15563,sin asistencia,False,0
+20261208_222044,15563,solo real · bajo,False,0
+20261208_222044,15563,solo real · alto,False,0
+20261208_222044,15563,conjunto + reg · bajo,False,0
+20261208_222044,15563,conjunto + reg · alto,False,0
+20261208_222044,15563,solo real + reg · bajo,True,1
+20261208_222044,15563,solo real + reg · alto,True,1
+20261208_222044,17209,sin asistencia,False,0
+20261208_222044,17209,solo real · bajo,False,0
+20261208_222044,17209,solo real · alto,False,0
+20261208_222044,17209,conjunto + reg · bajo,False,0
+20261208_222044,17209,conjunto + reg · alto,False,0
+20261208_222044,17209,solo real + reg · bajo,False,0
+20261208_222044,17209,solo real + reg · alto,False,0
+20261208_230111,3625,sin asistencia,False,0
+20261208_230111,3625,solo real · bajo,True,1
+20261208_230111,3625,solo real · alto,True,1
+20261208_230111,3625,conjunto + reg · bajo,False,1
+20261208_230111,3625,conjunto + reg · alto,True,1
+20261208_230111,3625,solo real + reg · bajo,False,0
+20261208_230111,3625,solo real + reg · alto,False,0
+20261208_230111,6548,sin asistencia,False,0
+20261208_230111,6548,solo real · bajo,True,2
+20261208_230111,6548,solo real · alto,True,2
+20261208_230111,6548,conjunto + reg · bajo,False,1
+20261208_230111,6548,conjunto + reg · alto,True,2
+20261208_230111,6548,solo real + reg · bajo,False,1
+20261208_230111,6548,solo real + reg · alto,True,2
+20261209_020101,2235,sin asistencia,False,0
+20261209_020101,2235,solo real · bajo,False,0
+20261209_020101,2235,solo real · alto,False,1
+20261209_020101,2235,conjunto + reg · bajo,False,0
+20261209_020101,2235,conjunto + reg · alto,False,1
+20261209_020101,2235,solo real + reg · bajo,False,0
+20261209_020101,2235,solo real + reg · alto,False,0
+20261209_020101,12313,sin asistencia,False,0
+20261209_020101,12313,solo real · bajo,False,0
+20261209_020101,12313,solo real · alto,False,0
+20261209_020101,12313,conjunto + reg · bajo,False,0
+20261209_020101,12313,conjunto + reg · alto,False,0
+20261209_020101,12313,solo real + reg · bajo,False,0
+20261209_020101,12313,solo real + reg · alto,False,0

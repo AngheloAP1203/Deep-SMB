@@ -29,7 +29,7 @@ import torch.nn.functional as F
 RAIZ = Path(__file__).resolve().parent.parent
 MODELO = RAIZ / 'modelos' / 'voz' / 'modelo_voz.pt'
 MODELO_INTENCION = RAIZ / 'modelos' / 'intencion' / 'modelo_intencion.pt'
-MODELO_SALTO = RAIZ / 'modelos' / 'salto' / 'modelo_salto.pt'
+MODELO_SALTO = RAIZ / 'modelos' / 'salto' / 'modelo_salto_paso8.pt'   # Paso 8 (el del Paso 6 sigue en modelo_salto.pt)
 MODELO_PELIGRO = RAIZ / 'modelos' / 'asistencia' / 'modelo_peligro.pt'
 ASISTENCIA_PAUSA = 15   # la asistencia no actúa si el jugador dio una orden hace menos de 15 cuadros
 # Fusión con el modelo de intención (Paso 5): si el juego indica que el jugador va a saltar
@@ -775,7 +775,7 @@ def main():
     ap.add_argument('--correr', action='store_true', help='B siempre pulsado: Mario corre')
     ap.add_argument('--asistencia', choices=['no', 'bajo', 'alto'], default='bajo',
                     help='asistencia compartida (Paso 7): la red de peligro salta o frena justo antes de morir')
-    ap.add_argument('--salto-inteligente', action='store_true', help='prende el salto que elige la red (Paso 6); viene apagado')
+    ap.add_argument('--salto-inteligente', action='store_true', help='prende el salto que elige la red (Pasos 6 y 8); viene apagado')
     ap.add_argument('--sin-ayuda', action='store_true', help='apaga la ayuda del modelo de intención (Paso 5)')
     ap.add_argument('--captura', help='guardar una captura en esta ruta tras --cuadros cuadros y salir (para pruebas)')
     ap.add_argument('--cuadros', type=int, default=120)

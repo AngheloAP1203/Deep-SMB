@@ -1,0 +1,20 @@
+{
+ "peligro_entra": false,
+ "variante_peligro": "solo real",
+ "salto_por_defecto": false,
+ "variante_salto": "solo real + reg",
+ "muertes_salvadas": {
+  "solo real": {
+   "bajo": 25,
+   "alto": 24
+  },
+  "conjunto + reg": {
+   "bajo": 21,
+   "alto": 24
+  },
+  "solo real + reg": {
+   "bajo": 19,
+   "alto": 24
+  }
+ }
+}
