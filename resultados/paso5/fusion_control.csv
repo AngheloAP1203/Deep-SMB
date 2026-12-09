@@ -1,0 +1,13 @@
+caso,rep,arriba,de,falsos,de_neg,adelanto_ms
+regla actual,-,97,125,5,925,0.0
+con intención real,0,102,125,8,925,92.26804123711341
+con intención de momentos al azar,0,99,125,11,925,19.07216494845361
+con intención real,1,101,125,10,925,88.65979381443297
+con intención de momentos al azar,1,100,125,9,925,24.74226804123711
+con intención real,2,100,125,9,925,88.14432989690722
+con intención de momentos al azar,2,101,125,9,925,32.4742268041237
+con intención real,3,102,125,11,925,95.8762886597938
+con intención de momentos al azar,3,100,125,10,925,21.1340206185567
+con intención real,4,101,125,12,925,94.84536082474227
+con intención de momentos al azar,4,103,125,11,925,28.350515463917528
+"p ≥ 0.5 siempre, sin intención",-,113,125,25,925,115.46391752577318

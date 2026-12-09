@@ -28,6 +28,10 @@ import torch.nn.functional as F
 
 RAIZ = Path(__file__).resolve().parent.parent
 MODELO = RAIZ / 'modelos' / 'voz' / 'modelo_voz.pt'
+MODELO_INTENCION = RAIZ / 'modelos' / 'intencion' / 'modelo_intencion.pt'
+# Fusión con el modelo de intención (Paso 5): si el juego indica que el jugador va a saltar
+# (intención >= BETA), «arriba» se acepta con p >= TAU_RAPIDO en una sola ventana.
+BETA, TAU_RAPIDO = 0.7, 0.5
 REGISTROS = Path(__file__).resolve().parent / 'registros'
 
 # Parámetros de la detección en vivo. El modelo, su umbral τ y el nivel a −20 dBFS son los del Paso 3/3b;
@@ -135,6 +139,9 @@ class Detector:
         self.previa, self.cuenta = None, 0
         self.ultima, self.t_ultima = None, -99.0   # la última orden disparada y cuándo
         self.t_corte = -99.0    # el audio anterior a este instante ya se usó: se pone en cero
+        self.p_intencion = 0.0  # la pone el bucle del juego en cada cuadro (modelo de intención)
+        self.ayuda = False      # fusión con el modelo de intención encendida
+        self.rapida = False     # la última orden salió por la regla rápida
         # lo que muestra la pantalla
         self.nivel, self.probs, self.escucha, self.ms_modelo = -90.0, np.zeros(len(modelo.clases)), 'silencio', 0.0
 
@@ -166,10 +173,19 @@ class Detector:
             self.cuenta = 0
         self.previa = clase
         espera = self.bloqueo_s if clase == self.ultima else 0.0
-        if clase in self.m.ordenes and self.cuenta >= self.consecutivas and t >= self.t_ultima + espera:
+        rapida = False
+        if not (clase in self.m.ordenes and self.cuenta >= self.consecutivas):
+            # regla rápida: el modelo de intención dice que va a saltar y la voz ya oye bastante de «arriba»
+            a = self.m.clases.index('arriba')
+            if self.ayuda and self.p_intencion >= BETA and p[a] >= TAU_RAPIDO:
+                clase, rapida = 'arriba', True
+                espera = self.bloqueo_s if clase == self.ultima else 0.0
+        if (rapida or (clase in self.m.ordenes and self.cuenta >= self.consecutivas)) and t >= self.t_ultima + espera:
             self.cuenta, self.previa, self.ultima, self.t_ultima = 0, None, clase, t
             self.t_corte = t + CORTE_S
-            return dict(orden=clase, prob=float(p[self.m.clases.index(clase)]), t_ventana=t, ms_modelo=self.ms_modelo)
+            self.rapida = rapida
+            return dict(orden=clase, prob=float(p[self.m.clases.index(clase)]), t_ventana=t, ms_modelo=self.ms_modelo,
+                        rapida=rapida, p_intencion=self.p_intencion)
         return None
 
 
@@ -384,11 +400,12 @@ EN_MENU = {'derecha': 'baja en el menú', 'izquierda': 'sube en el menú', 'arri
 class MenuPausa:
     """Menú de la pausa. Se maneja solo con la voz, con las mismas seis órdenes:
     «derecha» baja, «izquierda» sube, «arriba» elige, «alto» cancela y «sigue» vuelve al juego."""
-    OPCIONES = ['seguir', 'velocidad', 'correr', 'practica', 'microfono', 'reiniciar', 'salir']
+    OPCIONES = ['seguir', 'velocidad', 'ayuda', 'correr', 'practica', 'microfono', 'reiniciar', 'salir']
 
-    def __init__(self, velocidad, practica, nombre_mic, con_mic=True, correr=False):
+    def __init__(self, velocidad, practica, nombre_mic, con_mic=True, correr=False, ayuda=None):
         self.velocidad, self.practica, self.nombre_mic, self.correr = velocidad, practica, nombre_mic, correr
-        self.opciones = [o for o in self.OPCIONES if con_mic or o != 'microfono']
+        self.ayuda = ayuda             # None: no hay modelo de intención
+        self.opciones = [o for o in self.OPCIONES if (con_mic or o != 'microfono') and (ayuda is not None or o != 'ayuda')]
         self.abrir()
 
     def abrir(self):
@@ -398,6 +415,7 @@ class MenuPausa:
         texto = {'seguir': ('Seguir jugando', ''),
                  'velocidad': ('Velocidad', f'{self.velocidad:.0%}'),
                  'correr': ('Correr (botón B)', 'sí · más rápido' if self.correr else 'no · camina'),
+                 'ayuda': ('Ayuda del juego', 'sí · salta antes' if self.ayuda else 'no'),
                  'practica': ('Modo práctica', 'sí · vidas sin fin' if self.practica else 'no'),
                  'microfono': ('Cambiar micrófono', self.nombre_mic),
                  'reiniciar': ('Volver a empezar', 'mundo 1-1'),
@@ -419,6 +437,10 @@ class MenuPausa:
         if op == 'velocidad':
             self.velocidad = VELOCIDADES[(VELOCIDADES.index(self.velocidad) + 1) % len(VELOCIDADES)]
             self.aviso = f'Velocidad {self.velocidad:.0%}'
+            return None
+        if op == 'ayuda':
+            self.ayuda = not self.ayuda
+            self.aviso = 'Ayuda del juego activada' if self.ayuda else 'Ayuda del juego apagada'
             return None
         if op == 'correr':
             self.correr = not self.correr
@@ -491,14 +513,14 @@ class Pantalla:
         y = j.y + 120
         for k, (etiqueta, valor) in enumerate(menu.filas()):
             on = k == menu.sel
-            fila = pg.Rect(j.x + 50, y, j.w - 100, 50)
+            fila = pg.Rect(j.x + 50, y, j.w - 100, 46)
             pg.draw.rect(w, COLOR['arriba'] if on else (30, 35, 56), fila, border_radius=12)
             tinta = (14, 17, 30) if on else TEXTO
-            self.texto(etiqueta, (fila.x + 22, fila.y + 5), self.f_titulo, tinta)
+            self.texto(etiqueta, (fila.x + 22, fila.y + 3), self.f_titulo, tinta)
             if valor:
                 valor = valor if len(valor) <= 30 else valor[:29] + '…'
-                self.texto(valor, (fila.right - 20, fila.y + 13), self.f_txt, tinta if on else TENUE, derecha=True)
-            y += 58
+                self.texto(valor, (fila.right - 20, fila.y + 11), self.f_txt, tinta if on else TENUE, derecha=True)
+            y += 52
         if menu.aviso:
             img = self.f_txt.render(menu.aviso, True, COLOR['alto'] if menu.confirma else COLOR['sigue'])
             caja = img.get_rect(center=(j.centerx, j.bottom - 40)).inflate(28, 14)
@@ -553,7 +575,7 @@ class Pantalla:
             pg.draw.rect(w, c, (r.x + 18, r.y + 44, 6, 84), border_radius=3)
             self.texto(ICONO[ultima['orden']], (r.x + 72, r.y + 86), self.f_simb, c, centro=True)
             self.texto(ultima['orden'].upper(), (r.x + 110, r.y + 40), self.f_orden, c)
-            self.texto(f"{ultima.get('que') or 'Mario ' + QUE_HACE[ultima['orden']]} · confianza {ultima['prob']:.0%} · {ultima['ms_total']:.0f} ms",
+            self.texto(f"{ultima.get('que') or 'Mario ' + QUE_HACE[ultima['orden']]}{' · con ayuda del juego' if ultima.get('rapida') else ''} · confianza {ultima['prob']:.0%} · {ultima['ms_total']:.0f} ms",
                        (r.x + 112, r.y + 108), self.f_txt, TENUE)
         else:
             self.texto('Di una orden…', (r.x + 36, r.y + 62), self.f_orden, BORDE)
@@ -572,6 +594,12 @@ class Pantalla:
 
         # lo que escucha el modelo
         r = pg.Rect(x0, 336, ancho, 222); self.caja(r, 'Lo que escucha el modelo')
+        if getattr(self, 'menu', None) is not None and self.menu.ayuda is not None:
+            if self.menu.ayuda:
+                pi = det.p_intencion
+                self.texto(f'juego: salto {pi:.0%}', (r.x + 230, r.y + 12), self.f_peq, COLOR['arriba'] if pi >= BETA else TENUE)
+            else:
+                self.texto('ayuda del juego: no', (r.x + 230, r.y + 12), self.f_peq, TENUE)
         y = r.y + 40
         top = int(np.argmax(det.probs)) if det.probs.sum() > 0 else -1
         for i, cl in enumerate(clases):
@@ -616,7 +644,7 @@ class Pantalla:
         if not historial:
             self.texto('Aún no hay órdenes', (r.x + 18, y), self.f_txt, BORDE)
 
-        self.texto('Todo va por voz: «espera» abre el menú (velocidad, correr, práctica, micrófono, reiniciar, salir).   '
+        self.texto('Todo va por voz: «espera» abre el menú (velocidad, ayuda, correr, práctica, micrófono, reiniciar, salir).   '
                    'Teclas para quien acompaña: M V P Enter R F12 Esc', (24, 722), self.f_peq, TENUE)
         self.texto(f'{fps:4.0f} fps', (1256, 4), self.f_peq, BORDE, derecha=True)
         if getattr(self, 'extra', ''):
@@ -636,17 +664,19 @@ class Grabador:
         self.pg, self.sello, self.n_muertes = pygame, sello, 0
         self.f = open(REGISTROS / f'partida_{sello}.csv', 'w', newline='', encoding='utf-8')
         self.w = csv.writer(self.f)
-        self.w.writerow(['cuadro', 'seg', 'mundo', 'nivel', 'x', 'y', 'estado', 'vidas', 'botones', 'orden', 'velocidad'])
+        self.w.writerow(['cuadro', 'seg', 'mundo', 'nivel', 'x', 'y', 'estado', 'vidas', 'botones', 'orden', 'velocidad',
+                         'p_intencion', 'p_arriba_voz', 'ayuda', 'rapida'])
         self.imagenes = deque(maxlen=36)  # una imagen cada 5 cuadros: los últimos 3 s
         self.previo = None
         self.t0 = time.perf_counter()
 
-    def cuadro(self, n, env, botones, ordenes, velocidad):
+    def cuadro(self, n, env, botones, ordenes, velocidad, p_intencion=0.0, p_arriba=0.0, ayuda=False, rapida=False):
         ram = env.ram
         fila = dict(mundo=int(ram[0x075F]) + 1, nivel=int(ram[0x075C]) + 1, x=int(ram[0x6D]) * 256 + int(ram[0x86]),
                     y=int(ram[0xCE]), estado=int(ram[0x0E]), vidas=int(ram[VIDAS]) + 1)
         self.w.writerow([n, round(time.perf_counter() - self.t0, 3), fila['mundo'], fila['nivel'], fila['x'], fila['y'],
-                         fila['estado'], fila['vidas'], format(botones, '08b'), '+'.join(ordenes), velocidad])
+                         fila['estado'], fila['vidas'], format(botones, '08b'), '+'.join(ordenes), velocidad,
+                         round(p_intencion, 3), round(p_arriba, 3), int(bool(ayuda)), int(bool(rapida))])
         if n % 5 == 0:
             self.imagenes.append(env.screen.copy())
         p = self.previo
@@ -658,7 +688,7 @@ class Grabador:
             tira = np.concatenate(fotos, axis=1)
             sup = self.pg.surfarray.make_surface(np.ascontiguousarray(tira.transpose(1, 0, 2)))
             self.pg.image.save(sup, str(REGISTROS / f'muerte_{self.sello}_{self.n_muertes:02d}_x{fila["x"]}.png'))
-            self.w.writerow([n, '', '', '', '', '', '', '', '', f'MUERTE {self.n_muertes}', ''])
+            self.w.writerow([n, '', '', '', '', '', '', '', '', f'MUERTE {self.n_muertes}', '', '', '', '', ''])
         self.f.flush() if n % 60 == 0 else None
         self.previo = fila
 
@@ -680,6 +710,7 @@ def main():
     ap.add_argument('--velocidad', type=float, default=1.0, choices=VELOCIDADES, help='1, 0.75 o 0.5 de la velocidad normal')
     ap.add_argument('--practica', action='store_true', help='las vidas no bajan de 3')
     ap.add_argument('--correr', action='store_true', help='B siempre pulsado: Mario corre')
+    ap.add_argument('--sin-ayuda', action='store_true', help='apaga la ayuda del modelo de intención (Paso 5)')
     ap.add_argument('--captura', help='guardar una captura en esta ruta tras --cuadros cuadros y salir (para pruebas)')
     ap.add_argument('--cuadros', type=int, default=120)
     a = ap.parse_args()
@@ -719,8 +750,14 @@ def main():
     sello = datetime.now().strftime('%Y%m%d_%H%M%S')
     f_csv = open(REGISTROS / f'latencias_{sello}.csv', 'w', newline='', encoding='utf-8')
     csv_w = csv.writer(f_csv)
-    csv_w.writerow(['hora', 'orden', 'confianza', 'ms_modelo', 'ms_ventana_a_disparo', 'ms_disparo_a_boton', 'ms_total'])
-    menu = MenuPausa(a.velocidad, a.practica, mic.nombre, con_mic=not a.wav, correr=a.correr)
+    csv_w.writerow(['hora', 'orden', 'confianza', 'ms_modelo', 'ms_ventana_a_disparo', 'ms_disparo_a_boton', 'ms_total',
+                    'p_intencion', 'rapida'])
+    intencion = None
+    if env is not None and MODELO_INTENCION.exists():
+        from intencion import Intencion
+        intencion = Intencion(MODELO_INTENCION)
+    menu = MenuPausa(a.velocidad, a.practica, mic.nombre, con_mic=not a.wav, correr=a.correr,
+                     ayuda=None if intencion is None else not a.sin_ayuda)
     pan.menu = menu
     reinicio = False
     prueba_mic = None       # (micrófono anterior, hora): si el nuevo no oye nada, se vuelve al anterior
@@ -749,10 +786,11 @@ def main():
                     print(aviso + ':', mic.nombre)
                 elif e.type == pygame.KEYDOWN and e.key == pygame.K_F12:
                     pygame.image.save(pan.win, str(REGISTROS / f'captura_{datetime.now():%H%M%S}.png'))
-            ordenes_cuadro = []
+            ordenes_cuadro, rapidas_cuadro = [], False
             while not eventos.empty():
                 ev = eventos.get()
                 ordenes_cuadro.append(ev['orden'])
+                rapidas_cuadro = rapidas_cuadro or ev.get('rapida', False)
                 mic_ok, prueba_mic = prueba_mic is not None, None
                 if mando.pausado and ev['orden'] != 'sigue':
                     ev['que'] = EN_MENU.get(ev['orden'], 'no hace nada en el menú')
@@ -784,7 +822,8 @@ def main():
                 historial.append(ev)
                 csv_w.writerow([ev['hora'], ev['orden'], round(ev['prob'], 3), round(ev['ms_modelo'], 1),
                                 round((ev['t_disparo'] - ev['t_ventana']) * 1000, 1),
-                                round((ev['t_aplicado'] - ev['t_disparo']) * 1000, 1), round(ev['ms_total'], 1)])
+                                round((ev['t_aplicado'] - ev['t_disparo']) * 1000, 1), round(ev['ms_total'], 1),
+                                round(ev.get('p_intencion', 0.0), 3), int(ev.get('rapida', False))])
                 f_csv.flush()
             if prueba_mic is not None and time.perf_counter() - prueba_mic[1] > 10:
                 try:
@@ -810,10 +849,13 @@ def main():
                 if menu.practica and int(env.ram[VIDAS]) < 2:
                     env.ram[VIDAS] = 2          # el contador empieza en 0: 2 = tres vidas
                 mando.correr = menu.correr
+                det.ayuda = bool(menu.ayuda)
                 botones = mando.byte()
                 env.step(botones)
                 cuadro = env.screen
-                grab.cuadro(n, env, botones, ordenes_cuadro, menu.velocidad)
+                det.p_intencion = intencion.cuadro(env.ram, menu.velocidad) if (intencion is not None and menu.ayuda) else 0.0
+                grab.cuadro(n, env, botones, ordenes_cuadro, menu.velocidad, det.p_intencion,
+                            float(det.probs[modelo.clases.index('arriba')]), menu.ayuda, rapidas_cuadro)
             mando.avanzar()
             pan.dibujar(cuadro, det, mando, ultima, historial, modelo.clases, modelo.tau, reloj.get_fps())
             pygame.display.flip()

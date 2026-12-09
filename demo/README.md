@@ -70,6 +70,7 @@ seis órdenes, así que no hubo que reentrenar nada:
 |---|---|
 | Seguir jugando | igual que «sigue» |
 | Velocidad | 100 %, 75 % o 50 % (a 75 % el juego corre a 45 cuadros por segundo) |
+| Ayuda del juego | prende o apaga la ayuda del modelo de intención (ver abajo); viene prendida |
 | Correr (botón B) | prende o apaga B: Mario corre o camina |
 | Modo práctica | las vidas no bajan de 3 |
 | Cambiar micrófono | busca otra vez los micrófonos y pasa al siguiente |
@@ -120,6 +121,31 @@ hace falta para jugar.
 El modelo es el del Paso 3 y no el ajustado con nuestras voces: el Paso 3e mostró que el ajustado
 da más falsas alarmas con otras voces.
 
+## Ayuda del juego (Paso 5)
+
+En nuestras partidas, casi todas las muertes fueron por un «arriba» que llegó unos cuadros tarde frente a
+un goomba. El modelo de voz necesita oír casi toda la palabra, y eso toma cerca de medio segundo.
+
+La demo usa un segundo modelo, el **modelo de intención** (`intencion.py`, entrenado en
+`Paso5_Modelo_intencion.ipynb`). En cada cuadro lee de la RAM del juego dónde están los enemigos, los
+huecos y los muros, y cómo se mueve Mario, y estima si el jugador va a decir «arriba» en el próximo medio
+segundo. Es una MLP de 1057 parámetros entrenada con 4 partidas nuestras.
+
+- **Si esa intención es ≥ 0.7:** «arriba» se acepta con 50 % de confianza en una sola ventana, sin
+  esperar el 80 % en dos ventanas seguidas.
+- **Si no:** sigue la regla de siempre.
+
+El panel «Lo que escucha el modelo» muestra la intención («juego: salto 82 %»), y la última orden dice
+«con ayuda del juego» cuando salió por esta regla.
+
+Medido en el Paso 5 con las grabaciones del grupo y momentos reales de las partidas:
+- «arriba» llega en promedio 92 ms antes, unos 5 cuadros;
+- reconoce 101 de 125 en vez de 97;
+- los «arriba» en falso pasan de 5 a 10 de 925.
+
+Con la misma regla pero tomando la intención de momentos al azar, el adelanto es solo de 25 ms; la
+diferencia es lo que aporta el modelo. Se apaga desde el menú o al abrir con `--sin-ayuda`.
+
 ## Tiempos
 
 Cada sesión guarda `demo/registros/latencias_<fecha>.csv` (no se sube) con una fila por orden:
@@ -142,6 +168,12 @@ cuadro con mundo, nivel, posición de Mario (x, y), estado, vidas, botones pulsa
 en ese cuadro. Cuando Mario muere se agrega una fila `MUERTE n` y se guarda
 `muerte_<fecha>_<n>_x<posición>.png`: 6 imágenes de los últimos 3 s antes de morir. Con eso se ve en qué
 parte del nivel cuesta más y si la orden llegó tarde.
+
+Desde el Paso 5 cada fila guarda además `p_intencion` (lo que dice el modelo de intención), `p_arriba_voz`
+(lo que oye el modelo de voz para «arriba»), `ayuda` (si la ayuda está prendida) y `rapida` (si la orden
+salió por la regla rápida). Con eso se puede medir la fusión jugando de verdad. Las partidas sirven
+también para volver a entrenar el modelo de intención: `intencion.reproducir()` las vuelve a jugar en el
+emulador con los mismos botones y recupera la RAM completa de cada cuadro.
 
 ## Privacidad
 

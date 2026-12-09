@@ -1,0 +1,36 @@
+{
+ "beta": 0.7,
+ "tau": 0.5,
+ "ventanas": 1,
+ "partidas": [
+  "20261208_164953",
+  "20261208_165612",
+  "20261208_170849",
+  "20261208_171647"
+ ],
+ "cuadros": 35841,
+ "arriba": 156,
+ "intencion_mlp_roc_auc": 0.8912399009209793,
+ "resumen": {
+  "regla actual": {
+   "arriba": 97.0,
+   "falsos": 5.0,
+   "adelanto_ms": 0.0
+  },
+  "con intención real": {
+   "arriba": 101.2,
+   "falsos": 10.0,
+   "adelanto_ms": 92.0
+  },
+  "con intención de momentos al azar": {
+   "arriba": 100.6,
+   "falsos": 10.0,
+   "adelanto_ms": 25.2
+  },
+  "p ≥ 0.5 siempre, sin intención": {
+   "arriba": 113.0,
+   "falsos": 25.0,
+   "adelanto_ms": 115.5
+  }
+ }
+}
