@@ -19,6 +19,7 @@ Una persona con movilidad reducida en las manos dice una orden en español
 | `Paso4_Modelo_juego.ipynb` | Modelo de juego: CNN + memoria (GRU, LSTM o ninguna; en validación ganó la LSTM) que predice los botones del paso siguiente, comparado con «repetir el último botón» |
 | `Paso5_Modelo_intencion.ipynb` | Modelo de intención: una MLP que, mirando el juego (enemigos, huecos, muros), estima si el jugador va a decir «arriba» en 0.5 s, entrenada con nuestras partidas de la demo. Su fusión con el modelo de voz hace que «arriba» llegue unos 90 ms antes (se ejecuta en local: necesita la ROM, los registros de la demo y las voces del grupo) |
 | `Paso6_Salto_inteligente.ipynb` | Salto inteligente: una CNN mira el nivel alrededor de Mario y elige cuánto saltar y avanzar cuando el jugador dice «arriba». Las etiquetas salen de probar 20 saltos en el emulador desde momentos de nuestras partidas. Con partidas no vistas, Mario sigue vivo en el 81.3 % frente al 72.0 % del salto fijo; donde el jugador de verdad dijo «arriba», 83.4 % frente a 81.5 %. En la demo viene apagado (se ejecuta en local; el dataset generado está en `resultados/paso6/` y con él se puede volver a entrenar sin la ROM) |
+| `Paso7_Asistencia_compartida.ipynb` | Asistencia compartida: una CNN de peligro estima, para 4 maneras de seguir, si Mario sigue vivo en 1.2 s, y la demo salta o frena sola en el último momento seguro. Predice el peligro con ROC-AUC 0.967 (regla a mano 0.755). Repitiendo en el emulador las 39 muertes de nuestras partidas, Mario pasa vivo 24; a cambio, actúa unas 9 veces por minuto (se ejecuta en local; el dataset generado está en `resultados/paso7/`) |
 | `demo/` | La demo: `JUGAR.bat` abre una ventana que escucha el micrófono y mueve a Mario en nes-py con el modelo de voz del Paso 3. Cada uno pone su propia ROM; ver `demo/README.md` |
 | `modelos/` | Lo que generaron las corridas de los cuadernos en Kaggle: `voz/modelo_voz.pt` (modelo de voz final, FT), `voz/cuerpo_preentrenado.pt`, `juego/modelo_juego.pt` (CNN + LSTM) y, en cada carpeta, `historial.csv` y `resultados.json` con las tablas |
 | `GUIA_GRABAR.md` | Guía para que otra persona descargue solo el programa de grabación, grabe su voz y envíe el ZIP |
@@ -109,6 +110,13 @@ Ejecutar `Paso6_Salto_inteligente.ipynb`. Si existe `resultados/paso6/dataset_sa
 la ROM. Si no existe, lo genera con la ROM y las partidas de `demo/registros/`. Deja `modelos/salto/modelo_salto.pt`,
 que la demo carga sola.
 
+**Asistencia compartida (en la laptop)**
+
+Ejecutar `Paso7_Asistencia_compartida.ipynb`. Genera los datos con la ROM y las partidas de `demo/registros/`
+(unos 36 minutos con 7 procesos), entrena la red de peligro, repite las muertes en el emulador y deja
+`modelos/asistencia/modelo_peligro.pt`, que la demo carga sola. Si existe `resultados/paso7/dataset_peligro.npz`,
+lo usa; la Parte 4 siempre necesita la ROM.
+
 **Voces del grupo (en la laptop)**
 
 1. Cada persona graba con `GRABAR.bat` (ver `GUIA_GRABAR.md`) y envía su ZIP.
@@ -132,6 +140,8 @@ intencion = torch.load("modelos/intencion/modelo_intencion.pt", map_location="cp
 # claves: pesos, oculto, mu, sigma, rasgos, partidas, etiqueta (la red está en demo/intencion.py)
 salto = torch.load("modelos/salto/modelo_salto.pt", map_location="cpu", weights_only=False)
 # claves: pesos, castigo, candidatos, partidas (la red está en demo/salto.py)
+peligro = torch.load("modelos/asistencia/modelo_peligro.pt", map_location="cpu", weights_only=False)
+# claves: pesos, margen, politicas, niveles, partidas (la red está en demo/asistencia.py)
 ```
 
 Las clases de las redes están definidas en `Paso3_Modelo_voz.ipynb` y

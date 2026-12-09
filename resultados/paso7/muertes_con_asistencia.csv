@@ -1,0 +1,118 @@
+partida,cuadro_muerte,x_inicio,nivel,vivo,intervenciones
+165612,5866,1670,sin asistencia,False,0
+165612,5866,1670,bajo,True,1
+165612,5866,1670,alto,True,1
+165612,11756,1410,sin asistencia,False,0
+165612,11756,1410,bajo,False,0
+165612,11756,1410,alto,False,0
+170849,783,41,sin asistencia,False,0
+170849,783,41,bajo,True,1
+170849,783,41,alto,True,1
+170849,1350,41,sin asistencia,False,0
+170849,1350,41,bajo,True,2
+170849,1350,41,alto,True,2
+170849,3058,1240,sin asistencia,False,0
+170849,3058,1240,bajo,True,3
+170849,3058,1240,alto,True,3
+170849,4699,594,sin asistencia,False,0
+170849,4699,594,bajo,True,1
+170849,4699,594,alto,True,1
+170849,5260,41,sin asistencia,False,0
+170849,5260,41,bajo,True,1
+170849,5260,41,alto,True,1
+170849,5827,41,sin asistencia,False,0
+170849,5827,41,bajo,True,2
+170849,5827,41,alto,True,2
+170849,7952,1507,sin asistencia,False,0
+170849,7952,1507,bajo,False,0
+170849,7952,1507,alto,False,0
+170849,8445,1514,sin asistencia,False,0
+170849,8445,1514,bajo,False,0
+170849,8445,1514,alto,False,0
+170849,9390,1389,sin asistencia,False,0
+170849,9390,1389,bajo,True,3
+170849,9390,1389,alto,True,3
+170849,10587,1515,sin asistencia,False,0
+170849,10587,1515,bajo,True,2
+170849,10587,1515,alto,True,2
+170849,13481,1320,sin asistencia,False,0
+170849,13481,1320,bajo,True,3
+170849,13481,1320,alto,True,3
+170849,16956,1711,sin asistencia,False,0
+170849,16956,1711,bajo,True,2
+170849,16956,1711,alto,True,2
+170849,17746,1389,sin asistencia,False,0
+170849,17746,1389,bajo,True,3
+170849,17746,1389,alto,True,3
+171647,1545,542,sin asistencia,False,0
+171647,1545,542,bajo,True,1
+171647,1545,542,alto,True,1
+171647,3348,1243,sin asistencia,False,0
+171647,3348,1243,bajo,True,3
+171647,3348,1243,alto,True,3
+171647,5587,1514,sin asistencia,False,0
+171647,5587,1514,bajo,True,2
+171647,5587,1514,alto,True,2
+171647,7308,1514,sin asistencia,False,0
+171647,7308,1514,bajo,True,3
+171647,7308,1514,alto,True,3
+171647,8104,1670,sin asistencia,False,0
+171647,8104,1670,bajo,True,2
+171647,8104,1670,alto,True,2
+171647,8818,1513,sin asistencia,False,0
+171647,8818,1513,bajo,False,4
+171647,8818,1513,alto,False,4
+171647,10015,1515,sin asistencia,False,0
+171647,10015,1515,bajo,True,3
+171647,10015,1515,alto,True,3
+171647,11629,1672,sin asistencia,False,0
+171647,11629,1672,bajo,False,0
+171647,11629,1672,alto,False,0
+171647,12313,1320,sin asistencia,False,0
+171647,12313,1320,bajo,False,0
+171647,12313,1320,alto,False,0
+171647,13695,1709,sin asistencia,False,0
+171647,13695,1709,bajo,False,2
+171647,13695,1709,alto,False,2
+212545,5578,1514,sin asistencia,False,0
+212545,5578,1514,bajo,True,3
+212545,5578,1514,alto,True,3
+212545,6500,1767,sin asistencia,False,0
+212545,6500,1767,bajo,True,2
+212545,6500,1767,alto,True,2
+212545,8725,2466,sin asistencia,False,0
+212545,8725,2466,bajo,False,0
+212545,8725,2466,alto,False,0
+222044,3561,42,sin asistencia,False,0
+222044,3561,42,bajo,True,1
+222044,3561,42,alto,True,1
+222044,5869,636,sin asistencia,False,0
+222044,5869,636,bajo,False,0
+222044,5869,636,alto,False,0
+222044,6775,41,sin asistencia,False,0
+222044,6775,41,bajo,True,1
+222044,6775,41,alto,True,1
+222044,8832,722,sin asistencia,False,0
+222044,8832,722,bajo,False,0
+222044,8832,722,alto,False,0
+222044,10562,598,sin asistencia,False,0
+222044,10562,598,bajo,False,0
+222044,10562,598,alto,True,1
+222044,11596,519,sin asistencia,False,0
+222044,11596,519,bajo,False,0
+222044,11596,519,alto,False,0
+222044,13253,722,sin asistencia,False,0
+222044,13253,722,bajo,False,0
+222044,13253,722,alto,False,0
+222044,15563,1041,sin asistencia,False,0
+222044,15563,1041,bajo,False,0
+222044,15563,1041,alto,False,0
+222044,17209,849,sin asistencia,False,0
+222044,17209,849,bajo,False,0
+222044,17209,849,alto,False,0
+230111,3625,510,sin asistencia,False,0
+230111,3625,510,bajo,True,1
+230111,3625,510,alto,True,1
+230111,6548,1770,sin asistencia,False,0
+230111,6548,1770,bajo,True,2
+230111,6548,1770,alto,True,2

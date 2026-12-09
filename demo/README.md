@@ -70,6 +70,7 @@ seis órdenes, así que no hubo que reentrenar nada:
 |---|---|
 | Seguir jugando | igual que «sigue» |
 | Velocidad | 100 %, 75 % o 50 % (a 75 % el juego corre a 45 cuadros por segundo) |
+| Asistencia | no, baja o alta: la red de peligro salta o frena sola justo antes de que Mario muera (ver abajo); viene en baja |
 | Ayuda del juego | prende o apaga la ayuda del modelo de intención (ver abajo); viene prendida |
 | Salto inteligente | prende o apaga el salto que elige la red (ver abajo); viene apagado |
 | Correr (botón B) | prende o apaga B: Mario corre o camina |
@@ -147,6 +148,29 @@ Medido en el Paso 5 con las grabaciones del grupo y momentos reales de las parti
 Con la misma regla pero tomando la intención de momentos al azar, el adelanto es solo de 25 ms; la
 diferencia es lo que aporta el modelo. Se apaga desde el menú o al abrir con `--sin-ayuda`.
 
+## Asistencia compartida (Paso 7)
+
+Jugar solo con la voz es difícil. Una orden tarda cerca de medio segundo en decirse, y con Mario caminando hay que
+adivinar el salto antes de tiempo. La asistencia aplica la idea de autonomía compartida: el jugador sigue
+mandando, y una red corrige solo cuando Mario está por morir.
+
+**La red de peligro** (`asistencia.py`, entrenada en `Paso7_Asistencia_compartida.ipynb`) es una CNN que mira el
+mismo mapa de 13 × 16 bloques del Paso 6. Para 4 maneras de seguir (seguir igual, saltar ya, esperar 10 cuadros y
+saltar, frenar), estima si Mario seguirá vivo en 1.2 s.
+
+**Cuándo actúa:** si seguir es peligroso y saltar ya lo salva pero esperar no, salta; es el último momento seguro.
+Si saltar no sirve y frenar sí, frena. No actúa si el jugador dio una orden en los últimos 15 cuadros, si Mario
+está en el aire, corre (B) o mira a la izquierda.
+
+Medido en el Paso 7, con redes que no vieron la partida:
+- predice «muere si sigue» con ROC-AUC 0.967, contra 0.755 de una regla a mano;
+- repitiendo en el emulador las 39 muertes de nuestras partidas con los mismos botones, Mario pasa vivo 24 con la
+  asistencia baja y 25 con la alta; sin asistencia, las 39 mueren igual que en la partida;
+- el costo: actúa unas 9 veces por minuto, muchas veces antes de que el jugador diga su propio «arriba».
+
+En el historial, sus acciones salen como «arriba · asistencia» o «alto · asistencia». Se cambia de nivel en el
+menú o al abrir con `--asistencia no|bajo|alto`.
+
 ## Salto inteligente (Paso 6)
 
 Con un solo «arriba» el salto era siempre igual, y en las torres del final del 1-1 se pasaba de largo. Ahora el
@@ -191,7 +215,8 @@ parte del nivel cuesta más y si la orden llegó tarde.
 
 Desde el Paso 5 cada fila guarda además `p_intencion` (lo que dice el modelo de intención), `p_arriba_voz`
 (lo que oye el modelo de voz para «arriba»), `ayuda` (si la ayuda está prendida), `salto` (el salto que eligió
-la red, como «cuadros con A/cuadros avanzando») y `rapida` (si la orden
+la red, como «cuadros con A/cuadros avanzando»), `asistencia` (el nivel), `p_muere` (lo que dice la red de
+peligro), `asistio` (si la asistencia saltó o frenó en ese cuadro) y `rapida` (si la orden
 salió por la regla rápida). Con eso se puede medir la fusión jugando de verdad. Las partidas sirven
 también para volver a entrenar el modelo de intención: `intencion.reproducir()` las vuelve a jugar en el
 emulador con los mismos botones y recupera la RAM completa de cada cuadro.
