@@ -1,0 +1,36 @@
+{
+ "experimento": 2,
+ "variante_salto": "fine-tuning + reg",
+ "salto_por_defecto": false,
+ "castigo": 20.0,
+ "variante_peligro": "solo real",
+ "auc_seguir": {
+  "conjunto + reg": 0.9476,
+  "fine-tuning + reg": 0.9263,
+  "solo generado + reg": 0.7125,
+  "solo real": 0.9621,
+  "solo real + reg": 0.9309
+ },
+ "epocas_pre": {
+  "peligro": 1,
+  "salto": 31
+ },
+ "estados_generados": 4682,
+ "niveles_prueba": [
+  "3-1",
+  "3-3",
+  "5-4",
+  "6-1",
+  "7-3",
+  "7-4",
+  "8-1",
+  "8-4"
+ ],
+ "niveles_validacion": [
+  "4-1",
+  "4-2",
+  "6-2",
+  "6-3"
+ ],
+ "rapido": false
+}

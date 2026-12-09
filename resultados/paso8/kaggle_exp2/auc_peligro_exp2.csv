@@ -1,0 +1,433 @@
+semilla,partida,variante,politica,roc_auc
+0,niveles de prueba,solo generado + reg,seguir,0.7634359576968273
+0,niveles de prueba,solo generado + reg,saltar,0.5987578756334749
+0,niveles de prueba,solo generado + reg,esperar,0.7096199748743719
+0,niveles de prueba,solo generado + reg,frenar,0.6758465213496566
+0,1,solo real,seguir,0.9148053101178102
+0,1,solo real,saltar,0.9152276295133439
+0,1,solo real,esperar,0.9393332726666059
+0,1,solo real,frenar,0.9501505117399157
+0,1,solo real + reg,seguir,0.8597334112959112
+0,1,solo real + reg,saltar,0.8659182544074631
+0,1,solo real + reg,esperar,0.9018260684927351
+0,1,solo real + reg,frenar,0.9346021634848808
+0,1,solo generado + reg,seguir,0.6965144230769231
+0,1,solo generado + reg,saltar,0.48463458432625955
+0,1,solo generado + reg,esperar,0.7406838656838657
+0,1,solo generado + reg,frenar,0.6692509370569614
+0,1,fine-tuning + reg,seguir,0.8513545997920998
+0,1,fine-tuning + reg,saltar,0.8786239454276454
+0,1,fine-tuning + reg,esperar,0.9164694998028331
+0,1,fine-tuning + reg,frenar,0.9536384999320269
+0,1,conjunto + reg,seguir,0.8810973232848234
+0,1,conjunto + reg,saltar,0.8748517669380979
+0,1,conjunto + reg,esperar,0.9385976885976886
+0,1,conjunto + reg,frenar,0.9467363228525374
+0,2,solo real,seguir,0.9913084130291305
+0,2,solo real,saltar,0.9784552055544758
+0,2,solo real,esperar,0.9783219607067511
+0,2,solo real,frenar,0.9927887757063233
+0,2,solo real + reg,seguir,0.9611814605360216
+0,2,solo real + reg,saltar,0.9742210365763887
+0,2,solo real + reg,esperar,0.9588319158755273
+0,2,solo real + reg,frenar,0.9874303286565443
+0,2,solo generado + reg,seguir,0.6614672977624785
+0,2,solo generado + reg,saltar,0.4448851356524094
+0,2,solo generado + reg,esperar,0.5511974222046414
+0,2,solo generado + reg,frenar,0.6994016272663208
+0,2,fine-tuning + reg,seguir,0.9575902967401292
+0,2,fine-tuning + reg,saltar,0.972595681029863
+0,2,fine-tuning + reg,esperar,0.9575421940928269
+0,2,fine-tuning + reg,frenar,0.986986994682555
+0,2,conjunto + reg,seguir,0.9875926908493264
+0,2,conjunto + reg,saltar,0.9759347266634866
+0,2,conjunto + reg,esperar,0.9725120319092826
+0,2,conjunto + reg,frenar,0.9906566724325709
+0,3,solo real,seguir,0.9853958884591899
+0,3,solo real,saltar,0.9760487843635786
+0,3,solo real,esperar,0.9762447759852605
+0,3,solo real,frenar,0.9862212756234495
+0,3,solo real + reg,seguir,0.983952593305331
+0,3,solo real + reg,saltar,0.974324646432544
+0,3,solo real + reg,esperar,0.9763346515076619
+0,3,solo real + reg,frenar,0.9835834475780127
+0,3,solo generado + reg,seguir,0.6477203338082638
+0,3,solo generado + reg,saltar,0.2732877800730971
+0,3,solo generado + reg,esperar,0.49571967824562985
+0,3,solo generado + reg,frenar,0.6542486780258518
+0,3,fine-tuning + reg,seguir,0.9788301290947332
+0,3,fine-tuning + reg,saltar,0.9747695852534562
+0,3,fine-tuning + reg,esperar,0.9813058913404934
+0,3,fine-tuning + reg,frenar,0.9849462233973105
+0,3,conjunto + reg,seguir,0.9923132197200993
+0,3,conjunto + reg,saltar,0.9711544573335451
+0,3,conjunto + reg,esperar,0.978716352851301
+0,3,conjunto + reg,frenar,0.9909481492361927
+0,4,solo real,seguir,0.9946808332692134
+0,4,solo real,saltar,0.9363882607081379
+0,4,solo real,esperar,0.9821991257473854
+0,4,solo real,frenar,0.9942412889964526
+0,4,solo real + reg,seguir,0.9496151131242913
+0,4,solo real + reg,saltar,0.9408141222533499
+0,4,solo real + reg,esperar,0.9598834329847329
+0,4,solo real + reg,frenar,0.9826111461061565
+0,4,solo generado + reg,seguir,0.6250940890341531
+0,4,solo generado + reg,saltar,0.2306679717824957
+0,4,solo generado + reg,esperar,0.35336170945815
+0,4,solo generado + reg,frenar,0.4942777575174883
+0,4,fine-tuning + reg,seguir,0.9427871764591745
+0,4,fine-tuning + reg,saltar,0.9409997637290308
+0,4,fine-tuning + reg,esperar,0.9476309763923083
+0,4,fine-tuning + reg,frenar,0.9801511785962935
+0,4,conjunto + reg,seguir,0.9686236070641211
+0,4,conjunto + reg,saltar,0.9463496135282006
+0,4,conjunto + reg,esperar,0.9675134044889785
+0,4,conjunto + reg,frenar,0.9927361336737062
+0,5,solo real,seguir,0.9374030859448944
+0,5,solo real,saltar,0.8963778650747007
+0,5,solo real,esperar,0.8850331741688575
+0,5,solo real,frenar,0.8893932057874422
+0,5,solo real + reg,seguir,0.9240616705667232
+0,5,solo real + reg,saltar,0.9144318310701435
+0,5,solo real + reg,esperar,0.8730135736895754
+0,5,solo real + reg,frenar,0.9157012364179314
+0,5,solo generado + reg,seguir,0.6741841766450385
+0,5,solo generado + reg,saltar,0.5317344936262935
+0,5,solo generado + reg,esperar,0.5403955863154318
+0,5,solo generado + reg,frenar,0.6384268738994365
+0,5,fine-tuning + reg,seguir,0.9321866764403022
+0,5,fine-tuning + reg,saltar,0.9052759648200275
+0,5,fine-tuning + reg,esperar,0.8784108589516605
+0,5,fine-tuning + reg,frenar,0.9106836138783924
+0,5,conjunto + reg,seguir,0.9344622687991451
+0,5,conjunto + reg,saltar,0.877438900746148
+0,5,conjunto + reg,esperar,0.8848382423949782
+0,5,conjunto + reg,frenar,0.9091025894178206
+0,6,solo real,seguir,0.991226035868893
+0,6,solo real,saltar,0.9778125
+0,6,solo real,esperar,0.9698909818087988
+0,6,solo real,frenar,0.9839825317271902
+0,6,solo real + reg,seguir,0.9691300762729333
+0,6,solo real + reg,saltar,0.9650183823529412
+0,6,solo real + reg,esperar,0.955989549735518
+0,6,solo real + reg,frenar,0.9630997391482752
+0,6,solo generado + reg,seguir,0.83634817563389
+0,6,solo generado + reg,saltar,0.48244485294117645
+0,6,solo generado + reg,esperar,0.6658011869436202
+0,6,solo generado + reg,frenar,0.8061490665025353
+0,6,fine-tuning + reg,seguir,0.9700706039991754
+0,6,fine-tuning + reg,saltar,0.970422794117647
+0,6,fine-tuning + reg,esperar,0.961182428073797
+0,6,fine-tuning + reg,frenar,0.975233740730971
+0,6,conjunto + reg,seguir,0.9822845804988662
+0,6,conjunto + reg,saltar,0.9461580882352941
+0,6,conjunto + reg,esperar,0.9630854083344085
+0,6,conjunto + reg,frenar,0.9802163017673438
+0,7,solo real,seguir,0.9422756341515723
+0,7,solo real,saltar,0.9048348755427201
+0,7,solo real,esperar,0.9510465116279071
+0,7,solo real,frenar,0.9665464436145359
+0,7,solo real + reg,seguir,0.8647931330304743
+0,7,solo real + reg,saltar,0.906725801064812
+0,7,solo real + reg,esperar,0.9313565891472869
+0,7,solo real + reg,frenar,0.9179456353063555
+0,7,solo generado + reg,seguir,0.7403122501900993
+0,7,solo generado + reg,saltar,0.2943900905679653
+0,7,solo generado + reg,esperar,0.500452196382429
+0,7,solo generado + reg,frenar,0.5169378080182807
+0,7,fine-tuning + reg,seguir,0.8895888982042933
+0,7,fine-tuning + reg,saltar,0.9202717038957977
+0,7,fine-tuning + reg,esperar,0.9376356589147287
+0,7,fine-tuning + reg,frenar,0.9428940502378882
+0,7,conjunto + reg,seguir,0.9138972294254127
+0,7,conjunto + reg,saltar,0.9333755721891515
+0,7,conjunto + reg,esperar,0.9548449612403102
+0,7,conjunto + reg,frenar,0.9665549700721339
+1,niveles de prueba,solo generado + reg,seguir,0.8068437132784959
+1,niveles de prueba,solo generado + reg,saltar,0.6287880084919873
+1,niveles de prueba,solo generado + reg,esperar,0.7317556532663316
+1,niveles de prueba,solo generado + reg,frenar,0.739256494475963
+1,1,solo real,seguir,0.8883283523908523
+1,1,solo real,saltar,0.8798211038704359
+1,1,solo real,esperar,0.9356856856856858
+1,1,solo real,frenar,0.9399040609038473
+1,1,solo real + reg,seguir,0.8683461105336105
+1,1,solo real + reg,saltar,0.8489886269947935
+1,1,solo real + reg,esperar,0.8875087208420542
+1,1,solo real + reg,frenar,0.919053815229846
+1,1,solo generado + reg,seguir,0.6883326836451836
+1,1,solo generado + reg,saltar,0.6738646759201743
+1,1,solo generado + reg,esperar,0.8825037158370492
+1,1,solo generado + reg,frenar,0.802742226796916
+1,1,fine-tuning + reg,seguir,0.8519479816354816
+1,1,fine-tuning + reg,saltar,0.8786917091130863
+1,1,fine-tuning + reg,esperar,0.9120104953438286
+1,1,fine-tuning + reg,frenar,0.9409255986483075
+1,1,conjunto + reg,seguir,0.87784022002772
+1,1,conjunto + reg,saltar,0.8861908903018871
+1,1,conjunto + reg,esperar,0.9259790093123427
+1,1,conjunto + reg,frenar,0.9475131576391991
+1,2,solo real,seguir,0.9894270961396607
+1,2,solo real,saltar,0.978731987114935
+1,2,solo real,esperar,0.9809549709915613
+1,2,solo real,frenar,0.9917201614453199
+1,2,solo real + reg,seguir,0.979857129916012
+1,2,solo real + reg,saltar,0.9719537833683727
+1,2,solo real + reg,esperar,0.9642462750527425
+1,2,solo real + reg,frenar,0.9930834774809405
+1,2,solo generado + reg,seguir,0.8443861374606912
+1,2,solo generado + reg,saltar,0.6438792996837623
+1,2,solo generado + reg,esperar,0.7443590123945146
+1,2,solo generado + reg,frenar,0.9162431930296624
+1,2,fine-tuning + reg,seguir,0.9614888123924269
+1,2,fine-tuning + reg,saltar,0.9725721251523771
+1,2,fine-tuning + reg,esperar,0.9595942114978903
+1,2,fine-tuning + reg,frenar,0.9878403485168813
+1,2,conjunto + reg,seguir,0.9814699183414647
+1,2,conjunto + reg,saltar,0.9785612070031624
+1,2,conjunto + reg,esperar,0.9654947916666666
+1,2,conjunto + reg,frenar,0.9896008712922032
+1,3,solo real,seguir,0.9794191662194919
+1,3,solo real,saltar,0.9722906403940887
+1,3,solo real,esperar,0.9737675818990699
+1,3,solo real,frenar,0.9869822267920094
+1,3,solo real + reg,seguir,0.9801500656884332
+1,3,solo real + reg,saltar,0.970876370570475
+1,3,solo real + reg,esperar,0.9803397294746776
+1,3,solo real + reg,frenar,0.9767756887322105
+1,3,solo generado + reg,seguir,0.7933512820038364
+1,3,solo generado + reg,saltar,0.4813324328619101
+1,3,solo generado + reg,esperar,0.6694322113872287
+1,3,solo generado + reg,frenar,0.8446047950124038
+1,3,fine-tuning + reg,seguir,0.9799958674882346
+1,3,fine-tuning + reg,saltar,0.9704791037660894
+1,3,fine-tuning + reg,esperar,0.9785253673661979
+1,3,fine-tuning + reg,frenar,0.9802703518736128
+1,3,conjunto + reg,seguir,0.9913941984469159
+1,3,conjunto + reg,saltar,0.9716788495153345
+1,3,conjunto + reg,esperar,0.9763852064890128
+1,3,conjunto + reg,frenar,0.9859213833398616
+1,4,solo real,seguir,0.9943362583174706
+1,4,solo real,saltar,0.9336331724440543
+1,4,solo real,esperar,0.9772177520654038
+1,4,solo real,frenar,0.9941484600338162
+1,4,solo real + reg,seguir,0.9487218945600647
+1,4,solo real + reg,saltar,0.9299878489215918
+1,4,solo real + reg,esperar,0.9517653729929155
+1,4,solo real + reg,frenar,0.9827968040314292
+1,4,solo generado + reg,seguir,0.7617682382183802
+1,4,solo generado + reg,saltar,0.35427144159044116
+1,4,solo generado + reg,esperar,0.5968245537220336
+1,4,solo generado + reg,frenar,0.8315717932566389
+1,4,fine-tuning + reg,seguir,0.9401342838695433
+1,4,fine-tuning + reg,saltar,0.9300553549127484
+1,4,fine-tuning + reg,esperar,0.9259899941860048
+1,4,fine-tuning + reg,frenar,0.9710207870569905
+1,4,conjunto + reg,seguir,0.9839755920500202
+1,4,conjunto + reg,saltar,0.9497080365882471
+1,4,conjunto + reg,esperar,0.9680804484671868
+1,4,conjunto + reg,frenar,0.9927427643138944
+1,5,solo real,seguir,0.938080393523087
+1,5,solo real,saltar,0.9040524331439609
+1,5,solo real,esperar,0.883770588550888
+1,5,solo real,frenar,0.8837967308363336
+1,5,solo real + reg,seguir,0.915364745905612
+1,5,solo real + reg,saltar,0.8784991803025147
+1,5,solo real + reg,esperar,0.8488938963106032
+1,5,solo real + reg,frenar,0.9083398025950982
+1,5,solo generado + reg,seguir,0.7112192744686593
+1,5,solo generado + reg,saltar,0.6634720804506445
+1,5,solo generado + reg,esperar,0.6916268755476868
+1,5,solo generado + reg,frenar,0.7721147317938745
+1,5,fine-tuning + reg,seguir,0.9294989266453739
+1,5,fine-tuning + reg,saltar,0.9162172937266506
+1,5,fine-tuning + reg,esperar,0.8806534685337197
+1,5,fine-tuning + reg,frenar,0.9154226298833911
+1,5,conjunto + reg,seguir,0.9483010924185855
+1,5,conjunto + reg,saltar,0.8866119514299168
+1,5,conjunto + reg,esperar,0.8913979648407461
+1,5,conjunto + reg,frenar,0.9295247188914164
+1,6,solo real,seguir,0.9946016285301998
+1,6,solo real,saltar,0.9835845588235295
+1,6,solo real,esperar,0.9817281641078571
+1,6,solo real,frenar,0.9897417861015856
+1,6,solo real + reg,seguir,0.9722995258709545
+1,6,solo real + reg,saltar,0.9640625
+1,6,solo real + reg,esperar,0.9552154560701845
+1,6,solo real + reg,frenar,0.963744541164747
+1,6,solo generado + reg,seguir,0.8586116264687693
+1,6,solo generado + reg,saltar,0.6401286764705882
+1,6,solo generado + reg,esperar,0.7953651141788156
+1,6,solo generado + reg,frenar,0.84219936105982
+1,6,fine-tuning + reg,seguir,0.9748118944547515
+1,6,fine-tuning + reg,saltar,0.9702389705882354
+1,6,fine-tuning + reg,esperar,0.9711488840149658
+1,6,fine-tuning + reg,frenar,0.9759078519300097
+1,6,conjunto + reg,seguir,0.9779040404040403
+1,6,conjunto + reg,saltar,0.9490257352941176
+1,6,conjunto + reg,esperar,0.9681170171590763
+1,6,conjunto + reg,frenar,0.9833230751194348
+1,7,solo real,seguir,0.9430457797968376
+1,7,solo real,saltar,0.8908322036895149
+1,7,solo real,esperar,0.9377390180878553
+1,7,solo real,frenar,0.9649264166709299
+1,7,solo real + reg,seguir,0.8706033457466513
+1,7,solo real + reg,saltar,0.922216655861378
+1,7,solo real + reg,esperar,0.946608527131783
+1,7,solo real + reg,frenar,0.9348024419774561
+1,7,solo generado + reg,seguir,0.615129462457837
+1,7,solo generado + reg,saltar,0.341707432074026
+1,7,solo generado + reg,esperar,0.6295736434108526
+1,7,solo generado + reg,frenar,0.6154951313927115
+1,7,fine-tuning + reg,seguir,0.823931544775683
+1,7,fine-tuning + reg,saltar,0.8986218345415611
+1,7,fine-tuning + reg,esperar,0.918578811369509
+1,7,fine-tuning + reg,frenar,0.8849482444023805
+1,7,conjunto + reg,seguir,0.8700135506638851
+1,7,conjunto + reg,saltar,0.9153700320229465
+1,7,conjunto + reg,esperar,0.9390697674418604
+1,7,conjunto + reg,frenar,0.9338474787264882
+2,niveles de prueba,solo generado + reg,seguir,0.7825193889541715
+2,niveles de prueba,solo generado + reg,saltar,0.5952052800986166
+2,niveles de prueba,solo generado + reg,esperar,0.7147958542713568
+2,niveles de prueba,solo generado + reg,frenar,0.6286802030456852
+2,1,solo real,seguir,0.9146515505890507
+2,1,solo real,saltar,0.9101340591576974
+2,1,solo real,esperar,0.9338884338884339
+2,1,solo real,frenar,0.9492377308655882
+2,1,solo real + reg,seguir,0.8646991943866944
+2,1,solo real + reg,saltar,0.8227076109912699
+2,1,solo real + reg,esperar,0.9017047350380683
+2,1,solo real + reg,frenar,0.9488881552115904
+2,1,solo generado + reg,seguir,0.7205074064449064
+2,1,solo generado + reg,saltar,0.37952181425973824
+2,1,solo generado + reg,esperar,0.6156686990020324
+2,1,solo generado + reg,frenar,0.6704861043677536
+2,1,fine-tuning + reg,seguir,0.8374534390159389
+2,1,fine-tuning + reg,saltar,0.8459957308878172
+2,1,fine-tuning + reg,esperar,0.9051854885188217
+2,1,fine-tuning + reg,frenar,0.9523722592297683
+2,1,conjunto + reg,seguir,0.8751375173250173
+2,1,conjunto + reg,saltar,0.8668782399512102
+2,1,conjunto + reg,esperar,0.913565080231747
+2,1,conjunto + reg,frenar,0.9576780408226679
+2,2,solo real,seguir,0.9931962004839984
+2,2,solo real,saltar,0.9806635690687773
+2,2,solo real,esperar,0.983023470464135
+2,2,solo real,frenar,0.9940726503940035
+2,2,solo real + reg,seguir,0.9557542738084454
+2,2,solo real + reg,saltar,0.973561472006784
+2,2,solo real + reg,esperar,0.9520371835443039
+2,2,solo real + reg,frenar,0.986943430072394
+2,2,solo generado + reg,seguir,0.7257725855085218
+2,2,solo generado + reg,saltar,0.2803414424441578
+2,2,solo generado + reg,esperar,0.35672138713080165
+2,2,solo generado + reg,frenar,0.6804407713498624
+2,2,fine-tuning + reg,seguir,0.960885432169063
+2,2,fine-tuning + reg,saltar,0.9798685582036287
+2,2,fine-tuning + reg,esperar,0.9591121110232068
+2,2,fine-tuning + reg,frenar,0.990756614773528
+2,2,conjunto + reg,seguir,0.9686177578196783
+2,2,conjunto + reg,saltar,0.9598225064631438
+2,2,conjunto + reg,esperar,0.9504919897151898
+2,2,conjunto + reg,frenar,0.9880940483054648
+2,3,solo real,seguir,0.9804615460528344
+2,3,solo real,saltar,0.9673804226918798
+2,3,solo real,esperar,0.9754246618433471
+2,3,solo real,frenar,0.9833712788875832
+2,3,solo real + reg,seguir,0.9859078264838492
+2,3,solo real + reg,saltar,0.9728468139202289
+2,3,solo real + reg,esperar,0.9794072709297623
+2,3,solo real + reg,frenar,0.9879451462331896
+2,3,solo generado + reg,seguir,0.6971177272418876
+2,3,solo generado + reg,saltar,0.2025862068965517
+2,3,solo generado + reg,esperar,0.3745281535073922
+2,3,solo generado + reg,frenar,0.6877713311137225
+2,3,fine-tuning + reg,seguir,0.9720978356740619
+2,3,fine-tuning + reg,saltar,0.9733473700937549
+2,3,fine-tuning + reg,esperar,0.9722509324585449
+2,3,fine-tuning + reg,frenar,0.9757495267006138
+2,3,conjunto + reg,seguir,0.9912615879947448
+2,3,conjunto + reg,saltar,0.9627006197362149
+2,3,conjunto + reg,esperar,0.9635330067856019
+2,3,conjunto + reg,frenar,0.9867006952604778
+2,4,solo real,seguir,0.9951090429179811
+2,4,solo real,saltar,0.9449151112161205
+2,4,solo real,esperar,0.9823139700974023
+2,4,solo real,frenar,0.9950900109405563
+2,4,solo real + reg,seguir,0.918606712855322
+2,4,solo real + reg,saltar,0.9089850474229587
+2,4,solo real + reg,esperar,0.9132279157903804
+2,4,solo real + reg,frenar,0.9668036998972251
+2,4,solo generado + reg,seguir,0.5636978579481398
+2,4,solo generado + reg,saltar,0.15876565295169948
+2,4,solo generado + reg,esperar,0.2559162784688377
+2,4,solo generado + reg,frenar,0.5344461757782715
+2,4,fine-tuning + reg,seguir,0.9292149378259661
+2,4,fine-tuning + reg,saltar,0.932038343402977
+2,4,fine-tuning + reg,esperar,0.9262842828329231
+2,4,fine-tuning + reg,frenar,0.9761595332029307
+2,4,conjunto + reg,seguir,0.9761340028569613
+2,4,conjunto + reg,saltar,0.9390336517365916
+2,4,conjunto + reg,esperar,0.9656902504324607
+2,4,conjunto + reg,frenar,0.9924907999867387
+2,5,solo real,seguir,0.931112650548223
+2,5,solo real,saltar,0.8787895972312441
+2,5,solo real,esperar,0.8786379812937031
+2,5,solo real,frenar,0.8578984952542218
+2,5,solo real + reg,seguir,0.9252766623571377
+2,5,solo real + reg,saltar,0.8873354160866922
+2,5,solo real + reg,esperar,0.8570381100559759
+2,5,solo real + reg,frenar,0.899450090209009
+2,5,solo generado + reg,seguir,0.7193858988455564
+2,5,solo generado + reg,saltar,0.49293376088204266
+2,5,solo generado + reg,esperar,0.5498488831661212
+2,5,solo generado + reg,frenar,0.6438015455900373
+2,5,fine-tuning + reg,seguir,0.9270394073525128
+2,5,fine-tuning + reg,saltar,0.9044476751179711
+2,5,fine-tuning + reg,esperar,0.8819124774218932
+2,5,fine-tuning + reg,frenar,0.9207486130533924
+2,5,conjunto + reg,seguir,0.948242020994521
+2,5,conjunto + reg,saltar,0.8926093187746812
+2,5,conjunto + reg,esperar,0.8843589606023212
+2,5,conjunto + reg,frenar,0.9165045970078198
+2,6,solo real,seguir,0.9920763760049475
+2,6,solo real,saltar,0.9756433823529411
+2,6,solo real,esperar,0.9727454521997162
+2,6,solo real,frenar,0.9845394061959613
+2,6,solo real + reg,seguir,0.9673134405277263
+2,6,solo real + reg,saltar,0.9673713235294118
+2,6,solo real + reg,esperar,0.9582795768287963
+2,6,solo real + reg,frenar,0.9705442715202672
+2,6,solo generado + reg,seguir,0.8655174190888476
+2,6,solo generado + reg,saltar,0.24193014705882354
+2,6,solo generado + reg,esperar,0.5343665333505354
+2,6,solo generado + reg,frenar,0.608106919898004
+2,6,fine-tuning + reg,seguir,0.9693619872191301
+2,6,fine-tuning + reg,saltar,0.9701286764705883
+2,6,fine-tuning + reg,esperar,0.9669881305637982
+2,6,fine-tuning + reg,frenar,0.9688150297488204
+2,6,conjunto + reg,seguir,0.9817048031333746
+2,6,conjunto + reg,saltar,0.9651286764705882
+2,6,conjunto + reg,esperar,0.9710843762095214
+2,6,conjunto + reg,frenar,0.9837334036753715
+2,7,solo real,seguir,0.9122789487024509
+2,7,solo real,saltar,0.806207147207324
+2,7,solo real,esperar,0.9350904392764858
+2,7,solo real,frenar,0.9587362084548353
+2,7,solo real + reg,seguir,0.884139386613114
+2,7,solo real + reg,saltar,0.9238079801968528
+2,7,solo real + reg,esperar,0.9366795865633075
+2,7,solo real + reg,frenar,0.9240591054040689
+2,7,solo generado + reg,seguir,0.516940767026068
+2,7,solo generado + reg,saltar,0.2821113534115243
+2,7,solo generado + reg,esperar,0.28214470284237725
+2,7,solo generado + reg,frenar,0.39426766255691414
+2,7,fine-tuning + reg,seguir,0.8726944374037318
+2,7,fine-tuning + reg,saltar,0.9234641755564724
+2,7,fine-tuning + reg,esperar,0.9145865633074935
+2,7,fine-tuning + reg,frenar,0.9065287085827323
+2,7,conjunto + reg,seguir,0.8677274854257249
+2,7,conjunto + reg,saltar,0.9361358323019193
+2,7,conjunto + reg,esperar,0.9406718346253229
+2,7,conjunto + reg,frenar,0.9406601183472315
