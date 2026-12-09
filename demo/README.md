@@ -29,7 +29,7 @@ python demo/demo_voz.py --rom "ruta/a/tu/rom.nes" --mic 1
 |---|---|---|
 | derecha | da un paso corto a la derecha (0.4 s); si la repites, sigue caminando | → |
 | izquierda | igual, hacia la izquierda | ← |
-| arriba | salta. Con «Salto inteligente» (viene prendido) la red del Paso 6 elige cuánto mantener A y cuánto avanzar, y después Mario se queda donde cae. Sin él: A pulsado 0.5 s; si Mario venía caminando sigue avanzando 0.75 s, y si estaba quieto salta en vertical (para no pasarse de una orilla: primero «derecha» y luego «arriba») | A (+ →) |
+| arriba | salta. Con «Salto inteligente» (viene apagado; se prende en el menú) la red del Paso 6 elige cuánto mantener A y cuánto avanzar en el aire. Sin él: A pulsado 0.5 s; si Mario venía caminando sigue avanzando 0.75 s, y si estaba quieto salta en vertical (para no pasarse de una orilla: primero «derecha» y luego «arriba») | A (+ →) |
 | alto | se detiene: pulsa 0.1 s la dirección contraria para no patinar (con la ROM, el patinazo baja de 59 a 32 px) | suelta → y ←; contraria 0.1 s |
 | espera | pausa el juego y abre el menú de la pausa | START |
 | sigue | jugando: camina sin parar en la última dirección hasta «alto». En pausa: reanuda | → o ←; START en pausa |
@@ -71,7 +71,7 @@ seis órdenes, así que no hubo que reentrenar nada:
 | Seguir jugando | igual que «sigue» |
 | Velocidad | 100 %, 75 % o 50 % (a 75 % el juego corre a 45 cuadros por segundo) |
 | Ayuda del juego | prende o apaga la ayuda del modelo de intención (ver abajo); viene prendida |
-| Salto inteligente | prende o apaga el salto que elige la red (ver abajo); viene prendido |
+| Salto inteligente | prende o apaga el salto que elige la red (ver abajo); viene apagado |
 | Correr (botón B) | prende o apaga B: Mario corre o camina |
 | Modo práctica | las vidas no bajan de 3 |
 | Cambiar micrófono | busca otra vez los micrófonos y pasa al siguiente |
@@ -152,18 +152,19 @@ diferencia es lo que aporta el modelo. Se apaga desde el menú o al abrir con `-
 Con un solo «arriba» el salto era siempre igual, y en las torres del final del 1-1 se pasaba de largo. Ahora el
 jugador decide **cuándo** saltar y una CNN (`salto.py`, entrenada en `Paso6_Salto_inteligente.ipynb`) decide
 **cómo**. Mira un mapa de 13 × 16 bloques alrededor de Mario, leído de la RAM, y elige entre 20 saltos: A
-durante 6, 14, 22 o 30 cuadros, y avanzar 0, 10, 20, 30 o 45 cuadros a la derecha.
+durante 6, 14, 22 o 30 cuadros, y avanzar 0, 10, 20, 30 o 45 cuadros a la derecha en el aire. Al caer, si Mario
+venía caminando, sigue caminando.
 
-Las etiquetas salen del emulador: desde 1116 momentos de nuestras partidas se probaron los 20 saltos para ver
-cuáles dejan a Mario vivo y cuánto avanza.
+Las etiquetas salen del emulador: desde 1408 momentos de 6 partidas nuestras se probaron los 20 saltos para ver
+cuáles dejan a Mario vivo y cuánto avanza. La demo usa la misma clase `salto.Plan` que el simulador.
 
-Con partidas no vistas, el salto que elige la red deja a Mario vivo en el 84.5 % de los casos, frente al
-72.2 % del salto fijo de antes. Desde arriba de la torre donde murió Mario en una partida nuestra, el salto fijo
-cae al hueco y el que elige la red no.
+Con partidas no vistas, el salto de la red deja a Mario vivo en el 81.3 % de los casos, frente al 72.0 % del salto
+fijo. Pero en los momentos en que el jugador de verdad dijo «arriba», la diferencia es pequeña: 83.4 % frente a
+81.5 %.
 
-La red solo actúa con Mario en el suelo y mirando a la derecha; si no, se usa el salto de siempre. La última
-orden muestra el salto elegido («salto medio, avanza mucho»). Se apaga desde el menú o al abrir con
-`--sin-salto`.
+Una primera versión, en la que Mario se quedaba quieto al caer, hizo perder más vidas jugando de verdad. Por eso
+viene **apagado**. Se prende desde el menú o al abrir con `--salto-inteligente`. Solo actúa con Mario en el suelo,
+mirando a la derecha y sin correr. La última orden muestra el salto elegido («salto medio, avanza mucho»).
 
 ## Tiempos
 

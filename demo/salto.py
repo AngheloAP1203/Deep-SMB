@@ -4,7 +4,8 @@ La red mira un mapa local del nivel alrededor de Mario (bloques y enemigos, leí
 los saltos candidatos: cuántos cuadros mantener A y cuántos cuadros avanzar a la derecha. Se entrena en
 Paso6_Salto_inteligente.ipynb con saltos probados en el emulador: desde estados reales de nuestras partidas
 se prueban todos los candidatos y se mira cuáles terminan con Mario vivo y cuánto avanzó. Cada candidato
-avanza solo sus cuadros y después suelta la dirección: Mario cae y se queda donde aterrizó.
+avanza solo sus cuadros en el aire. Al caer, si Mario venía caminando («sigue»), vuelve a caminar; si estaba
+quieto, se queda donde aterrizó. Así el salto no corta el ritmo del jugador.
 """
 import numpy as np
 import torch
@@ -22,7 +23,7 @@ HORIZONTE = 90                              # cuadros que se simulan después de
 DERECHA, BOTON_A = 128, 1
 
 FILAS, COLS, COL_ATRAS = 13, 16, 2          # mapa: 13 filas × 16 columnas, desde 2 columnas detrás de Mario
-N_ESCALARES = 4
+N_ESCALARES = 5
 
 
 def muerto(ram):
@@ -37,8 +38,8 @@ def en_suelo(ram):
     return int(ram[I.EN_AIRE]) == 0
 
 
-def mapa(ram):
-    """Devuelve (3, FILAS, COLS) con bloques, enemigos y hacia dónde van los enemigos, y 4 escalares."""
+def mapa(ram, caminando):
+    """Devuelve (3, FILAS, COLS) con bloques, enemigos y hacia dónde van los enemigos, y 5 escalares."""
     x, y = posicion(ram)
     col0 = (x + 8) // 16 - COL_ATRAS
     m = np.zeros((3, FILAS, COLS), np.float32)
@@ -53,12 +54,33 @@ def mapa(ram):
         if 0 <= j < COLS and 0 <= f < FILAS:
             m[1, f, j] = 1.0
             m[2, f, j] = np.sign(I.firmado(ram[0x58 + k]))
-    esc = np.array([I.firmado(ram[I.VEL_X]) / 40, I.firmado(ram[I.VEL_Y]) / 5, ((x + 8) % 16) / 16, y / 240],
-                   np.float32)
+    esc = np.array([I.firmado(ram[I.VEL_X]) / 40, I.firmado(ram[I.VEL_Y]) / 5, ((x + 8) % 16) / 16, y / 240,
+                    float(caminando)], np.float32)
     return m, esc
 
 
-def probar(env):
+class Plan:
+    """Los botones de un salto cuadro a cuadro. La demo usa esta misma clase, así que juega igual que el simulador."""
+
+    def __init__(self, a, f, caminando):
+        self.a, self.f, self.caminando, self.t, self.despego, self.reanudo = a, f, caminando, 0, False, False
+
+    def botones(self, en_suelo_ahora):
+        """Botones de este cuadro. Devuelve None cuando el salto terminó (cayó y, si caminaba, ya retomó)."""
+        t = self.t
+        if not en_suelo_ahora:
+            self.despego = True
+        cayo = (self.despego and en_suelo_ahora) or (not self.despego and t > self.a)
+        if t >= self.f and cayo:
+            self.reanudo = True
+        if self.reanudo and t >= self.a:
+            return None
+        self.t += 1
+        derecha = t < self.f or (self.caminando and self.reanudo)
+        return (BOTON_A if t < self.a else 0) | (DERECHA if derecha else 0)
+
+
+def probar(env, caminando):
     """Desde el estado actual (ya guardado con env._backup()), prueba cada candidato. Devuelve, por candidato,
     si Mario sigue vivo al final del horizonte y cuántos píxeles avanzó."""
     vivo = np.zeros(len(CANDIDATOS), bool)
@@ -67,8 +89,12 @@ def probar(env):
         env._restore()
         x0, _ = posicion(env.ram)
         ok = True
+        plan = Plan(a, f, caminando)
         for t in range(HORIZONTE):
-            b = (BOTON_A if t < a else 0) | (DERECHA if t < f else 0)
+            b = plan.botones(en_suelo(env.ram)) if plan is not None else None
+            if b is None:
+                plan = None
+                b = DERECHA if caminando else 0          # después del salto: sigue caminando o se queda quieto
             env.step(b)
             if muerto(env.ram):
                 ok = False
@@ -89,7 +115,7 @@ def generar(args):
     for i in np.where(arriba)[0]:
         pronto[max(0, i - 10):i + 1] = True
     e = NESEnv(str(rom)); e.reset()
-    out = dict(mapa=[], esc=[], vivo=[], avance=[], cuadro=[], pronto=[])
+    out = dict(mapa=[], esc=[], vivo=[], avance=[], cuadro=[], pronto=[], caminando=[])
     sinc, prev = True, None
     cero = lambda q: q['x'] == '0' and q['y'] == '0' and q['estado'] == '0'
     for i, r in enumerate(filas):
@@ -105,11 +131,12 @@ def generar(args):
                 ras = I.rasgos(e.ram)
                 cerca = min(ras[4], ras[11], ras[12]) < 1.6        # enemigo, hueco o muro a menos de 160 px
                 if (pronto[i] and rng.random() < elegir['pronto']) or (cerca and rng.random() < elegir['cerca']):
-                    m, esc = mapa(e.ram)
+                    caminando = bool(int(r['botones'], 2) & DERECHA)   # lo que hacía el jugador en ese cuadro
+                    m, esc = mapa(e.ram, caminando)
                     e._backup()
-                    vivo, avance = probar(e)
+                    vivo, avance = probar(e, caminando)
                     for k, v in [('mapa', m), ('esc', esc), ('vivo', vivo), ('avance', avance), ('cuadro', i),
-                                 ('pronto', pronto[i])]:
+                                 ('pronto', pronto[i]), ('caminando', caminando)]:
                         out[k].append(v)
         prev = r
     e.close()
@@ -146,8 +173,8 @@ class Salto:
         self.red = RedSalto(); self.red.load_state_dict(ck['pesos']); self.red.eval()
         self.castigo = ck.get('castigo', 2.0)
 
-    def elegir(self, ram):
-        m, esc = mapa(ram)
+    def elegir(self, ram, caminando):
+        m, esc = mapa(ram, caminando)
         with torch.no_grad():
             lv, av = self.red(torch.from_numpy(m)[None], torch.from_numpy(esc)[None])
             return CANDIDATOS[int(elegir_salto(lv, av, self.castigo)[0])]

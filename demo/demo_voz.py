@@ -326,8 +326,15 @@ class Mando:
         self.correr = False          # B pulsado: corre más rápido, pero es más difícil de controlar con la voz
         self.en_titulo = True        # lo actualiza el bucle principal leyendo la RAM del juego
         self.empezar = False         # se pidió empezar: se pulsa START hasta que el juego arranque
+        self.en_suelo = True         # lo actualiza el bucle principal (RAM 0x1D)
+        self.plan = None             # salto inteligente en curso (salto.Plan)
+        self.tras_salto = (None, 0)  # dirección y cuadros de caminar que se retoman al terminar el salto
 
     def aplicar(self, orden):
+        if self.plan is not None and not self.pausado:
+            # otra orden en medio del salto inteligente: se retoma lo de antes y se aplica la orden
+            self.direccion, self.mover = self.tras_salto
+            self.plan = None
         if self.en_titulo:                 # en el título cualquier orden empieza la partida
             self.empezar = True
             return
@@ -362,11 +369,17 @@ class Mando:
             self.direccion = self.direccion or self.ultima_dir or 'derecha'
             self.ultima_dir, self.mover = self.direccion, CAMINAR_SIEMPRE
 
+    def caminando(self):
+        return self.direccion == 'derecha' and self.mover > 0
+
     def salto_elegido(self, cuadros_a, cuadros_avance):
-        """Salto inteligente (Paso 6): la red eligió cuánto mantener A y cuánto avanzar a la derecha;
-        después suelta la dirección y Mario se queda donde aterriza."""
-        self.salto = cuadros_a
-        self.direccion, self.mover = ('derecha', cuadros_avance) if cuadros_avance > 0 else (None, 0)
+        """Salto inteligente (Paso 6): la red eligió cuánto mantener A y cuánto avanzar a la derecha en el aire.
+        Al caer, si Mario venía caminando sigue caminando; si estaba quieto se queda donde cae."""
+        from salto import Plan
+        caminando = self.caminando()
+        self.tras_salto = (self.direccion, self.mover) if caminando else (None, 0)
+        self.plan = Plan(cuadros_a, cuadros_avance, caminando)
+        self.direccion, self.mover, self.salto = None, 0, 0
 
     def pulsar_start(self):
         if self.en_titulo:
@@ -382,6 +395,12 @@ class Mando:
         if self.en_titulo:
             return 0
         b = BOTON['B'] if self.correr else 0             # B = correr; se prende o apaga en el menú de la pausa
+        if self.plan is not None and not self.pausado:
+            pb = self.plan.botones(self.en_suelo)
+            if pb is not None:
+                return b | pb
+            self.plan = None                             # terminó el salto: retoma lo que hacía antes
+            self.direccion, self.mover = self.tras_salto
         if self.direccion and self.mover > 0 and not self.pausado:
             b |= BOTON[self.direccion]
         elif self.freno_cuadros > 0 and not self.pausado:
@@ -726,7 +745,7 @@ def main():
     ap.add_argument('--velocidad', type=float, default=1.0, choices=VELOCIDADES, help='1, 0.75 o 0.5 de la velocidad normal')
     ap.add_argument('--practica', action='store_true', help='las vidas no bajan de 3')
     ap.add_argument('--correr', action='store_true', help='B siempre pulsado: Mario corre')
-    ap.add_argument('--sin-salto', action='store_true', help='usa el salto fijo en vez del salto inteligente (Paso 6)')
+    ap.add_argument('--salto-inteligente', action='store_true', help='prende el salto que elige la red (Paso 6); viene apagado')
     ap.add_argument('--sin-ayuda', action='store_true', help='apaga la ayuda del modelo de intención (Paso 5)')
     ap.add_argument('--captura', help='guardar una captura en esta ruta tras --cuadros cuadros y salir (para pruebas)')
     ap.add_argument('--cuadros', type=int, default=120)
@@ -779,7 +798,7 @@ def main():
         salto_red = Salto(MODELO_SALTO)
     menu = MenuPausa(a.velocidad, a.practica, mic.nombre, con_mic=not a.wav, correr=a.correr,
                      ayuda=None if intencion is None else not a.sin_ayuda,
-                     salto=None if salto_red is None else not a.sin_salto)
+                     salto=None if salto_red is None else a.salto_inteligente)
     pan.menu = menu
     reinicio = False
     prueba_mic = None       # (micrófono anterior, hora): si el nuevo no oye nada, se vuelve al anterior
@@ -835,10 +854,10 @@ def main():
                 else:
                     pausado_antes = mando.pausado
                     if (ev['orden'] == 'arriba' and salto_red is not None and menu.salto and not mando.en_titulo
-                            and not mando.pausado and int(env.ram[0x0E]) == 8 and int(env.ram[0x1D]) == 0
-                            and mando.ultima_dir != 'izquierda'):
+                            and not mando.pausado and not menu.correr and mando.plan is None
+                            and int(env.ram[0x0E]) == 8 and int(env.ram[0x1D]) == 0 and mando.ultima_dir != 'izquierda'):
                         # salto inteligente: Mario está en el suelo mirando a la derecha; la red elige el salto
-                        a_cuadros, f_cuadros = salto_red.elegir(env.ram)
+                        a_cuadros, f_cuadros = salto_red.elegir(env.ram, mando.caminando())
                         mando.salto_elegido(a_cuadros, f_cuadros)
                         alto = 'bajo' if a_cuadros <= 6 else 'medio' if a_cuadros <= 14 else 'alto'
                         lejos = 'sin avanzar' if f_cuadros == 0 else 'avanza poco' if f_cuadros <= 20 else 'avanza mucho'
@@ -882,6 +901,7 @@ def main():
                 if menu.practica and int(env.ram[VIDAS]) < 2:
                     env.ram[VIDAS] = 2          # el contador empieza en 0: 2 = tres vidas
                 mando.correr = menu.correr
+                mando.en_suelo = int(env.ram[0x1D]) == 0
                 det.ayuda = bool(menu.ayuda)
                 botones = mando.byte()
                 env.step(botones)
