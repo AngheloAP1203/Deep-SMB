@@ -29,6 +29,7 @@ import torch.nn.functional as F
 RAIZ = Path(__file__).resolve().parent.parent
 MODELO = RAIZ / 'modelos' / 'voz' / 'modelo_voz.pt'
 MODELO_INTENCION = RAIZ / 'modelos' / 'intencion' / 'modelo_intencion.pt'
+MODELO_SALTO = RAIZ / 'modelos' / 'salto' / 'modelo_salto.pt'
 # Fusión con el modelo de intención (Paso 5): si el juego indica que el jugador va a saltar
 # (intención >= BETA), «arriba» se acepta con p >= TAU_RAPIDO en una sola ventana.
 BETA, TAU_RAPIDO = 0.7, 0.5
@@ -49,7 +50,7 @@ SEGUIR_CUADROS = 90    # cada repetición seguida suma 1.5 s: así repetir la or
 REPETIR_S = 2.5        # una orden cuenta como repetición si llega a menos de esto de la anterior
 FRENO_CUADROS = 6       # «alto»: 0.1 s hacia el lado contrario para no patinar
 CAMINAR_SIEMPRE = 10 ** 9  # «sigue» mientras se juega: camina hasta que se diga «alto»
-SALTO_ADELANTE_CUADROS = 45  # «arriba» avanza a la vez durante 0.75 s, hacia la última dirección (derecha si no hubo)
+SALTO_ADELANTE_CUADROS = 45  # si Mario venía caminando, «arriba» lo hace avanzar al menos 0.75 s más
 START_CUADROS = 6      # pulso de START para pausar, reanudar o empezar
 VELOCIDADES = [1.0, 0.75, 0.5]   # V cambia la velocidad del juego: más lento da tiempo a la voz
 VIDAS = 0x075A         # RAM: vidas que quedan menos una
@@ -342,9 +343,10 @@ class Mando:
             self.t_dir, self.ultima_dir = ahora, orden
         elif orden == 'arriba':
             self.salto = SALTO_CUADROS
-            # salta hacia adelante: si estaba quieto, avanza en la última dirección mientras está en el aire
-            self.direccion = self.direccion or self.ultima_dir or 'derecha'
-            self.mover = max(self.mover, SALTO_ADELANTE_CUADROS)
+            if self.direccion and self.mover > 0:
+                # venía caminando: salta hacia adelante y sigue avanzando mientras está en el aire
+                self.mover = max(self.mover, SALTO_ADELANTE_CUADROS)
+            # quieto: salta casi en vertical, para no pasarse de una orilla (primero «derecha» y luego «arriba»)
         elif orden == 'alto':
             # frena: unos cuadros hacia el lado contrario cortan el patinazo a la mitad (59 → 32 px, medido con la ROM)
             if self.direccion and self.mover > 0:
@@ -359,6 +361,12 @@ class Mando:
             # jugando, «sigue» es caminar sin parar en la última dirección hasta «alto»
             self.direccion = self.direccion or self.ultima_dir or 'derecha'
             self.ultima_dir, self.mover = self.direccion, CAMINAR_SIEMPRE
+
+    def salto_elegido(self, cuadros_a, cuadros_avance):
+        """Salto inteligente (Paso 6): la red eligió cuánto mantener A y cuánto avanzar a la derecha;
+        después suelta la dirección y Mario se queda donde aterriza."""
+        self.salto = cuadros_a
+        self.direccion, self.mover = ('derecha', cuadros_avance) if cuadros_avance > 0 else (None, 0)
 
     def pulsar_start(self):
         if self.en_titulo:
@@ -400,12 +408,14 @@ EN_MENU = {'derecha': 'baja en el menú', 'izquierda': 'sube en el menú', 'arri
 class MenuPausa:
     """Menú de la pausa. Se maneja solo con la voz, con las mismas seis órdenes:
     «derecha» baja, «izquierda» sube, «arriba» elige, «alto» cancela y «sigue» vuelve al juego."""
-    OPCIONES = ['seguir', 'velocidad', 'ayuda', 'correr', 'practica', 'microfono', 'reiniciar', 'salir']
+    OPCIONES = ['seguir', 'velocidad', 'ayuda', 'salto', 'correr', 'practica', 'microfono', 'reiniciar', 'salir']
 
-    def __init__(self, velocidad, practica, nombre_mic, con_mic=True, correr=False, ayuda=None):
+    def __init__(self, velocidad, practica, nombre_mic, con_mic=True, correr=False, ayuda=None, salto=None):
         self.velocidad, self.practica, self.nombre_mic, self.correr = velocidad, practica, nombre_mic, correr
         self.ayuda = ayuda             # None: no hay modelo de intención
-        self.opciones = [o for o in self.OPCIONES if (con_mic or o != 'microfono') and (ayuda is not None or o != 'ayuda')]
+        self.salto = salto             # None: no hay modelo de salto
+        self.opciones = [o for o in self.OPCIONES if (con_mic or o != 'microfono') and (ayuda is not None or o != 'ayuda')
+                         and (salto is not None or o != 'salto')]
         self.abrir()
 
     def abrir(self):
@@ -416,6 +426,7 @@ class MenuPausa:
                  'velocidad': ('Velocidad', f'{self.velocidad:.0%}'),
                  'correr': ('Correr (botón B)', 'sí · más rápido' if self.correr else 'no · camina'),
                  'ayuda': ('Ayuda del juego', 'sí · salta antes' if self.ayuda else 'no'),
+                 'salto': ('Salto inteligente', 'sí · la red elige' if self.salto else 'no · salto fijo'),
                  'practica': ('Modo práctica', 'sí · vidas sin fin' if self.practica else 'no'),
                  'microfono': ('Cambiar micrófono', self.nombre_mic),
                  'reiniciar': ('Volver a empezar', 'mundo 1-1'),
@@ -441,6 +452,10 @@ class MenuPausa:
         if op == 'ayuda':
             self.ayuda = not self.ayuda
             self.aviso = 'Ayuda del juego activada' if self.ayuda else 'Ayuda del juego apagada'
+            return None
+        if op == 'salto':
+            self.salto = not self.salto
+            self.aviso = 'Salto inteligente activado' if self.salto else 'Salto fijo de siempre'
             return None
         if op == 'correr':
             self.correr = not self.correr
@@ -575,7 +590,7 @@ class Pantalla:
             pg.draw.rect(w, c, (r.x + 18, r.y + 44, 6, 84), border_radius=3)
             self.texto(ICONO[ultima['orden']], (r.x + 72, r.y + 86), self.f_simb, c, centro=True)
             self.texto(ultima['orden'].upper(), (r.x + 110, r.y + 40), self.f_orden, c)
-            self.texto(f"{ultima.get('que') or 'Mario ' + QUE_HACE[ultima['orden']]}{' · con ayuda del juego' if ultima.get('rapida') else ''} · confianza {ultima['prob']:.0%} · {ultima['ms_total']:.0f} ms",
+            self.texto(f"{ultima.get('que') or 'Mario ' + QUE_HACE[ultima['orden']]}{' · con ayuda del juego' if ultima.get('rapida') else ''}{' · ' + ultima['salto_txt'] if ultima.get('salto_txt') else ''} · confianza {ultima['prob']:.0%} · {ultima['ms_total']:.0f} ms",
                        (r.x + 112, r.y + 108), self.f_txt, TENUE)
         else:
             self.texto('Di una orden…', (r.x + 36, r.y + 62), self.f_orden, BORDE)
@@ -644,7 +659,7 @@ class Pantalla:
         if not historial:
             self.texto('Aún no hay órdenes', (r.x + 18, y), self.f_txt, BORDE)
 
-        self.texto('Todo va por voz: «espera» abre el menú (velocidad, ayuda, correr, práctica, micrófono, reiniciar, salir).   '
+        self.texto('Todo va por voz: «espera» abre el menú (velocidad, ayuda, salto, correr, práctica, micrófono, reiniciar, salir).   '
                    'Teclas para quien acompaña: M V P Enter R F12 Esc', (24, 722), self.f_peq, TENUE)
         self.texto(f'{fps:4.0f} fps', (1256, 4), self.f_peq, BORDE, derecha=True)
         if getattr(self, 'extra', ''):
@@ -665,18 +680,19 @@ class Grabador:
         self.f = open(REGISTROS / f'partida_{sello}.csv', 'w', newline='', encoding='utf-8')
         self.w = csv.writer(self.f)
         self.w.writerow(['cuadro', 'seg', 'mundo', 'nivel', 'x', 'y', 'estado', 'vidas', 'botones', 'orden', 'velocidad',
-                         'p_intencion', 'p_arriba_voz', 'ayuda', 'rapida'])
+                         'p_intencion', 'p_arriba_voz', 'ayuda', 'rapida', 'salto'])
         self.imagenes = deque(maxlen=36)  # una imagen cada 5 cuadros: los últimos 3 s
         self.previo = None
         self.t0 = time.perf_counter()
 
-    def cuadro(self, n, env, botones, ordenes, velocidad, p_intencion=0.0, p_arriba=0.0, ayuda=False, rapida=False):
+    def cuadro(self, n, env, botones, ordenes, velocidad, p_intencion=0.0, p_arriba=0.0, ayuda=False, rapida=False,
+               salto=''):
         ram = env.ram
         fila = dict(mundo=int(ram[0x075F]) + 1, nivel=int(ram[0x075C]) + 1, x=int(ram[0x6D]) * 256 + int(ram[0x86]),
                     y=int(ram[0xCE]), estado=int(ram[0x0E]), vidas=int(ram[VIDAS]) + 1)
         self.w.writerow([n, round(time.perf_counter() - self.t0, 3), fila['mundo'], fila['nivel'], fila['x'], fila['y'],
                          fila['estado'], fila['vidas'], format(botones, '08b'), '+'.join(ordenes), velocidad,
-                         round(p_intencion, 3), round(p_arriba, 3), int(bool(ayuda)), int(bool(rapida))])
+                         round(p_intencion, 3), round(p_arriba, 3), int(bool(ayuda)), int(bool(rapida)), salto])
         if n % 5 == 0:
             self.imagenes.append(env.screen.copy())
         p = self.previo
@@ -688,7 +704,7 @@ class Grabador:
             tira = np.concatenate(fotos, axis=1)
             sup = self.pg.surfarray.make_surface(np.ascontiguousarray(tira.transpose(1, 0, 2)))
             self.pg.image.save(sup, str(REGISTROS / f'muerte_{self.sello}_{self.n_muertes:02d}_x{fila["x"]}.png'))
-            self.w.writerow([n, '', '', '', '', '', '', '', '', f'MUERTE {self.n_muertes}', '', '', '', '', ''])
+            self.w.writerow([n, '', '', '', '', '', '', '', '', f'MUERTE {self.n_muertes}', '', '', '', '', '', ''])
         self.f.flush() if n % 60 == 0 else None
         self.previo = fila
 
@@ -710,6 +726,7 @@ def main():
     ap.add_argument('--velocidad', type=float, default=1.0, choices=VELOCIDADES, help='1, 0.75 o 0.5 de la velocidad normal')
     ap.add_argument('--practica', action='store_true', help='las vidas no bajan de 3')
     ap.add_argument('--correr', action='store_true', help='B siempre pulsado: Mario corre')
+    ap.add_argument('--sin-salto', action='store_true', help='usa el salto fijo en vez del salto inteligente (Paso 6)')
     ap.add_argument('--sin-ayuda', action='store_true', help='apaga la ayuda del modelo de intención (Paso 5)')
     ap.add_argument('--captura', help='guardar una captura en esta ruta tras --cuadros cuadros y salir (para pruebas)')
     ap.add_argument('--cuadros', type=int, default=120)
@@ -756,8 +773,13 @@ def main():
     if env is not None and MODELO_INTENCION.exists():
         from intencion import Intencion
         intencion = Intencion(MODELO_INTENCION)
+    salto_red = None
+    if env is not None and MODELO_SALTO.exists():
+        from salto import Salto
+        salto_red = Salto(MODELO_SALTO)
     menu = MenuPausa(a.velocidad, a.practica, mic.nombre, con_mic=not a.wav, correr=a.correr,
-                     ayuda=None if intencion is None else not a.sin_ayuda)
+                     ayuda=None if intencion is None else not a.sin_ayuda,
+                     salto=None if salto_red is None else not a.sin_salto)
     pan.menu = menu
     reinicio = False
     prueba_mic = None       # (micrófono anterior, hora): si el nuevo no oye nada, se vuelve al anterior
@@ -786,7 +808,7 @@ def main():
                     print(aviso + ':', mic.nombre)
                 elif e.type == pygame.KEYDOWN and e.key == pygame.K_F12:
                     pygame.image.save(pan.win, str(REGISTROS / f'captura_{datetime.now():%H%M%S}.png'))
-            ordenes_cuadro, rapidas_cuadro = [], False
+            ordenes_cuadro, rapidas_cuadro, salto_cuadro = [], False, ''
             while not eventos.empty():
                 ev = eventos.get()
                 ordenes_cuadro.append(ev['orden'])
@@ -812,7 +834,18 @@ def main():
                         menu.aviso = 'Micrófono listo: te escucho bien'
                 else:
                     pausado_antes = mando.pausado
-                    mando.aplicar(ev['orden'])
+                    if (ev['orden'] == 'arriba' and salto_red is not None and menu.salto and not mando.en_titulo
+                            and not mando.pausado and int(env.ram[0x0E]) == 8 and int(env.ram[0x1D]) == 0
+                            and mando.ultima_dir != 'izquierda'):
+                        # salto inteligente: Mario está en el suelo mirando a la derecha; la red elige el salto
+                        a_cuadros, f_cuadros = salto_red.elegir(env.ram)
+                        mando.salto_elegido(a_cuadros, f_cuadros)
+                        alto = 'bajo' if a_cuadros <= 6 else 'medio' if a_cuadros <= 14 else 'alto'
+                        lejos = 'sin avanzar' if f_cuadros == 0 else 'avanza poco' if f_cuadros <= 20 else 'avanza mucho'
+                        ev['salto_txt'] = f'salto {alto}, {lejos}'
+                        salto_cuadro = f'{a_cuadros}/{f_cuadros}'
+                    else:
+                        mando.aplicar(ev['orden'])
                     if mando.pausado and not pausado_antes:
                         menu.abrir()
                 ev['t_aplicado'] = time.perf_counter()
@@ -855,7 +888,7 @@ def main():
                 cuadro = env.screen
                 det.p_intencion = intencion.cuadro(env.ram, menu.velocidad) if (intencion is not None and menu.ayuda) else 0.0
                 grab.cuadro(n, env, botones, ordenes_cuadro, menu.velocidad, det.p_intencion,
-                            float(det.probs[modelo.clases.index('arriba')]), menu.ayuda, rapidas_cuadro)
+                            float(det.probs[modelo.clases.index('arriba')]), menu.ayuda, rapidas_cuadro, salto_cuadro)
             mando.avanzar()
             pan.dibujar(cuadro, det, mando, ultima, historial, modelo.clases, modelo.tau, reloj.get_fps())
             pygame.display.flip()

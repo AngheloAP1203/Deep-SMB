@@ -18,6 +18,7 @@ Una persona con movilidad reducida en las manos dice una orden en español
 | `Paso3e_Control_MSWC.ipynb` | Compara en el MSWC el modelo del Paso 3 con el del Paso 3d y decide cuál usa la demo: el del Paso 3, porque el ajustado da más falsas alarmas (se ejecuta en Kaggle) |
 | `Paso4_Modelo_juego.ipynb` | Modelo de juego: CNN + memoria (GRU, LSTM o ninguna; en validación ganó la LSTM) que predice los botones del paso siguiente, comparado con «repetir el último botón» |
 | `Paso5_Modelo_intencion.ipynb` | Modelo de intención: una MLP que, mirando el juego (enemigos, huecos, muros), estima si el jugador va a decir «arriba» en 0.5 s, entrenada con nuestras partidas de la demo. Su fusión con el modelo de voz hace que «arriba» llegue unos 90 ms antes (se ejecuta en local: necesita la ROM, los registros de la demo y las voces del grupo) |
+| `Paso6_Salto_inteligente.ipynb` | Salto inteligente: una CNN mira el nivel alrededor de Mario y elige cuánto saltar y avanzar cuando el jugador dice «arriba». Las etiquetas salen de probar 20 saltos en el emulador desde momentos de nuestras partidas. Con partidas no vistas, Mario sigue vivo en el 84.5 % frente al 72.2 % del salto fijo (se ejecuta en local; el dataset generado está en `resultados/paso6/` y con él se puede volver a entrenar sin la ROM) |
 | `demo/` | La demo: `JUGAR.bat` abre una ventana que escucha el micrófono y mueve a Mario en nes-py con el modelo de voz del Paso 3. Cada uno pone su propia ROM; ver `demo/README.md` |
 | `modelos/` | Lo que generaron las corridas de los cuadernos en Kaggle: `voz/modelo_voz.pt` (modelo de voz final, FT), `voz/cuerpo_preentrenado.pt`, `juego/modelo_juego.pt` (CNN + LSTM) y, en cada carpeta, `historial.csv` y `resultados.json` con las tablas |
 | `GUIA_GRABAR.md` | Guía para que otra persona descargue solo el programa de grabación, grabe su voz y envíe el ZIP |
@@ -102,6 +103,12 @@ está hecho y la sección 6 el orden de lo que falta.
 2. Con la ROM en `demo/Super_Mario_Bros.nes` y las voces en `voces/`, ejecutar `Paso5_Modelo_intencion.ipynb` (en CPU).
 3. Deja `modelos/intencion/modelo_intencion.pt`, que la demo carga sola, y las tablas en `resultados/paso5/`.
 
+**Salto inteligente (en la laptop)**
+
+Ejecutar `Paso6_Salto_inteligente.ipynb`. Si existe `resultados/paso6/dataset_saltos.npz`, lo usa y no necesita
+la ROM. Si no existe, lo genera con la ROM y las partidas de `demo/registros/`. Deja `modelos/salto/modelo_salto.pt`,
+que la demo carga sola.
+
 **Voces del grupo (en la laptop)**
 
 1. Cada persona graba con `GRABAR.bat` (ver `GUIA_GRABAR.md`) y envía su ZIP.
@@ -123,6 +130,8 @@ juego = torch.load("modelos/juego/modelo_juego.pt", map_location="cpu", weights_
 # claves: pesos, memoria, botones, evaluados, umbral, mu, sigma, cfg
 intencion = torch.load("modelos/intencion/modelo_intencion.pt", map_location="cpu", weights_only=False)
 # claves: pesos, oculto, mu, sigma, rasgos, partidas, etiqueta (la red está en demo/intencion.py)
+salto = torch.load("modelos/salto/modelo_salto.pt", map_location="cpu", weights_only=False)
+# claves: pesos, castigo, candidatos, partidas (la red está en demo/salto.py)
 ```
 
 Las clases de las redes están definidas en `Paso3_Modelo_voz.ipynb` y
