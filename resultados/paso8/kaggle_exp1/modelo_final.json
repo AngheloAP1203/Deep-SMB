@@ -1,0 +1,28 @@
+{
+ "variante_salto": "feature extraction",
+ "salto_por_defecto": false,
+ "castigo": 20.0,
+ "variante_peligro": "feature extraction",
+ "peligro_pasa_auc": false,
+ "epocas_pre": {
+  "peligro": 1,
+  "salto": 7
+ },
+ "estados_generados": 4682,
+ "niveles_prueba": [
+  "3-1",
+  "3-3",
+  "5-4",
+  "6-1",
+  "7-3",
+  "7-4",
+  "8-1",
+  "8-4"
+ ],
+ "niveles_validacion": [
+  "4-1",
+  "4-2",
+  "6-2",
+  "6-3"
+ ]
+}
