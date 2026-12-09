@@ -1,0 +1,49 @@
+{
+ "experimento": 3,
+ "variante_salto": "solo real + reg",
+ "salto_por_defecto": false,
+ "castigo": 20.0,
+ "arriba": {
+  "conjunto + reg": [
+   0.8363,
+   80.2
+  ],
+  "demo actual": [
+   0.8257,
+   87.1
+  ],
+  "fine-tuning + reg": [
+   0.8387,
+   82.0
+  ],
+  "oráculo": [
+   0.9071,
+   99.5
+  ],
+  "salto fijo": [
+   0.8197,
+   98.6
+  ],
+  "salto vertical": [
+   0.817,
+   58.4
+  ],
+  "solo generado + reg": [
+   0.8019,
+   66.6
+  ],
+  "solo real": [
+   0.8357,
+   88.4
+  ],
+  "solo real + reg": [
+   0.8447,
+   82.3
+  ]
+ },
+ "epocas_pre": {
+  "salto": 4
+ },
+ "etiquetas_no_validas": 636,
+ "rapido": false
+}

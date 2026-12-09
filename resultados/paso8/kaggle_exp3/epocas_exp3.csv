@@ -1,0 +1,85 @@
+red,semilla,partida,variante,epoca
+salto,0,0,solo real,60
+salto,0,0,solo real + reg,5
+salto,0,0,fine-tuning + reg,2
+salto,0,0,conjunto + reg,11
+salto,0,1,solo real,60
+salto,0,1,solo real + reg,10
+salto,0,1,fine-tuning + reg,22
+salto,0,1,conjunto + reg,7
+salto,0,2,solo real,60
+salto,0,2,solo real + reg,21
+salto,0,2,fine-tuning + reg,26
+salto,0,2,conjunto + reg,6
+salto,0,3,solo real,60
+salto,0,3,solo real + reg,22
+salto,0,3,fine-tuning + reg,38
+salto,0,3,conjunto + reg,17
+salto,0,4,solo real,60
+salto,0,4,solo real + reg,8
+salto,0,4,fine-tuning + reg,16
+salto,0,4,conjunto + reg,23
+salto,0,5,solo real,60
+salto,0,5,solo real + reg,27
+salto,0,5,fine-tuning + reg,27
+salto,0,5,conjunto + reg,13
+salto,0,7,solo real,60
+salto,0,7,solo real + reg,12
+salto,0,7,fine-tuning + reg,22
+salto,0,7,conjunto + reg,16
+salto,1,0,solo real,60
+salto,1,0,solo real + reg,8
+salto,1,0,fine-tuning + reg,1
+salto,1,0,conjunto + reg,4
+salto,1,1,solo real,60
+salto,1,1,solo real + reg,9
+salto,1,1,fine-tuning + reg,14
+salto,1,1,conjunto + reg,12
+salto,1,2,solo real,60
+salto,1,2,solo real + reg,17
+salto,1,2,fine-tuning + reg,31
+salto,1,2,conjunto + reg,10
+salto,1,3,solo real,60
+salto,1,3,solo real + reg,18
+salto,1,3,fine-tuning + reg,23
+salto,1,3,conjunto + reg,18
+salto,1,4,solo real,60
+salto,1,4,solo real + reg,16
+salto,1,4,fine-tuning + reg,20
+salto,1,4,conjunto + reg,13
+salto,1,5,solo real,60
+salto,1,5,solo real + reg,16
+salto,1,5,fine-tuning + reg,26
+salto,1,5,conjunto + reg,14
+salto,1,7,solo real,60
+salto,1,7,solo real + reg,20
+salto,1,7,fine-tuning + reg,19
+salto,1,7,conjunto + reg,15
+salto,2,0,solo real,60
+salto,2,0,solo real + reg,5
+salto,2,0,fine-tuning + reg,11
+salto,2,0,conjunto + reg,4
+salto,2,1,solo real,60
+salto,2,1,solo real + reg,9
+salto,2,1,fine-tuning + reg,9
+salto,2,1,conjunto + reg,14
+salto,2,2,solo real,60
+salto,2,2,solo real + reg,33
+salto,2,2,fine-tuning + reg,8
+salto,2,2,conjunto + reg,9
+salto,2,3,solo real,60
+salto,2,3,solo real + reg,27
+salto,2,3,fine-tuning + reg,35
+salto,2,3,conjunto + reg,10
+salto,2,4,solo real,60
+salto,2,4,solo real + reg,22
+salto,2,4,fine-tuning + reg,30
+salto,2,4,conjunto + reg,17
+salto,2,5,solo real,60
+salto,2,5,solo real + reg,23
+salto,2,5,fine-tuning + reg,13
+salto,2,5,conjunto + reg,23
+salto,2,7,solo real,60
+salto,2,7,solo real + reg,13
+salto,2,7,fine-tuning + reg,12
+salto,2,7,conjunto + reg,7
