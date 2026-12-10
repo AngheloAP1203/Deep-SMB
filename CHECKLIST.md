@@ -50,7 +50,8 @@ un archivo que lo respalde. Los números están en `ESTADO_DEL_PROYECTO.md` y el
 - [x] Impacto social, legal (licencias, ROM, Ley 29733) y ético, con una mitigación por riesgo (§4)
 - [x] Alineación con los ODS (10, 9 y 3), en Perú y en general (§5)
 - [x] Limitaciones con números (§6) y reproducibilidad (§7, `requirements.txt`)
-- [ ] Que el grupo revise `IMPACTO_ETICA_Y_LIMITACIONES.md` y lo pase al documento final
+- [x] Pasar `IMPACTO_ETICA_Y_LIMITACIONES.md` al documento final (`Informe_Final_Grupo9.docx`, APA 7)
+- [ ] Que el grupo revise el informe y lo ajuste a su redacción
 - [x] Cumplimiento de los criterios de evaluación revisado (`CUMPLIMIENTO_CRITERIOS.md`)
 - [ ] Reparto: quién explica cada parte
 - [ ] Ensayo con las preguntas de la §8 de `Plan_y_avance.md`

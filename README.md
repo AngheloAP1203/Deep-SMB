@@ -9,6 +9,7 @@ Una persona con movilidad reducida en las manos dice una orden en español
 
 | Archivo | Qué es |
 |---|---|
+| `Informe_Final_Grupo9.docx` · `.pdf` | Informe final en APA 7: planteamiento, datos, modelos, resultados, impacto ético y legal, limitaciones y capturas de evidencia |
 | `Paso1_Dataset_A.ipynb` | Construcción del Dataset A (secuencias de juego) a partir de smbdataset |
 | `Paso2_Dataset_C_voz.ipynb` | Construcción del Dataset C (órdenes de voz) a partir del MSWC español y del ruido de MUSAN |
 | `Paso3_Modelo_voz.ipynb` | Modelo de voz: pre-entrenamiento con 100 palabras del MSWC y comparación de desde cero, feature extraction y fine-tuning en las órdenes |
