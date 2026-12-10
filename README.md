@@ -29,6 +29,7 @@ Una persona con movilidad reducida en las manos dice una orden en español
 | `demo/` | La demo: `JUGAR.bat` abre una ventana que escucha el micrófono y mueve a Mario en nes-py con el modelo de voz del Paso 3. Cada uno pone su propia ROM; ver `demo/README.md` |
 | `modelos/` | Lo que generaron las corridas de los cuadernos en Kaggle: `voz/modelo_voz.pt` (modelo de voz final, FT), `voz/cuerpo_preentrenado.pt`, `juego/modelo_juego.pt` (CNN + LSTM) y, en cada carpeta, `historial.csv` y `resultados.json` con las tablas |
 | `GUIA_GRABAR.md` | Guía para que otra persona descargue solo el programa de grabación, grabe su voz y envíe el ZIP |
+| `GUIA_GRABAR_FUEGO.md` | Lo mismo, solo para la orden nueva «fuego» (35 clips, 3 minutos) |
 | `herramientas/` | `GRABAR.bat`: doble clic para grabar las órdenes con el formato del Dataset C; al final crea un ZIP para enviar · `grabar_app.py`: la ventana · `COMO_GRABAR.md`: instrucciones para quien graba y consentimiento |
 | `figuras/` | Las figuras que generan los cuadernos: `P*` del Dataset A, `C*` del Dataset C, `V*` del modelo de voz y `J*` del modelo de juego (las mismas que se ven dentro de ellos) |
 | `capturas/` | Capturas de las tablas y figuras de los Pasos 3b y 3c (ejecutados en la laptop) y 3e (ejecutado en Kaggle), una por celda de resultados; el número es el de la celda |

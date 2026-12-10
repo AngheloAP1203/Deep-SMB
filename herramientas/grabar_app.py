@@ -290,7 +290,7 @@ class App:
 
     def empaquetar(self):
         try:
-            z = gv.crear_zip(self.codigo)
+            z = gv.crear_zip(self.codigo, solo_fuego='--fuego' in sys.argv)
         except Exception as e:
             self.lbl_estado.config(text=f'No se pudo crear el ZIP: {e}', fg=ROJO)
             return

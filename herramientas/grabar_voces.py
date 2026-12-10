@@ -88,16 +88,19 @@ def codigo_hablante():
     return codigo
 
 
-def crear_zip(codigo):
+def crear_zip(codigo, solo_fuego=False):
     """Empaqueta todo lo grabado en un ZIP en el Escritorio (o en la carpeta de usuario)."""
     escritorio = next((d for d in [Path.home() / 'Desktop', Path.home() / 'OneDrive' / 'Desktop',
                                    Path.home() / 'OneDrive' / 'Escritorio', Path.home() / 'Escritorio']
                        if d.is_dir()), Path.home())
-    destino = escritorio / f'Grupo9_voces_{codigo}.zip'
+    nombre = f"Grupo9_{'fuego' if solo_fuego else 'voces'}_{codigo}"
+    destino = escritorio / f'{nombre}.zip'
+    nuevos = {f'{c[0]}/{c[4]}.wav' for c in lista_fuego()}
     with zipfile.ZipFile(destino, 'w', zipfile.ZIP_DEFLATED) as z:
         for f in sorted(DESTINO.rglob('*')):
-            if f.is_file():
-                z.write(f, Path(f'Grupo9_voces_{codigo}') / f.relative_to(DESTINO))
+            ruta = f.relative_to(DESTINO)
+            if f.is_file() and (not solo_fuego or ruta.suffix != '.wav' or ruta.as_posix() in nuevos):
+                z.write(f, Path(nombre) / ruta)
     return destino
 
 

@@ -3,6 +3,8 @@
 Necesitamos grabar tu voz diciendo las órdenes del juego para probar el modelo con voces reales.
 Solo descargas un programa pequeño (10 KB), no todo el proyecto. Toma unos 15 minutos.
 
+¿Solo te falta la orden nueva? Usa la [guía para grabar «fuego»](GUIA_GRABAR_FUEGO.md), que toma 3 minutos.
+
 Necesitas una computadora con **Windows** y micrófono (el de la laptop sirve).
 
 ## 1. Descargar el programa
