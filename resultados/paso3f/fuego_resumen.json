@@ -1,0 +1,78 @@
+{
+ "forma": "FT desde el pre-entrenamiento",
+ "lr": 0.0003,
+ "semilla": 44,
+ "umbral": 0.9,
+ "entra": true,
+ "condiciones": {
+  "F1 de antes": true,
+  "falsas alarmas": true,
+  "reconoce fuego": true
+ },
+ "val": {
+  "f1_macro": 0.9334636147464072,
+  "f1_clases_de_antes": 0.9584841968868347,
+  "falsas_alarmas": 0.018666666666666668,
+  "falso_rechazo": 0.09016393442622951,
+  "reconoce_fuego": 0.8333333333333334,
+  "precision_fuego": 0.6666666666666666,
+  "parecidas_como_fuego": 0.09433962264150944
+ },
+ "paso3_val": {
+  "f1_macro": 0.8396219547622142,
+  "f1_clases_de_antes": 0.9462739955482327,
+  "falsas_alarmas": 0.016,
+  "falso_rechazo": 0.1557377049180328,
+  "reconoce_fuego": 0.0,
+  "precision_fuego": 0.0,
+  "parecidas_como_fuego": 0.0
+ },
+ "clips": {
+  "alto": {
+   "train": 313,
+   "val": 26,
+   "test": 45
+  },
+  "derecha": {
+   "train": 139,
+   "val": 10,
+   "test": 18
+  },
+  "izquierda": {
+   "train": 141,
+   "val": 12,
+   "test": 18
+  },
+  "arriba": {
+   "train": 147,
+   "val": 14,
+   "test": 26
+  },
+  "espera": {
+   "train": 91,
+   "val": 8,
+   "test": 13
+  },
+  "sigue": {
+   "train": 344,
+   "val": 40,
+   "test": 42
+  },
+  "fuego": {
+   "train": 125,
+   "val": 12,
+   "test": 18
+  },
+  "desconocido": {
+   "train": 3816,
+   "val": 335,
+   "test": 490
+  },
+  "silencio": {
+   "train": 344,
+   "val": 40,
+   "test": 45
+  }
+ },
+ "dispositivo": "cuda"
+}
