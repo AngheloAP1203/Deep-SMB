@@ -31,6 +31,7 @@ python demo/demo_voz.py --rom "ruta/a/tu/rom.nes" --mic 1
 | izquierda | igual, hacia la izquierda | ← |
 | arriba | salta. Con «Salto inteligente» (viene apagado; se prende en el menú) la red del Paso 6 elige cuánto mantener A y cuánto avanzar en el aire. Sin él: A pulsado 0.5 s; si Mario venía caminando sigue avanzando 0.75 s, y si estaba quieto salta en vertical (para no pasarse de una orilla: primero «derecha» y luego «arriba») | A (+ →) |
 | alto | se detiene: pulsa 0.1 s la dirección contraria para no patinar (con la ROM, el patinazo baja de 59 a 32 px) | suelta → y ←; contraria 0.1 s |
+| fuego | con la flor, lanza una bola de fuego; sin la flor no hace nada. La red la aprendió en `Paso3f_Orden_fuego.ipynb`. En el menú no hace nada | B, 0.1 s |
 | espera | pausa el juego y abre el menú de la pausa | ninguno: el emulador deja de avanzar |
 | sigue | jugando: camina sin parar en la última dirección hasta «alto». En pausa: reanuda | → o ← |
 
@@ -88,6 +89,15 @@ accesibilidad de muchos juegos. Las dos se ven abajo a la derecha y también se 
 Para quien acompaña también hay teclas: **M** = cambiar de micrófono · **V** = velocidad · **P** =
 modo práctica · **Enter** = empezar o pausa · **R** = reiniciar · **F12** = captura · **Esc** = salir. Ninguna
 hace falta para jugar.
+
+## La orden «fuego»
+
+La red con «fuego» es `modelos/voz/modelo_voz_fuego.pt` (si falta, la demo usa la del Paso 3, sin esa orden). En el test
+del MSWC reconoce 17 de 18 «fuego», pero toma por «fuego» 8 de 82 palabras parecidas («juego», «luego»). Exige más
+seguridad para «fuego» (τ = 0.9) que para las otras (0.8). Simulando la demo con 390 grabaciones de órdenes del grupo,
+las seis de siempre aciertan 83 %, frente a 85 % con la red del Paso 3: se pierde un poco a cambio de la orden nueva.
+Para volver a la anterior: `--modelo modelos/voz/modelo_voz.pt` (desde la carpeta del proyecto). No hay grabaciones
+del grupo diciendo «fuego», así que eso falta medirlo.
 
 ## Cómo decide
 

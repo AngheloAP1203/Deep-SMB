@@ -27,7 +27,9 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 RAIZ = Path(__file__).resolve().parent.parent
-MODELO = RAIZ / 'modelos' / 'voz' / 'modelo_voz.pt'
+MODELO = RAIZ / 'modelos' / 'voz' / 'modelo_voz_fuego.pt'      # con «fuego» (Paso 3f)
+if not MODELO.exists():
+    MODELO = RAIZ / 'modelos' / 'voz' / 'modelo_voz.pt'        # las seis órdenes del Paso 3
 MODELO_INTENCION = RAIZ / 'modelos' / 'intencion' / 'modelo_intencion.pt'
 MODELO_SALTO = RAIZ / 'modelos' / 'salto' / 'modelo_salto_paso8.pt'   # Paso 8 (el del Paso 6 sigue en modelo_salto.pt)
 MODELO_PELIGRO = RAIZ / 'modelos' / 'asistencia' / 'modelo_peligro.pt'
@@ -35,6 +37,7 @@ ASISTENCIA_PAUSA = 15   # la asistencia no actúa si el jugador dio una orden ha
 # Fusión con el modelo de intención (Paso 5): si el juego indica que el jugador va a saltar
 # (intención >= BETA), «arriba» se acepta con p >= TAU_RAPIDO en una sola ventana.
 BETA, TAU_RAPIDO = 0.7, 0.5
+TAU_PASO3 = 0.8
 REGISTROS = Path(__file__).resolve().parent / 'registros'
 
 # Parámetros de la detección en vivo. El modelo, su umbral τ y el nivel a −20 dBFS son los del Paso 3/3b;
@@ -53,6 +56,8 @@ REPETIR_S = 2.5        # una orden cuenta como repetición si llega a menos de e
 FRENO_CUADROS = 6       # «alto»: 0.1 s hacia el lado contrario para no patinar
 CAMINAR_SIEMPRE = 10 ** 9  # «sigue» mientras se juega: camina hasta que se diga «alto»
 SALTO_ADELANTE_CUADROS = 45  # si Mario venía caminando, «arriba» lo hace avanzar al menos 0.75 s más
+FUEGO_CUADROS = 6      # «fuego»: B pulsado 0.1 s lanza una bola (antes se suelta 2 cuadros, por si corría)
+PODER, CON_FLOR = 0x0756, 2   # RAM: 0 = Mario chico, 1 = grande, 2 = con la flor
 START_CUADROS = 6      # pulso de START para empezar en el título
 VELOCIDADES = [1.0, 0.75, 0.5]   # V cambia la velocidad del juego: más lento da tiempo a la voz
 VIDAS = 0x075A         # RAM: vidas que quedan menos una
@@ -87,6 +92,11 @@ class ModeloVoz:
         import librosa
         ck = torch.load(ruta, map_location='cpu', weights_only=True)
         self.cfg, self.clases, self.ordenes, self.tau = ck['cfg'], ck['clases'], ck['ordenes'], ck['umbral']
+        self.tau_orden = {}
+        if 'fuego' in self.ordenes:
+            # el umbral del Paso 3f (0.9) queda solo para «fuego»; las otras siguen con el 0.8 del Paso 3, porque
+            # con 0.9 la demo perdía muchas más órdenes con las voces del grupo
+            self.tau, self.tau_orden = TAU_PASO3, {'fuego': ck['umbral']}
         self.red = RedVoz(len(self.clases), self.cfg['CANALES'], self.cfg['DROPOUT'])
         self.red.load_state_dict(ck['pesos'])
         self.red.eval()
@@ -121,7 +131,7 @@ class ModeloVoz:
     def decidir(self, p):
         """Igual que en el Paso 3: si la clase más probable es una orden y no llega a τ, se toma como «desconocido»."""
         i = int(p.argmax())
-        if i in self.i_ord and p[i] < self.tau:
+        if i in self.i_ord and p[i] < self.tau_orden.get(self.clases[i], self.tau):
             i = self.i_desc
         return self.clases[i]
 
@@ -323,6 +333,7 @@ class Mando:
         self.ultima_dir = None       # y cuál fue
         self.freno, self.freno_cuadros = None, 0   # al decir «alto», pulsa la dirección contraria un momento
         self.salto = 0               # cuadros que falta mantener A
+        self.fuego = 0               # cuadros que falta para terminar de lanzar una bola de fuego
         self.start = 0               # cuadros que falta mantener START
         self.pausado = False
         self.correr = False          # B pulsado: corre más rápido, pero es más difícil de controlar con la voz
@@ -335,6 +346,10 @@ class Mando:
         self.tras_salto = (None, 0)  # dirección y cuadros de caminar que se retoman al terminar el salto
 
     def aplicar(self, orden):
+        if orden == 'fuego' and not self.en_titulo:
+            if not self.pausado:
+                self.fuego = FUEGO_CUADROS + 2      # no interrumpe el salto ni la caminata en curso
+            return
         if self.plan is not None and not self.pausado:
             # otra orden en medio del salto inteligente: se retoma lo de antes y se aplica la orden
             self.direccion, self.mover = self.tras_salto
@@ -407,6 +422,8 @@ class Mando:
 
     def byte(self):
         b = self._botones()
+        if self.fuego > 0 and not (self.pausado or self.en_titulo or b & BOTON['start']):
+            b = b & ~BOTON['B'] if self.fuego > FUEGO_CUADROS else b | BOTON['B']
         self.a_antes = bool(b & BOTON['A'])
         return b
 
@@ -448,6 +465,7 @@ class Mando:
             if self.mover == 0:
                 self.direccion = None
         self.salto = max(0, self.salto - 1)
+        self.fuego = max(0, self.fuego - 1)
         self.freno_cuadros = max(0, self.freno_cuadros - 1)
         self.start = max(0, self.start - 1)
 
@@ -538,10 +556,10 @@ class MenuPausa:
 FONDO, PANEL, BORDE = (14, 17, 30), (24, 28, 46), (44, 50, 78)
 TEXTO, TENUE = (236, 239, 248), (140, 148, 178)
 COLOR = {'derecha': (64, 201, 120), 'izquierda': (80, 156, 255), 'arriba': (255, 184, 64), 'alto': (255, 92, 92),
-         'espera': (178, 124, 255), 'sigue': (54, 211, 204), 'desconocido': (120, 128, 156), 'silencio': (84, 92, 120)}
-ICONO = {'derecha': '→', 'izquierda': '←', 'arriba': '↑', 'alto': '■', 'espera': '❚❚', 'sigue': '▶'}
+         'espera': (178, 124, 255), 'fuego': (255, 128, 72), 'sigue': (54, 211, 204), 'desconocido': (120, 128, 156), 'silencio': (84, 92, 120)}
+ICONO = {'derecha': '→', 'izquierda': '←', 'arriba': '↑', 'alto': '■', 'espera': '❚❚', 'sigue': '▶', 'fuego': '●'}
 QUE_HACE = {'derecha': 'camina a la derecha', 'izquierda': 'camina a la izquierda', 'arriba': 'salta',
-            'alto': 'se detiene', 'espera': 'pausa', 'sigue': 'reanuda'}
+            'alto': 'se detiene', 'espera': 'pausa', 'sigue': 'reanuda', 'fuego': 'lanza una bola de fuego'}
 
 
 class Pantalla:
@@ -648,17 +666,17 @@ class Pantalla:
         else:
             self.caja(self.juego, 'Prueba de voz · sin juego')
             j = self.juego
-            self.texto('Las seis órdenes', (j.x + 40, j.y + 56), self.f_titulo)
+            self.texto('Las órdenes', (j.x + 40, j.y + 56), self.f_titulo)
             self.texto('Di una palabra sola, natural, a unos 40 cm de la laptop.', (j.x + 40, j.y + 96), self.f_txt, TENUE)
-            y = j.y + 150
-            for o in ['derecha', 'izquierda', 'arriba', 'alto', 'espera', 'sigue']:
+            y = j.y + 136
+            for o in [x for x in ['derecha', 'izquierda', 'arriba', 'alto', 'espera', 'sigue', 'fuego'] if x in clases]:
                 on = ultima is not None and ultima['orden'] == o and time.perf_counter() - ultima['t_aplicado'] < 2.5
                 fila = pg.Rect(j.x + 40, y, j.w - 80, 56)
                 pg.draw.rect(w, COLOR[o] if on else (30, 35, 56), fila, border_radius=12)
                 self.texto(ICONO[o], (fila.x + 36, fila.centery), self.f_simb, (14, 17, 30) if on else COLOR[o], centro=True)
                 self.texto(o, (fila.x + 76, fila.y + 12), self.f_titulo, (14, 17, 30) if on else TEXTO)
                 self.texto(f'Mario {QUE_HACE[o]}', (fila.right - 20, fila.y + 18), self.f_txt, (14, 17, 30) if on else TENUE, derecha=True)
-                y += 66
+                y += 62
             self.texto('Para jugar: python demo/demo_voz.py --rom "ruta/a/tu/rom.nes"', (j.centerx, j.bottom - 30), self.f_mono, TENUE, centro=True)
 
         x0, ancho = 716, 540
@@ -694,7 +712,7 @@ class Pantalla:
                 self.texto(f'juego: salto {pi:.0%}', (r.x + 230, r.y + 12), self.f_peq, COLOR['arriba'] if pi >= BETA else TENUE)
             else:
                 self.texto('ayuda del juego: no', (r.x + 230, r.y + 12), self.f_peq, TENUE)
-        y = r.y + 40
+        y, alto_fila = r.y + 40, 22 if len(clases) <= 8 else 20
         top = int(np.argmax(det.probs)) if det.probs.sum() > 0 else -1
         for i, cl in enumerate(clases):
             p = float(det.probs[i]) if det.probs.sum() > 0 else 0.0
@@ -704,9 +722,9 @@ class Pantalla:
             if p > 0.005:
                 pg.draw.rect(w, COLOR[cl] if i == top else (70, 78, 110), (b.x, b.y, max(12, int(b.w * p)), b.h), border_radius=6)
             self.texto(f'{p:4.0%}', (r.right - 18, y - 2), self.f_mono, TEXTO if i == top else TENUE, derecha=True)
-            y += 22
+            y += alto_fila
         xt = r.x + 120 + int((ancho - 200) * tau)
-        pg.draw.line(w, (255, 255, 255), (xt, r.y + 36), (xt, r.y + 40 + 22 * len(clases) - 6), 1)
+        pg.draw.line(w, (255, 255, 255), (xt, r.y + 36), (xt, r.y + 40 + alto_fila * len(clases) - 6), 1)
         self.texto(f'τ = {tau}', (xt - 18, r.y + 12), self.f_peq, TENUE)
 
         # mando
@@ -934,6 +952,8 @@ def main():
                         salto_cuadro = f'{a_cuadros}/{f_cuadros}'
                     else:
                         mando.aplicar(ev['orden'])
+                        if ev['orden'] == 'fuego' and env is not None and not mando.pausado and int(env.ram[PODER]) != CON_FLOR:
+                            ev['que'] = 'Mario necesita la flor'
                     if mando.pausado and not pausado_antes:
                         menu.abrir()
                 ev['t_aplicado'] = time.perf_counter()
