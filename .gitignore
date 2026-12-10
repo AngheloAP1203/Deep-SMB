@@ -17,3 +17,5 @@ __pycache__/
 
 # copia de datos para subir a Kaggle (se regenera con Paso8a)
 kaggle_paso8/
+kaggle_paso9/
+resultados/paso9/kaggle/pesos_paso9.pt
