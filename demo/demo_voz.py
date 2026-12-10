@@ -556,10 +556,23 @@ class MenuPausa:
         return None
 
 
-def dar_flor(ram):
+class Suelo:
+    """Si Mario está en el suelo. A veces el juego deja el estado en «cayendo» (2) aunque Mario ya camine por el
+    suelo; si la altura no cambia en varios cuadros y no tiene velocidad vertical, también cuenta como suelo."""
+    def __init__(self):
+        self.y, self.iguales = None, 0
+
+    def cuadro(self, ram):
+        estado, y = int(ram[0x1D]), int(ram[0xCE])
+        quieta = estado == 2 and int(ram[0x9F]) == 0 and y == self.y
+        self.iguales, self.y = (self.iguales + 1 if quieta else 0), y
+        return estado == 0 or self.iguales >= 5
+
+
+def dar_flor(ram, en_suelo):
     """Le pone a Mario la flor de fuego escribiendo en la RAM del juego (opción «Flor de fuego» del menú).
     Solo mientras se juega, con Mario en el suelo y sin parpadear por un golpe. Devuelve True si se la dio."""
-    if int(ram[MODO_JUEGO]) != 1 or int(ram[0x0E]) != 8 or int(ram[0x1D]) != 0 or int(ram[HERIDO]) > 0:
+    if int(ram[MODO_JUEGO]) != 1 or int(ram[0x0E]) != 8 or not en_suelo or int(ram[HERIDO]) > 0:
         return False
     if int(ram[PODER]) == CON_FLOR and int(ram[TAMANO]) == 0:
         return False
@@ -909,6 +922,7 @@ def main():
     if env is not None and MODELO_PELIGRO.exists():
         from asistencia import Asistencia, NIVELES, decidir
         asist = Asistencia(MODELO_PELIGRO)
+    suelo = Suelo()
     n_orden, n_asistio, p_muere = -999, -999, 0.0
     menu = MenuPausa(a.velocidad, a.practica, mic.nombre, con_mic=not a.wav, correr=a.correr,
                      asistencia=None if asist is None else a.asistencia,
@@ -973,7 +987,7 @@ def main():
                     pausado_antes = mando.pausado
                     if (ev['orden'] == 'arriba' and salto_red is not None and menu.salto and not mando.en_titulo
                             and not mando.pausado and not menu.correr and mando.plan is None
-                            and int(env.ram[0x0E]) == 8 and int(env.ram[0x1D]) == 0 and mando.ultima_dir != 'izquierda'):
+                            and int(env.ram[0x0E]) == 8 and mando.en_suelo and mando.ultima_dir != 'izquierda'):
                         # salto inteligente: Mario está en el suelo mirando a la derecha; la red elige el salto
                         a_cuadros, f_cuadros = salto_red.elegir(env.ram, mando.caminando())
                         mando.salto_elegido(a_cuadros, f_cuadros)
@@ -1022,10 +1036,11 @@ def main():
                     mando.empezar = False
                 if menu.practica and int(env.ram[VIDAS]) < 2:
                     env.ram[VIDAS] = 2          # el contador empieza en 0: 2 = tres vidas
+                en_suelo = suelo.cuadro(env.ram)
                 if menu.flor:
-                    dar_flor(env.ram)
+                    dar_flor(env.ram, en_suelo)
                 mando.correr = menu.correr
-                mando.en_suelo = int(env.ram[0x1D]) == 0
+                mando.en_suelo = en_suelo
                 p_muere = 0.0
                 if (asist is not None and menu.asistencia in NIVELES and not mando.en_titulo and not mando.pausado
                         and not menu.correr and mando.plan is None and mando.salto == 0 and mando.en_suelo
