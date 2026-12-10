@@ -35,6 +35,7 @@ Una persona que no puede usar bien las manos dice una orden en español («derec
 | 6 | Salto inteligente: la red elige cuánto saltar | `Paso6_Salto_inteligente.ipynb` | hecho: se prende en el menú |
 | 7 | Asistencia: salta o frena si Mario está por morir | `Paso7_Asistencia_compartida.ipynb` | hecho: la usa la demo |
 | 8 | Datos de 30 niveles para mejorar salto y peligro | `Paso8a` a `Paso8c` | hecho: el salto nuevo quedó en la demo; la red de peligro no cambió |
+| 9 | Red de peligro con todos los niveles | `Paso9_Peligro_horizonte.ipynb`, `Paso9b` | hecho: salva menos que la del Paso 7, la demo no cambia |
 | — | Demo: micrófono → modelo de voz → botones → emulador | `demo/demo_voz.py` | hecha y probada hablando al micrófono |
 | — | Documento final (incluye impacto social, legal, ético y ODS) | `IMPACTO_ETICA_Y_LIMITACIONES.md` | borrador escrito; falta que el grupo lo revise y lo pase al documento |
 | — | Ensayo de la exposición | — | falta |
@@ -100,7 +101,8 @@ Cambios respecto del plan original:
 | Peligro (CNN, Paso 7) | Salta o frena si Mario está por morir | ROC-AUC 0.967; evita 24 de 39 muertes repetidas en el emulador; actúa unas 9 veces por minuto |
 
 Las tres aprendieron de partidas de una sola persona, casi todas en 1-1. En el Paso 8 se probó con datos de 30
-niveles y no mejoró en nuestras partidas.
+niveles y no mejoró en nuestras partidas. En el Paso 9 se midió también en niveles no vistos: la mejor red nueva
+salva 15.5 % de las muertes y la actual 13.3 %, y en nuestras partidas la actual es mejor (51.6 % contra 45.1 %).
 
 **Latencia jugando**, del fin de la ventana de audio al botón: mediana 28 ms, percentil 95 de 41 ms y máximo 89 ms en 744 órdenes de 11 partidas.
 

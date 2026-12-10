@@ -1,0 +1,56 @@
+{
+ "estados_partidas": 8449,
+ "estados_niveles": 3238,
+ "muertes_partidas": 113,
+ "muertes_niveles": 196,
+ "gana": "D",
+ "entra": false,
+ "condiciones": {
+  "niveles no vistos: salva más": true,
+  "nuestras partidas, alto: no salva menos": false,
+  "nuestras partidas, bajo: no salva menos": false,
+  "actúa hasta 1.25 veces": true
+ },
+ "salvadas_partidas": {
+  "alto": {
+   "A": 51.6,
+   "B": 37.2,
+   "C": 32.4,
+   "D": 45.1
+  },
+  "bajo": {
+   "A": 48.1,
+   "B": 46.9,
+   "C": 39.2,
+   "D": 43.1
+  }
+ },
+ "salvadas_niveles": {
+  "alto": {
+   "A": 13.3,
+   "B": 10.4,
+   "C": 13.3,
+   "D": 15.5
+  },
+  "bajo": {
+   "A": 13.8,
+   "B": 7.7,
+   "C": 10.2,
+   "D": 10.5
+  }
+ },
+ "por_minuto": {
+  "bajo": {
+   "A": 12.49,
+   "B": 9.73,
+   "C": 10.01,
+   "D": 9.24
+  },
+  "alto": {
+   "A": 14.07,
+   "B": 11.74,
+   "C": 12.47,
+   "D": 11.54
+  }
+ }
+}

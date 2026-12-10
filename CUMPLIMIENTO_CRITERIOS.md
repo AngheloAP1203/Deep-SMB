@@ -101,7 +101,7 @@ semillas, documentación de resultados).
 |---|---|---|
 | PyTorch para construir, entrenar y validar | ✅ | `Dataset`, `DataLoader`, `nn.Module`, early stopping en los cuadernos 3 y 4 |
 | Tabla de hiperparámetros con el porqué de cada valor | ✅ | Cuadernos 3 y 4; `Plan_y_avance.md` §5.5 |
-| Búsqueda de hiperparámetros en validación | ✅ | Voz: 2 tasas por estrategia (`modelos/voz/resultados.json`); juego: GRU con 2 tasas, LSTM, sin memoria; «fuego»: 3 estrategias × 3 semillas (`Paso3f`); salto y peligro: batch normalization, dropout y parada temprana frente a la red sin regularizar (`Paso8b2`, `Paso8b3`) |
+| Búsqueda de hiperparámetros en validación | ✅ | Voz: 2 tasas por estrategia (`modelos/voz/resultados.json`); juego: GRU con 2 tasas, LSTM, sin memoria; «fuego»: 3 estrategias × 3 semillas (`Paso3f`); salto y peligro: batch normalization, dropout y parada temprana frente a la red sin regularizar (`Paso8b2`, `Paso8b3`, `Paso9b`) |
 | Test una sola vez al final | ✅ | Cuadernos 3, 3f y 4. En las partidas del juego se prueba con la partida dejada fuera |
 | Curvas de entrenamiento | ✅ | `figuras/V6_curvas_ordenes.png`, `figuras/J5_curvas.png`, `modelos/*/historial.csv` |
 | Partición sin fuga y comprobada | ✅ | Por nivel (juego) y por hablante (voz), con `assert` |
@@ -122,7 +122,7 @@ semillas, documentación de resultados).
 | Tratamiento de datos | 8 | `Paso1` y `Paso2` (limpieza, remuestreo, log-Mel, balanceo, ruido, partición por nivel y por hablante); `Paso8b3` (636 etiquetas imposibles encontradas y excluidas) |
 | Capas adecuadas | 2 | CNN para el log-Mel y para el mapa del nivel; CNN + LSTM para la secuencia de juego |
 | Feature extraction y fine-tuning | 2 | `Paso3` (órdenes) y `Paso3f` («fuego») |
-| Evaluación y análisis | 2 | Lecturas debajo de cada resultado, también cuando el experimento no funcionó (3e, 3g, 8b) |
+| Evaluación y análisis | 2 | Lecturas debajo de cada resultado, también cuando el experimento no funcionó (3e, 3g, 8b, 9) |
 | Exposición y demo | 2 | `demo/JUGAR.bat`; falta el ensayo |
 
 ## Lo que sigue pendiente (no se puede hacer sin el grupo)

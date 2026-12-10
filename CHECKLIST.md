@@ -24,6 +24,7 @@ un archivo que lo respalde. Los números están en `ESTADO_DEL_PROYECTO.md` y el
 - [x] «fuego» con cuatro personas del grupo (`Paso3g_Fuego_voces_grupo.ipynb`, laptop): τ baja a 0.8 y el ajuste con voces se descarta
 - [x] Modelo de intención (`Paso5_Modelo_intencion.ipynb`), salto inteligente (`Paso6_Salto_inteligente.ipynb`) y asistencia (`Paso7_Asistencia_compartida.ipynb`), laptop
 - [x] Datos de 30 niveles y tres experimentos para aprovecharlos (`Paso8a` a `Paso8c`, laptop y Kaggle)
+- [x] Red de peligro con todos los niveles (`Paso9_Peligro_horizonte.ipynb` y `Paso9b`, laptop y Kaggle): no mejora y la demo se queda con la del Paso 7
 - [x] Sesgo por género medido en test (voz) y por persona (voces del grupo)
 - [x] Parámetros, tamaño y latencia del modelo en CPU (voz y juego)
 

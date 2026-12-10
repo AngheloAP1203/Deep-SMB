@@ -189,7 +189,7 @@ de personas con dificultades del habla, evaluadas por grupo (§2).
 | Ajustar con pocas personas empeora para el resto | Falsas alarmas en test 0.040 → 0.057; F1 con 0 dB 0.895 → 0.841 (Paso 3e) | El ajuste personal debe quedarse en la máquina de cada persona, no reemplazar el modelo general |
 | Ruido fuerte | F1 0.927 limpio → 0.895 a 0 dB; falso rechazo 0.056 → 0.124 | En un ambiente ruidoso pierde el doble de órdenes |
 | El salto inteligente casi no cambia las cosas | Sobrevive 84.5 % frente a 82.6 % del salto fijo al decir «arriba» (7 partidas) | Diferencia dentro de la variación entre partidas; viene apagado |
-| Las ayudas no generalizan a todos los niveles | Con datos de 30 niveles (Paso 8), la validación en niveles nuevos empeora desde las primeras épocas | Se diseñaron y midieron sobre todo en 1-1 |
+| Las ayudas no generalizan a todos los niveles | Con datos de 30 niveles (Paso 8), la validación en niveles nuevos empeora desde las primeras épocas. En el Paso 9 la asistencia evita 13.3 % de las muertes en niveles no vistos y 51.6 % en nuestras partidas | Sirven sobre todo en 1-1 |
 | «fuego» con voces reales | Acierta 73.5 % con 4 personas y 55 % si se dice bajito | El umbral se cambió mirando a esas mismas personas, así que el número es optimista |
 | Falsas alarmas en vivo | 0.133 con las voces del grupo en la simulación de la demo (Paso 3g), más que el 0.040 del MSWC | La ventana deslizante ve palabras cortadas que el modelo no vio al entrenar |
 | Pocos hiperparámetros probados | 2 tasas por estrategia en la voz, 4 configuraciones en el juego | Puede haber una configuración mejor que no probamos |
