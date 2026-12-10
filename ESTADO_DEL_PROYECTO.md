@@ -98,7 +98,7 @@ Cambios respecto del plan original:
 |---|---|---|
 | Intención (MLP, Paso 5) | Estima si el jugador está por decir «arriba» | ROC-AUC 0.881; «arriba» llega unos 92 ms antes |
 | Salto (CNN, Pasos 6 y 8) | Elige cuánto saltar y avanzar | Al decir «arriba», Mario sobrevive 84.5 % frente a 82.6 % del salto fijo: diferencia no concluyente |
-| Peligro (CNN, Paso 7) | Salta o frena si Mario está por morir | ROC-AUC 0.967; evita 24 de 39 muertes repetidas en el emulador; actúa unas 9 veces por minuto |
+| Peligro (CNN, Paso 7) | Salta o frena si Mario está por morir | ROC-AUC 0.967; evita 24 de 39 muertes repetidas en el emulador, sin contar muchas caídas a huecos que el registro no anotaba (con ellas, en el Paso 9, 58 de 113 con asistencia alta); actúa unas 9 veces por minuto |
 
 Las tres aprendieron de partidas de una sola persona, casi todas en 1-1. En el Paso 8 se probó con datos de 30
 niveles y no mejoró en nuestras partidas. En el Paso 9 se midió también en niveles no vistos: la mejor red nueva
