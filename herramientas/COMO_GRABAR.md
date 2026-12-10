@@ -8,7 +8,7 @@ fuera del repositorio. No se suben a GitHub. En Kaggle solo van como dataset **p
 
 ## Para quien va a grabar (unos 15 minutos)
 
-La guía paso a paso está en [`GUIA_GRABAR.md`](../GUIA_GRABAR.md). En resumen:
+La guía paso a paso está en [`GUIA_GRABAR.md`](GUIA_GRABAR.md). En resumen:
 
 1. Descarga solo el programa (10 KB): https://github.com/AngheloAP1203/Deep-SMB/releases/latest/download/Grabar_voces_Grupo9.zip
 2. Descomprímelo (clic derecho → Extraer todo).

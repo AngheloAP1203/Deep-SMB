@@ -38,7 +38,7 @@ Una persona que no puede usar bien las manos dice una orden en español («derec
 | 9 | Red de peligro con todos los niveles | `Paso9_Peligro_horizonte.ipynb`, `Paso9b` | hecho: salva menos que la del Paso 7, la versión final no cambia |
 | 10 | Red de peligro con más partidas | `Paso10_Peligro_mas_partidas.ipynb`, `Paso10b` | hecho: empata con la del Paso 7 y actúa menos, pero no cumple la regla; la versión final no cambia |
 | — | Versión final: micrófono → modelo de voz → botones → emulador | `juego/mario_voz.py` | hecha y probada hablando al micrófono |
-| — | Documento final (incluye impacto social, legal, ético y ODS) | `IMPACTO_ETICA_Y_LIMITACIONES.md` | borrador escrito; falta que el grupo lo revise y lo pase al documento |
+| — | Documento final (incluye impacto social, legal, ético y ODS) | `informe/Informe_Final_Grupo9.docx` | escrito en APA 7; falta que el grupo lo revise |
 | — | Ensayo de la exposición | — | falta |
 
 Cambios respecto del plan original:
@@ -111,7 +111,7 @@ red empata con la actual: 43.9 % contra 42.3 % de 142 muertes nuestras y 15.0 % 
 ## Lo que falta
 
 1. **Documento final:** el borrador de impacto, ODS, limitaciones y por qué no Whisper está en
-   `IMPACTO_ETICA_Y_LIMITACIONES.md`; falta que el grupo lo revise y lo pase al documento. Qué cubre cada
+   `IMPACTO_ETICA_Y_LIMITACIONES.md`; ya está pasado al informe (`informe/`). Qué cubre cada
    criterio de evaluación: `CUMPLIMIENTO_CRITERIOS.md`.
 2. **Ensayo** y reparto de quién explica cada parte.
 3. Opcional: más voces de mujeres.
