@@ -71,6 +71,8 @@ se quedan en Kaggle; no caben en el repositorio.
 | Paso 8b3, experimento 3, ejecutado (salidas en `resultados/paso8/kaggle_exp3/`) | https://www.kaggle.com/code/angheloap12/paso-8b3-salto-limpio-grupo-9 |
 | Paso 9, los dos exámenes (ejecutado en la laptop; en Kaggle solo se ve, porque la ROM no se sube) | https://www.kaggle.com/code/angheloap12/paso-9-examen-de-peligro-grupo-9 |
 | Paso 9b, entrenamiento, ejecutado (los pesos están en el Output de la versión 1) | https://www.kaggle.com/code/angheloap12/paso-9b-peligro-en-todos-los-niveles-grupo-9 |
+| Paso 10, los dos exámenes (ejecutado en la laptop; en Kaggle solo se ve) | https://www.kaggle.com/code/angheloap12/paso-10-examen-de-peligro-grupo-9 |
+| Paso 10b, entrenamiento, ejecutado (los pesos están en el Output de la versión 1) | https://www.kaggle.com/code/angheloap12/paso-10b-peligro-con-mas-partidas-grupo-9 |
 
 Para ver rápido cómo vamos, leer `ESTADO_DEL_PROYECTO.md`. Para continuar el trabajo, `Plan_y_avance.md`: la sección 3 dice qué
 está hecho y la sección 6 el orden de lo que falta.
