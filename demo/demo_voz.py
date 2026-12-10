@@ -330,6 +330,8 @@ class Mando:
         self.empezar = False         # se pidió empezar: se pulsa START hasta que el juego arranque
         self.en_suelo = True         # lo actualiza el bucle principal (RAM 0x1D)
         self.plan = None             # salto inteligente en curso (salto.Plan)
+        self.hasta_caer = False      # el salto en curso es de la asistencia: termina al caer
+        self.a_antes = False         # A estaba pulsado en el cuadro anterior
         self.tras_salto = (None, 0)  # dirección y cuadros de caminar que se retoman al terminar el salto
 
     def aplicar(self, orden):
@@ -384,6 +386,7 @@ class Mando:
             return
         self.tras_salto = (self.direccion, self.mover) if caminando else (None, 0)
         self.plan = Plan(SALTO_CUADROS, 999 if caminando else 0, caminando)
+        self.hasta_caer = True
         self.direccion, self.mover, self.salto = None, 0, 0
 
     def salto_elegido(self, cuadros_a, cuadros_avance):
@@ -393,6 +396,7 @@ class Mando:
         caminando = self.caminando()
         self.tras_salto = (self.direccion, self.mover) if caminando else (None, 0)
         self.plan = Plan(cuadros_a, cuadros_avance, caminando)
+        self.hasta_caer = False
         self.direccion, self.mover, self.salto = None, 0, 0
 
     def pulsar_start(self):
@@ -402,6 +406,11 @@ class Mando:
             self.pausado = not self.pausado
 
     def byte(self):
+        b = self._botones()
+        self.a_antes = bool(b & BOTON['A'])
+        return b
+
+    def _botones(self):
         if self.start > 0:
             # START va solo: con B pulsado el juego no lo toma en el título (probado con la ROM)
             return BOTON['start']
@@ -409,7 +418,14 @@ class Mando:
             return 0
         b = BOTON['B'] if self.correr else 0             # B = correr; se prende o apaga en el menú de la pausa
         if self.plan is not None and not self.pausado:
-            pb = self.plan.botones(self.en_suelo)
+            if self.plan.t == 0 and self.a_antes:
+                # A venía pulsado de otro salto: hay que soltarlo un cuadro o el juego no vuelve a saltar
+                return b | (BOTON['derecha'] if self.plan.caminando else 0)
+            if self.hasta_caer and self.en_suelo and self.plan.t > self.plan.a:
+                # el avance de la asistencia (999 cuadros) dura solo hasta caer; si no, la dejaba apagada 16 s
+                pb = None
+            else:
+                pb = self.plan.botones(self.en_suelo)
             if pb is not None:
                 return b | pb
             self.plan = None                             # terminó el salto: retoma lo que hacía antes

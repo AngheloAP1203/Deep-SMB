@@ -167,6 +167,12 @@ Medido en el Paso 7, con redes que no vieron la partida:
 En el historial, sus acciones salen como «arriba · asistencia» o «alto · asistencia». Se cambia de nivel en el
 menú o al abrir con `--asistencia no|bajo|alto`.
 
+Al revisar una partida del 9 de diciembre aparecieron dos errores de programación, ya corregidos. El salto de la
+asistencia con Mario caminando no terminaba al caer sino 16 s después, o cuando llegaba otra orden, y mientras tanto
+no vigilaba. Y si A seguía pulsado de otro salto, el siguiente no se hacía. Repitiendo en el emulador 9 de las 10
+muertes de esa partida (en la otra no había un punto de partida válido), el código anterior muere en las 9 y el
+corregido pasa con vida 4, hasta 2 s después del momento de cada muerte.
+
 ## Salto inteligente (Pasos 6 y 8)
 
 Con un solo «arriba» el salto era siempre igual, y en las torres del final del 1-1 se pasaba de largo. Ahora el
