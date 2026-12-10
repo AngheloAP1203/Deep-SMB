@@ -1,11 +1,11 @@
-# Demo · Mario por voz
+# Mario por voz
 
 El programa escucha el micrófono, reconoce la orden con el modelo de voz del Paso 3
 (`modelos/voz/modelo_voz.pt`) y pulsa los botones en un emulador de NES (nes-py).
 
 ## Cómo abrirla
 
-1. Copia **tu propia ROM** de Super Mario Bros (`.nes`) dentro de esta carpeta `demo/`.
+1. Copia **tu propia ROM** de Super Mario Bros (`.nes`) dentro de esta carpeta `juego/`.
    El `.gitignore` bloquea los `.nes`: nunca se sube a GitHub ni a Kaggle.
 2. Doble clic en **`JUGAR.bat`**. La primera vez instala lo necesario (pygame-ce, nes-py, torch,
    librosa, sounddevice).
@@ -17,10 +17,10 @@ Sirve para practicar antes de jugar.
 Desde la consola:
 
 ```powershell
-python demo/demo_voz.py --rom "ruta/a/tu/rom.nes"
-python demo/demo_voz.py --sin-juego
-python demo/demo_voz.py --listar-mics
-python demo/demo_voz.py --rom "ruta/a/tu/rom.nes" --mic 1
+python juego/mario_voz.py --rom "ruta/a/tu/rom.nes"
+python juego/mario_voz.py --sin-juego
+python juego/mario_voz.py --listar-mics
+python juego/mario_voz.py --rom "ruta/a/tu/rom.nes" --mic 1
 ```
 
 ## Órdenes
@@ -36,7 +36,7 @@ python demo/demo_voz.py --rom "ruta/a/tu/rom.nes" --mic 1
 | sigue | jugando: camina sin parar en la última dirección hasta «alto». En pausa: reanuda | → o ← |
 
 B (correr) está apagado de entrada y se prende en el menú de la pausa, o al abrir con `--correr`.
-Al principio lo dejamos siempre pulsado para que Mario fuera más rápido, pero al probar la demo
+Al principio lo dejamos siempre pulsado para que Mario fuera más rápido, pero al probar el juego
 corría demasiado para controlarlo con la voz, que tarda unos cientos de milisegundos en llegar.
 Medido con la ROM:
 
@@ -54,7 +54,7 @@ Caminar: cada «derecha» que llega a menos de 2.5 s de la anterior suma 1.5 s m
 
 ## Todo por voz
 
-La demo se puede usar entera sin manos, porque está pensada para personas que no pueden usar un
+El juego se puede usar entera sin manos, porque está pensada para personas que no pueden usar un
 control ni un teclado. Para empezar basta decir cualquier orden en la pantalla de título. Al decir
 «espera», el juego se pausa y aparece un menú. **Cada opción muestra la palabra que la cambia**: se lee, se dice
 y listo. Son las mismas órdenes del juego, así que no hubo que reentrenar nada:
@@ -79,7 +79,7 @@ no logró usarlo: había que recorrer varias filas con la voz y no quedaba claro
 una sola palabra.
 
 Cambiar de micrófono tiene un riesgo: si el nuevo no oye a la persona, ya no podría volver
-por voz. Por eso, si en 10 s no llega ninguna orden por el micrófono nuevo, la demo vuelve sola al de
+por voz. Por eso, si en 10 s no llega ninguna orden por el micrófono nuevo, el juego vuelve sola al de
 antes.
 
 Jugar por voz es más lento que con un control: entre decir la orden y que Mario la haga pasan unos
@@ -93,13 +93,13 @@ hace falta para jugar.
 
 ## La orden «fuego»
 
-La red con «fuego» es `modelos/voz/modelo_voz_fuego.pt` (si falta, la demo usa la del Paso 3, sin esa orden). En el test
+La red con «fuego» es `modelos/voz/modelo_voz_fuego.pt` (si falta, el juego usa la del Paso 3, sin esa orden). En el test
 del MSWC reconoce 17 de 18 «fuego», pero toma por «fuego» 8 de 82 palabras parecidas («juego», «luego»). El umbral es
-0.8 para todas las órdenes. Simulando la demo con 390 grabaciones de órdenes del grupo,
+0.8 para todas las órdenes. Simulando el juego con 390 grabaciones de órdenes del grupo,
 las seis de siempre aciertan 83 %, frente a 85 % con la red del Paso 3: se pierde un poco a cambio de la orden nueva.
 Para volver a la anterior: `--modelo modelos/voz/modelo_voz.pt` (desde la carpeta del proyecto).
 
-Con cuatro personas del grupo, la demo simulada reconoce 72 de 98 «fuego» (73 %), y casi la mitad se pierde cuando se
+Con cuatro personas del grupo, el juego simulada reconoce 72 de 98 «fuego» (73 %), y casi la mitad se pierde cuando se
 dice bajito. También dispara con «juego» 10 de 19 veces (`Paso3g_Fuego_voces_grupo.ipynb`).
 
 **Flor en cualquier momento.** Al decir «espera» y luego «fuego» se prende «Mario siempre con la flor de fuego» (viene
@@ -142,7 +142,7 @@ da más falsas alarmas con otras voces.
 En nuestras partidas, casi todas las muertes fueron por un «arriba» que llegó unos cuadros tarde frente a
 un goomba. El modelo de voz necesita oír casi toda la palabra, y eso toma cerca de medio segundo.
 
-La demo usa un segundo modelo, el **modelo de intención** (`intencion.py`, entrenado en
+El juego usa un segundo modelo, el **modelo de intención** (`intencion.py`, entrenado en
 `Paso5_Modelo_intencion.ipynb`). En cada cuadro lee de la RAM del juego dónde están los enemigos, los
 huecos y los muros, y cómo se mueve Mario, y estima si el jugador va a decir «arriba» en el próximo medio
 segundo. Es una MLP de 1057 parámetros entrenada con 4 partidas nuestras.
@@ -200,7 +200,7 @@ durante 6, 14, 22 o 30 cuadros, y avanzar 0, 10, 20, 30 o 45 cuadros a la derech
 venía caminando, sigue caminando.
 
 Las etiquetas salen del emulador: desde 1408 momentos de 6 partidas nuestras se probaron los 20 saltos para ver
-cuáles dejan a Mario vivo y cuánto avanza. La demo usa la misma clase `salto.Plan` que el simulador.
+cuáles dejan a Mario vivo y cuánto avanza. El juego usa la misma clase `salto.Plan` que el simulador.
 
 Con partidas no vistas, el salto de la red deja a Mario vivo en el 81.3 % de los casos, frente al 72.0 % del salto
 fijo. Pero en los momentos en que el jugador de verdad dijo «arriba», la diferencia es pequeña: 83.4 % frente a
@@ -210,16 +210,16 @@ Una primera versión, en la que Mario se quedaba quieto al caer, hizo perder má
 viene **apagado**. Se prende desde el menú o al abrir con `--salto-inteligente`. Solo actúa con Mario en el suelo,
 mirando a la derecha y sin correr. La última orden muestra el salto elegido («salto medio, avanza mucho»).
 
-Desde el Paso 8 la demo usa la red `modelos/salto/modelo_salto_paso8.pt`, que agrega batch normalization y dropout y
+Desde el Paso 8 el juego usa la red `modelos/salto/modelo_salto_paso8.pt`, que agrega batch normalization y dropout y
 se eligió en el experimento 3 (`Paso8b3_Salto_limpio_Kaggle.ipynb`). Al decir «arriba», sobrevive 84.5 % frente a
-82.6 % de lo que hace la demo sin ella; con 7 partidas esa diferencia no es concluyente, así que sigue apagado por
+82.6 % de lo que hace el juego sin ella; con 7 partidas esa diferencia no es concluyente, así que sigue apagado por
 defecto. Donde sí cambia las cosas es con Mario **quieto** frente a un escalón alto: en la escalera del final de 1-1,
 el salto vertical no avanza nada, y la red elige un salto largo que sube a la torre (82 px,
 `Paso8c_Prueba_emulador.ipynb`). Si te quedas trabado en un escalón, prende «Salto inteligente» en el menú.
 
 ## Tiempos
 
-Cada sesión guarda `demo/registros/latencias_<fecha>.csv` (no se sube) con una fila por orden:
+Cada sesión guarda `juego/registros/latencias_<fecha>.csv` (no se sube) con una fila por orden:
 
 | Columna | Qué mide |
 |---|---|
@@ -234,7 +234,7 @@ hablando de verdad.
 
 ## Registro de cada partida
 
-Con la ROM, cada sesión guarda también `demo/registros/partida_<fecha>.csv` (no se sube): una fila por
+Con la ROM, cada sesión guarda también `juego/registros/partida_<fecha>.csv` (no se sube): una fila por
 cuadro con mundo, nivel, posición de Mario (x, y), estado, vidas, botones pulsados y la orden que llegó
 en ese cuadro. Cuando Mario muere se agrega una fila `MUERTE n` y se guarda
 `muerte_<fecha>_<n>_x<posición>.png`: 6 imágenes de los últimos 3 s antes de morir. Con eso se ve en qué

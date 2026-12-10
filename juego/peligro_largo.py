@@ -48,7 +48,7 @@ def recorrer(ruta, rom):
     """Vuelve a jugar una partida y entrega (índice, fila, emulador) antes de cada cuadro, mientras el emulador
     coincida con lo grabado. Es la misma reproducción del Paso 7, más la flor de fuego de las partidas nuevas."""
     from nes_py import NESEnv
-    from demo_voz import dar_flor
+    from mario_voz import dar_flor
     filas = I.leer_partida(ruta)
     e = NESEnv(str(rom)); e.reset()
     cero = lambda q: q['x'] == '0' and q['y'] == '0' and q['estado'] == '0'
@@ -104,7 +104,7 @@ def generar_corta(args):
 
 
 def repetir_muerte(e, filas, desde, muerte, red, umbral):
-    """Repite los botones del jugador y deja actuar a la asistencia con las reglas de la demo. Después del momento de
+    """Repite los botones del jugador y deja actuar a la asistencia con las reglas del juego. Después del momento de
     la muerte ya no hay botones del jugador: Mario sigue caminando (o quieto) y solo actúa la asistencia."""
     plan, frenado, n_orden, n_asist, n_int, b0 = None, False, -999, -999, 0, 0
     for j in range(desde, muerte + DESPUES):

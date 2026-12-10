@@ -21,10 +21,10 @@ for %%f in (*.nes) do if not defined ROM set "ROM=%%f"
 
 if defined ROM (
   echo Jugando con la ROM: %ROM%
-  python demo_voz.py --rom "%ROM%"
+  python mario_voz.py --rom "%ROM%"
 ) else (
   echo No hay ninguna ROM .nes en esta carpeta: se abre solo la prueba de voz.
   echo Para jugar, copia aqui tu propia ROM de Super Mario Bros y vuelve a abrir JUGAR.bat.
-  python demo_voz.py --sin-juego
+  python mario_voz.py --sin-juego
 )
 if errorlevel 1 pause

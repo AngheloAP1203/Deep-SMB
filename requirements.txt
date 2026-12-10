@@ -18,7 +18,7 @@ pillow
 huggingface_hub
 requests
 
-# Demo y grabación (demo/, herramientas/)
+# Demo y grabación (juego/, herramientas/)
 sounddevice
 pygame-ce
 nes-py

@@ -1,11 +1,11 @@
-"""Demo · Mario por voz — Grupo 9 (Deep Learning, UPAO 2026-20).
+"""Mario por voz — Grupo 9 (Deep Learning, UPAO 2026-20).
 
 Escucha el micrófono, reconoce la orden con el modelo de voz del Paso 3 y pulsa los botones
 en un emulador de NES (nes-py). La ROM es la copia propia de cada uno: se indica con --rom y
 nunca se sube al repositorio.
 
-    python demo/demo_voz.py --rom "C:/ruta/a/tu/rom.nes"
-    python demo/demo_voz.py --sin-juego        # solo el panel de voz, para probar el micrófono
+    python juego/mario_voz.py --rom "C:/ruta/a/tu/rom.nes"
+    python juego/mario_voz.py --sin-juego        # solo el panel de voz, para probar el micrófono
 
 Todo se maneja con la voz: «espera» pausa y abre un menú (velocidad, correr, práctica, micrófono, volver a empezar,
 salir) que se recorre con derecha/izquierda y se elige con arriba. Para quien acompaña hay teclas: M = cambiar de micrófono · V = velocidad del juego · P = modo práctica · Enter = START · R = reiniciar el juego · F12 = captura · Esc = salir.
@@ -41,7 +41,7 @@ TAU_PASO3 = 0.8
 REGISTROS = Path(__file__).resolve().parent / 'registros'
 
 # Parámetros de la detección en vivo. El modelo, su umbral τ y el nivel a −20 dBFS son los del Paso 3/3b;
-# lo demás es propio de la demo y se puede cambiar por línea de comandos.
+# lo demás es propio del juego y se puede cambiar por línea de comandos.
 SALTO_S = 0.05         # cada cuánto se mira el último segundo de audio (0.05 s: dispara antes que con 0.1 o 0.2 s)
 CONSECUTIVAS = 2       # la misma orden tiene que salir en tantas ventanas seguidas
 BLOQUEO_S = 0.3        # la MISMA orden no se repite antes de este tiempo; otra orden distinta puede llegar enseguida
@@ -96,7 +96,7 @@ class ModeloVoz:
         self.cfg, self.clases, self.ordenes, self.tau = ck['cfg'], ck['clases'], ck['ordenes'], ck['umbral']
         self.tau_orden = {}
         if 'fuego' in self.ordenes:
-            # el Paso 3f eligió 0.9, pero con las voces del grupo la demo perdía muchas órdenes; el 0.8 del
+            # el Paso 3f eligió 0.9, pero con las voces del grupo el juego perdía muchas órdenes; el 0.8 del
             # Paso 3 recupera «fuego» de 56 a 72 de 98 clips (Paso 3g)
             self.tau = TAU_PASO3
         self.red = RedVoz(len(self.clases), self.cfg['CANALES'], self.cfg['DROPOUT'])
@@ -521,7 +521,7 @@ class MenuPausa:
                  'practica': ('Práctica', 'SÍ' if self.practica else 'NO', 'las vidas no se acaban'),
                  'microfono': ('Cambiar micrófono', '', nombre),
                  'reiniciar': ('Volver a empezar', '', 'desde el mundo 1-1; pregunta antes'),
-                 'salir': ('Salir del juego', '', 'cierra la demo; pregunta antes')}
+                 'salir': ('Salir del juego', '', 'cierra el programa; pregunta antes')}
         return [(w, *texto[o]) for w, o in zip(self.PALABRAS, self.paginas[self.pag])]
 
     def orden(self, o, t=None):
@@ -729,7 +729,7 @@ class Pantalla:
                 self.texto(o, (fila.x + 76, fila.y + 12), self.f_titulo, (14, 17, 30) if on else TEXTO)
                 self.texto(f'Mario {QUE_HACE[o]}', (fila.right - 20, fila.y + 18), self.f_txt, (14, 17, 30) if on else TENUE, derecha=True)
                 y += 62
-            self.texto('Para jugar: python demo/demo_voz.py --rom "ruta/a/tu/rom.nes"', (j.centerx, j.bottom - 30), self.f_mono, TENUE, centro=True)
+            self.texto('Para jugar: python juego/mario_voz.py --rom "ruta/a/tu/rom.nes"', (j.centerx, j.bottom - 30), self.f_mono, TENUE, centro=True)
 
         x0, ancho = 716, 540
         # última orden
@@ -903,7 +903,7 @@ def main():
         env = NESEnv(str(rom))
         env.reset()
     elif not a.sin_juego:
-        print('Sin --rom: se abre solo el panel de voz. Para jugar: python demo/demo_voz.py --rom "ruta/a/tu/rom.nes"')
+        print('Sin --rom: se abre solo el panel de voz. Para jugar: python juego/mario_voz.py --rom "ruta/a/tu/rom.nes"')
 
     mic = ArchivoComoMicrofono(a.wav, modelo.sr) if a.wav else Microfono(modelo.sr, dispositivo=a.mic)
     eventos, parar = queue.Queue(), threading.Event()

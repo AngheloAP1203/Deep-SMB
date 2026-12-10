@@ -27,17 +27,17 @@ Una persona que no puede usar bien las manos dice una orden en español («derec
 | 3b | Probar el modelo de voz con una voz del grupo | `Paso3b_Voz_propia.ipynb` | hecho |
 | 3c | Probar con 5 personas del grupo y ajuste fino LOSO | `Paso3c_Voces_grupo.ipynb` | hecho |
 | 3d | Entrenar el modelo de voz con las 5 personas | `Paso3d_Modelo_voz_grupo.ipynb` | hecho |
-| 3e | Comprobar que ese modelo no empeora con el MSWC | `Paso3e_Control_MSWC.ipynb` | hecho: la demo usa el modelo del Paso 3 |
-| 3f | Orden nueva «fuego» | `Paso3f_Orden_fuego.ipynb` | hecho: la usa la demo |
+| 3e | Comprobar que ese modelo no empeora con el MSWC | `Paso3e_Control_MSWC.ipynb` | hecho: la versión final usa el modelo del Paso 3 |
+| 3f | Orden nueva «fuego» | `Paso3f_Orden_fuego.ipynb` | hecho: la usa la versión final |
 | 3g | «fuego» con las voces del grupo | `Paso3g_Fuego_voces_grupo.ipynb` | hecho |
 | 4 | Modelo de juego: CNN + memoria (GRU o LSTM) | `Paso4_Modelo_juego.ipynb` | hecho |
-| 5 | Modelo de intención: adelantar «arriba» mirando el juego | `Paso5_Modelo_intencion.ipynb` | hecho: la usa la demo |
+| 5 | Modelo de intención: adelantar «arriba» mirando el juego | `Paso5_Modelo_intencion.ipynb` | hecho: la usa la versión final |
 | 6 | Salto inteligente: la red elige cuánto saltar | `Paso6_Salto_inteligente.ipynb` | hecho: se prende en el menú |
-| 7 | Asistencia: salta o frena si Mario está por morir | `Paso7_Asistencia_compartida.ipynb` | hecho: la usa la demo |
-| 8 | Datos de 30 niveles para mejorar salto y peligro | `Paso8a` a `Paso8c` | hecho: el salto nuevo quedó en la demo; la red de peligro no cambió |
-| 9 | Red de peligro con todos los niveles | `Paso9_Peligro_horizonte.ipynb`, `Paso9b` | hecho: salva menos que la del Paso 7, la demo no cambia |
-| 10 | Red de peligro con más partidas | `Paso10_Peligro_mas_partidas.ipynb`, `Paso10b` | hecho: empata con la del Paso 7 y actúa menos, pero no cumple la regla; la demo no cambia |
-| — | Demo: micrófono → modelo de voz → botones → emulador | `demo/demo_voz.py` | hecha y probada hablando al micrófono |
+| 7 | Asistencia: salta o frena si Mario está por morir | `Paso7_Asistencia_compartida.ipynb` | hecho: la usa la versión final |
+| 8 | Datos de 30 niveles para mejorar salto y peligro | `Paso8a` a `Paso8c` | hecho: el salto nuevo quedó en la versión final; la red de peligro no cambió |
+| 9 | Red de peligro con todos los niveles | `Paso9_Peligro_horizonte.ipynb`, `Paso9b` | hecho: salva menos que la del Paso 7, la versión final no cambia |
+| 10 | Red de peligro con más partidas | `Paso10_Peligro_mas_partidas.ipynb`, `Paso10b` | hecho: empata con la del Paso 7 y actúa menos, pero no cumple la regla; la versión final no cambia |
+| — | Versión final: micrófono → modelo de voz → botones → emulador | `juego/mario_voz.py` | hecha y probada hablando al micrófono |
 | — | Documento final (incluye impacto social, legal, ético y ODS) | `IMPACTO_ETICA_Y_LIMITACIONES.md` | borrador escrito; falta que el grupo lo revise y lo pase al documento |
 | — | Ensayo de la exposición | — | falta |
 
@@ -79,11 +79,11 @@ Cambios respecto del plan original:
   Con una sola mujer no se puede concluir nada sobre sesgo por género.
 - Paso 3e: el modelo ajustado con las 5 personas pierde menos órdenes, pero en el MSWC dispara más
   órdenes que nadie dijo (falsas alarmas en validación 0.028, límite 0.02; con ruido a 0 dB, 0.071
-  contra 0.028). Por la regla fijada antes de ver los resultados, **la demo usa el modelo del Paso 3**.
+  contra 0.028). Por la regla fijada antes de ver los resultados, **la versión final usa el modelo del Paso 3**.
   Ajustar con pocas personas mejora para ellas y empeora para el resto; eso va en el informe.
 - Latencia del modelo: 5.6 ms por clip en la laptop.
 - Orden «fuego» (3f): en test del MSWC reconoce 17 de 18, con F1 0.953 en las clases de antes. Con cuatro
-  personas del grupo (3g) acierta 57 % con τ = 0.9 y 73 % con τ = 0.8, que es el que usa la demo. Ajustarlo con
+  personas del grupo (3g) acierta 57 % con τ = 0.9 y 73 % con τ = 0.8, que es el que usa la versión final. Ajustarlo con
   las voces del grupo empeoró y se descartó.
 
 ### Modelo de juego (CNN + LSTM, 1,073,576 parámetros)

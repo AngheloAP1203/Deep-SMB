@@ -39,7 +39,7 @@ un archivo que lo respalde. Los números están en `ESTADO_DEL_PROYECTO.md` y el
 
 ## Demo
 
-- [x] Programa: micrófono → modelo de voz → botones → nes-py (`demo/demo_voz.py`, `demo/JUGAR.bat`)
+- [x] Programa: micrófono → modelo de voz → botones → nes-py (`juego/mario_voz.py`, `juego/JUGAR.bat`)
 - [x] Probado con la ROM pasándole grabaciones
 - [x] Probado hablando al micrófono, con asistencia, salto inteligente y «fuego»
 - [x] Latencia jugando, del fin de la ventana de audio al botón: mediana 28 ms, percentil 95 de 41 ms y máximo 89 ms en 744 órdenes de 11 partidas (meta: 300 ms)

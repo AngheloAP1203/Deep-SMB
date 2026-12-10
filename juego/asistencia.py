@@ -120,7 +120,7 @@ def decidir(p_vivo, umbral, margen=0.2):
 
 
 class Asistencia:
-    """Uso en vivo en la demo."""
+    """Uso en vivo en el juego."""
 
     def __init__(self, ruta):
         ck = torch.load(ruta, map_location='cpu', weights_only=True)

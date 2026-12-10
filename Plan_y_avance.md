@@ -89,7 +89,7 @@ Con **problema + datos bien hechos (12 puntos) se aprueba**. Por eso el esfuerzo
 - **Modelo con las voces del grupo** (`Paso3d_Modelo_voz_grupo.ipynb`, ejecutado en la laptop): la misma receta del LOSO, ahora con las 5 personas (1,050 clips) y 15 épocas (la mediana de las elegidas en el LOSO); 128 s en CPU. No se publica porque se entrenó con voces; está en un dataset privado de Kaggle. `Paso3e_Control_MSWC.ipynb` lo compara en Kaggle con el del Paso 3 en el MSWC y decide cuál usa la demo (regla fijada antes: F1 macro en val baja como mucho 0.02 y falsas alarmas como mucho 0.02). **Resultado (Paso 3e, Kaggle, GPU T4, 41 s):** el modelo del Paso 3 reproduce su test (0.927 · 0.040 · 0.056). En val sin ruido el ajustado baja el F1 de 0.946 a 0.939 pero sus falsas alarmas son 0.028 (> 0.02), así que **la demo usa el modelo del Paso 3**. En test: F1 0.927 → 0.918, falsas alarmas 0.040 → 0.057, F1 con ruido a 0 dB 0.895 → 0.841; falso rechazo de mujeres 0.081 → 0.054 (37 clips).
 - **Modelo de juego** (`Paso4_Modelo_juego.ipynb`) ejecutado en Kaggle con GPU T4 (versión 2, 1142.5 s, sin errores). En validación: GRU 0.508 y 0.501 de AP macro (tasas 1e-3 y 3e-4), LSTM 0.528, CNN sin memoria 0.498; se elige CNN + LSTM (1,073,576 parámetros, 4.29 MB). Umbrales por botón en validación: derecha 0.35, izquierda 0.4, B 0.05, A 0.5. En test (niveles nuevos), F1 macro 0.575 frente a 0.880 de «repetir el último botón»: la red pierde en los cuatro botones; AUC-ROC macro 0.676 y AP macro 0.544. Con partición por episodio la AP macro de validación sube a 0.672 (+0.144): memoriza el decorado. 7 de 32 filtros de la primera capa se parecen a Sobel. Latencia en CPU (1 hilo): 3.8 ms por ventana, 1.3 ms paso a paso.
 - **nes-py** corre en la laptop (gym-super-mario-bros); se usó para comprobar las direcciones de RAM de la posición de Mario.
-- **Demo** (`demo/demo_voz.py`, se abre con `demo/JUGAR.bat`): micrófono → modelo de voz del Paso 3 → botones → nes-py. Se probó con la ROM pasándole grabaciones; falta probarla hablando al micrófono y medir el tiempo de toda la cadena. Cada sesión guarda sus tiempos en `demo/registros/` (no se sube).
+- **Demo** (`juego/mario_voz.py`, se abre con `juego/JUGAR.bat`): micrófono → modelo de voz del Paso 3 → botones → nes-py. Se probó con la ROM pasándole grabaciones; falta probarla hablando al micrófono y medir el tiempo de toda la cadena. Cada sesión guarda sus tiempos en `juego/registros/` (no se sube).
 - **Archivos que dejaron las corridas en Kaggle:** los pequeños están en `resultados/` (Datasets A y C y Paso 3e) y en `modelos/` (Pasos 3 y 4), copiados tal cual. La lista de lo hecho y lo que falta está en `CHECKLIST.md`.
 - El Output de la versión 5 está publicado como dataset `smb-dataset-a-grupo9`. Los cuadernos de los modelos lo añaden con **Add Input → Your Work** y leen `dataset_A/frames_84.npy` y `dataset_A/manifiesto_ventanas.csv` sin volver a procesar la fuente.
 
@@ -245,11 +245,11 @@ En cada caso se compara contra **entrenar desde cero**, para mostrar si la trans
 
 | Qué | Estado |
 |---|---|
-| Demo: jugar Mario por voz en una laptop (nes-py) | programa hecho (`demo/`) y probado con la ROM pasándole grabaciones; falta probarlo hablando |
+| Demo: jugar Mario por voz en una laptop (nes-py) | programa hecho (`juego/`) y probado con la ROM pasándole grabaciones; falta probarlo hablando |
 | Reparto: cada integrante explica un dataset o un modelo | decide el grupo |
 | Ensayo con las preguntas de la §8 | pendiente **agendar fecha** |
 
-> La cadena micrófono → modelo de voz → botones → emulador ya está en `demo/demo_voz.py`. Falta probarla hablando al micrófono y medir su latencia con el CSV que guarda cada sesión.
+> La cadena micrófono → modelo de voz → botones → emulador ya está en `juego/mario_voz.py`. Falta probarla hablando al micrófono y medir su latencia con el CSV que guarda cada sesión.
 
 ---
 
@@ -264,7 +264,7 @@ En cada caso se compara contra **entrenar desde cero**, para mostrar si la trans
 | 5 | Modelo de voz: MSWC (muchas palabras) → órdenes → comparación con desde cero | `Paso3_Modelo_voz.ipynb` | hecho, con la lectura de cada resultado |
 | 6 | Modelo de juego + tabla de arquitectura + hiperparámetros + resultados | `Paso4_Modelo_juego.ipynb` | hecho, con la lectura de cada resultado |
 | 7 | Dataset B + cabeza de salto | `Paso5_Dataset_B_salto.ipynb` | pendiente si hay tiempo |
-| 8 | Demo | `demo/demo_voz.py` | programa hecho; falta probarlo hablando |
+| 8 | Demo | `juego/mario_voz.py` | programa hecho; falta probarlo hablando |
 | 9 | Documento final y ensayo de defensa | — | pendiente |
 
 **Fuera del alcance** (y lo decimos nosotros, no esperamos a que lo pregunte): despliegue, MLOps, servicio web, otros juegos de NES, órdenes nuevas con pocos ejemplos, modelo 1-A de autoencoder + k-means.

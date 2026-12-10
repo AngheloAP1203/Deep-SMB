@@ -1,6 +1,6 @@
 """Modelo de intención: a partir del estado del juego, estima si el jugador está por decir «arriba».
 
-Lo usan el cuaderno Paso5_Modelo_intencion.ipynb (para armar el dataset y entrenar) y la demo (en vivo).
+Lo usan el cuaderno Paso5_Modelo_intencion.ipynb (para armar el dataset y entrenar) y el juego (en vivo).
 Los rasgos salen de la RAM del juego, nunca de la imagen ni del audio.
 """
 import numpy as np
@@ -105,7 +105,7 @@ class Intencion:
 
 
 # ----------------------------------------------------------------------------------------------
-# Reproducir una partida grabada por la demo (registros/partida_*.csv)
+# Reproducir una partida grabada por el juego (registros/partida_*.csv)
 # ----------------------------------------------------------------------------------------------
 VIDAS = 0x075A
 
@@ -119,7 +119,7 @@ def reproducir(ruta, rom, al_cuadro=None):
     """Vuelve a jugar una partida con los mismos botones, cuadro por cuadro. El emulador es determinista, así
     que el juego sale idéntico y se puede leer la RAM completa (enemigos, bloques) que el registro no guardó.
     Solo se usan los cuadros en que la posición de Mario coincide con la grabada; si deja de coincidir, se
-    espera a un reinicio de la demo (x = y = estado = 0) para volver a empezar igual que ella."""
+    espera a un reinicio del juego (x = y = estado = 0) para volver a empezar igual que ella."""
     from nes_py import NESEnv
     filas = leer_partida(ruta)
     e = NESEnv(str(rom)); e.reset()
@@ -130,7 +130,7 @@ def reproducir(ruta, rom, al_cuadro=None):
             e.reset(); sinc = True
         if sinc:
             if r['vidas'] == '3' and int(e.ram[VIDAS]) < 2:
-                e.ram[VIDAS] = 2                       # modo práctica de la demo
+                e.ram[VIDAS] = 2                       # modo práctica del juego
             e.step(int(r['botones'], 2))
             x, y = int(e.ram[0x6D]) * 256 + int(e.ram[0x86]), int(e.ram[0xCE])
             if (x, y) != (int(r['x']), int(r['y'])):

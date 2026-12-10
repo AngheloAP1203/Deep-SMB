@@ -1,7 +1,7 @@
 """Explorador automático (Paso 8): genera datos de salto y de peligro en los 32 niveles sin que nadie juegue.
 
 Un jugador simulado recorre cada nivel en el emulador moviéndose como se juega por voz: camina o se queda
-quieto un rato, y salta con los mismos saltos que hace la demo (salto.Plan). Cuando muere, vuelve al último
+quieto un rato, y salta con los mismos saltos que hace el juego (salto.Plan). Cuando muere, vuelve al último
 punto seguro y prueba otra cosa, así llega lejos en el nivel. En cuadros al azar, con Mario en el suelo, se
 prueban en el emulador los 20 saltos de salto.py y las 4 reacciones de asistencia.py desde ese mismo estado.
 Las etiquetas (vive o muere, cuánto avanza) las pone el juego, no un jugador.

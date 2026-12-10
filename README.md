@@ -15,24 +15,24 @@ Una persona con movilidad reducida en las manos dice una orden en español
 | `Paso3b_Voz_propia.ipynb` | Prueba del modelo de voz con grabaciones propias hechas con el micrófono de la laptop (se ejecuta en local; las grabaciones no se publican) |
 | `Paso3c_Voces_grupo.ipynb` | El modelo de voz con cinco personas del grupo (por persona y por género) y ajuste fino *leave-one-speaker-out* (se ejecuta en local; las grabaciones no se publican) |
 | `Paso3d_Modelo_voz_grupo.ipynb` | El modelo de voz ajustado con las cinco personas del grupo (se ejecuta en local; el modelo resultante no se publica porque se entrenó con voces) |
-| `Paso3e_Control_MSWC.ipynb` | Compara en el MSWC el modelo del Paso 3 con el del Paso 3d y decide cuál usa la demo: el del Paso 3, porque el ajustado da más falsas alarmas (se ejecuta en Kaggle) |
+| `Paso3e_Control_MSWC.ipynb` | Compara en el MSWC el modelo del Paso 3 con el del Paso 3d y decide cuál usa la versión final: el del Paso 3, porque el ajustado da más falsas alarmas (se ejecuta en Kaggle) |
 | `Paso3f_Orden_fuego.ipynb` | Una orden nueva, «fuego», para lanzar bolas de fuego: transferencia de aprendizaje con 160 clips del MSWC y palabras parecidas como contraejemplo, en tres formas (feature extraction y dos fine-tuning) y con tres semillas. Gana el fine-tuning desde el pre-entrenamiento: en test reconoce 17 de 18 «fuego» sin empeorar las otras órdenes (se ejecuta en Kaggle con GPU, 10 minutos) |
-| `Paso3g_Fuego_voces_grupo.ipynb` | «fuego» con cuatro personas del grupo: por qué fallaba en la demo y dos arreglos. Bajar el umbral de 0.9 a 0.8 sube los aciertos de 57 % a 73 %; el fine-tuning con las voces del grupo, medido *leave-one-speaker-out*, empeora y se descarta (se ejecuta en local; las grabaciones no se publican) |
+| `Paso3g_Fuego_voces_grupo.ipynb` | «fuego» con cuatro personas del grupo: por qué fallaba en la versión final y dos arreglos. Bajar el umbral de 0.9 a 0.8 sube los aciertos de 57 % a 73 %; el fine-tuning con las voces del grupo, medido *leave-one-speaker-out*, empeora y se descarta (se ejecuta en local; las grabaciones no se publican) |
 | `Paso4_Modelo_juego.ipynb` | Modelo de juego: CNN + memoria (GRU, LSTM o ninguna; en validación ganó la LSTM) que predice los botones del paso siguiente, comparado con «repetir el último botón» |
-| `Paso5_Modelo_intencion.ipynb` | Modelo de intención: una MLP que, mirando el juego (enemigos, huecos, muros), estima si el jugador va a decir «arriba» en 0.5 s, entrenada con nuestras partidas de la demo. Su fusión con el modelo de voz hace que «arriba» llegue unos 90 ms antes (se ejecuta en local: necesita la ROM, los registros de la demo y las voces del grupo) |
-| `Paso6_Salto_inteligente.ipynb` | Salto inteligente: una CNN mira el nivel alrededor de Mario y elige cuánto saltar y avanzar cuando el jugador dice «arriba». Las etiquetas salen de probar 20 saltos en el emulador desde momentos de nuestras partidas. Con partidas no vistas, Mario sigue vivo en el 81.3 % frente al 72.0 % del salto fijo; donde el jugador de verdad dijo «arriba», 83.4 % frente a 81.5 %. En la demo viene apagado (se ejecuta en local; el dataset generado está en `resultados/paso6/` y con él se puede volver a entrenar sin la ROM) |
-| `Paso7_Asistencia_compartida.ipynb` | Asistencia compartida: una CNN de peligro estima, para 4 maneras de seguir, si Mario sigue vivo en 1.2 s, y la demo salta o frena sola en el último momento seguro. Predice el peligro con ROC-AUC 0.967 (regla a mano 0.755). Repitiendo en el emulador las 39 muertes de nuestras partidas, Mario pasa vivo 24 (el registro no anotaba todas las caídas a un hueco; el Paso 9 repite la prueba con 113 muertes, huecos incluidos); a cambio, actúa unas 9 veces por minuto (se ejecuta en local; el dataset generado está en `resultados/paso7/`) |
+| `Paso5_Modelo_intencion.ipynb` | Modelo de intención: una MLP que, mirando el juego (enemigos, huecos, muros), estima si el jugador va a decir «arriba» en 0.5 s, entrenada con nuestras partidas de la versión final. Su fusión con el modelo de voz hace que «arriba» llegue unos 90 ms antes (se ejecuta en local: necesita la ROM, los registros de la versión final y las voces del grupo) |
+| `Paso6_Salto_inteligente.ipynb` | Salto inteligente: una CNN mira el nivel alrededor de Mario y elige cuánto saltar y avanzar cuando el jugador dice «arriba». Las etiquetas salen de probar 20 saltos en el emulador desde momentos de nuestras partidas. Con partidas no vistas, Mario sigue vivo en el 81.3 % frente al 72.0 % del salto fijo; donde el jugador de verdad dijo «arriba», 83.4 % frente a 81.5 %. En la versión final viene apagado (se ejecuta en local; el dataset generado está en `resultados/paso6/` y con él se puede volver a entrenar sin la ROM) |
+| `Paso7_Asistencia_compartida.ipynb` | Asistencia compartida: una CNN de peligro estima, para 4 maneras de seguir, si Mario sigue vivo en 1.2 s, y la versión final salta o frena sola en el último momento seguro. Predice el peligro con ROC-AUC 0.967 (regla a mano 0.755). Repitiendo en el emulador las 39 muertes de nuestras partidas, Mario pasa vivo 24 (el registro no anotaba todas las caídas a un hueco; el Paso 9 repite la prueba con 113 muertes, huecos incluidos); a cambio, actúa unas 9 veces por minuto (se ejecuta en local; el dataset generado está en `resultados/paso7/`) |
 | `Paso8a_Datos_niveles.ipynb` | Datos de todo el juego: un explorador automático recorre 30 de los 32 niveles en el emulador moviéndose como se juega por voz y prueba, en 4682 estados, los 20 saltos y las 4 reacciones de peligro. También agrega la partida del 9 de diciembre a los datos reales. Encontró la bandera en 8 niveles (se ejecuta en local, 68 minutos; necesita la ROM) |
 | `Paso8b_Preentrenamiento_Kaggle.ipynb` | Experimento 1 (Kaggle, GPU): preentrenar con los niveles generados y ajustar con partidas reales (feature extraction y fine-tuning). Particiones por nivel y por partida, sin fuga. No mejora: la red sobreajusta a los niveles que ve y, sola, tiene ROC-AUC 0.429 en nuestras partidas |
 | `Paso8b2_Regularizacion_Kaggle.ipynb` | Experimento 2 (Kaggle, CPU): batch normalization, dropout, parada temprana y entrenamiento conjunto. La red solo generada sube a ROC-AUC 0.713 en partidas reales y 0.784 en niveles nuevos, pero la red de peligro del Paso 7 sigue siendo la mejor (0.962). Las curvas revelaron etiquetas de avance corruptas en los castillos con laberinto |
-| `Paso8b3_Salto_limpio_Kaggle.ipynb` | Experimento 3 (Kaggle, CPU): el salto con esas 636 etiquetas fuera de la pérdida (pérdida enmascarada). Con datos limpios se ve sobreajuste desde la época 3-4. Al decir «arriba», la mejor red sobrevive 84.5 % frente a 82.6 % de la demo, una diferencia dentro de la variación entre partidas |
-| `Paso8c_Prueba_emulador.ipynb` | Las 41 muertes reales repetidas en el emulador con cada red de peligro (la del Paso 7 salva 25 y 24) y la escalera del final de 1-1: la red de salto sube a la torre (82 px) donde el salto vertical de la demo no avanza (se ejecuta en local) |
-| `Paso9_Peligro_horizonte.ipynb` | ¿Sirve entrenar la red de peligro con todos los niveles? Compara cuatro redes en 113 muertes de nuestras partidas y 196 de niveles no vistos, repetidas en el emulador. Las nuevas predicen mejor el peligro pero salvan menos (la mejor, 45.1 % contra 51.6 % de la del Paso 7), así que la demo no cambia (se ejecuta en local; necesita la ROM y los pesos que deja `Paso9b` en Kaggle) |
+| `Paso8b3_Salto_limpio_Kaggle.ipynb` | Experimento 3 (Kaggle, CPU): el salto con esas 636 etiquetas fuera de la pérdida (pérdida enmascarada). Con datos limpios se ve sobreajuste desde la época 3-4. Al decir «arriba», la mejor red sobrevive 84.5 % frente a 82.6 % de la versión final, una diferencia dentro de la variación entre partidas |
+| `Paso8c_Prueba_emulador.ipynb` | Las 41 muertes reales repetidas en el emulador con cada red de peligro (la del Paso 7 salva 25 y 24) y la escalera del final de 1-1: la red de salto sube a la torre (82 px) donde el salto vertical de la versión final no avanza (se ejecuta en local) |
+| `Paso9_Peligro_horizonte.ipynb` | ¿Sirve entrenar la red de peligro con todos los niveles? Compara cuatro redes en 113 muertes de nuestras partidas y 196 de niveles no vistos, repetidas en el emulador. Las nuevas predicen mejor el peligro pero salvan menos (la mejor, 45.1 % contra 51.6 % de la del Paso 7), así que la versión final no cambia (se ejecuta en local; necesita la ROM y los pesos que deja `Paso9b` en Kaggle) |
 | `Paso9b_Entrenamiento_Kaggle.ipynb` | Entrena la red de peligro con nuestras partidas y con 30 niveles del juego: 154 redes para probar siempre con partidas o niveles no vistos, en 17 minutos de GPU. Con los niveles, el ROC-AUC de «seguir» sube de 0.703 a 0.823 en niveles no vistos y de 0.932 a 0.975 en nuestras partidas (se ejecuta en Kaggle) |
-| `Paso10_Peligro_mas_partidas.ipynb` | Vuelve a la etiqueta del Paso 7 y prueba por separado más partidas, los niveles del juego y más regularización, en 142 muertes nuestras y 196 de niveles no vistos. La mejor red (F) empata con la de la demo (43.9 % contra 42.3 % y 15.0 % contra 13.3 %, asistencia alta) y actúa menos de la mitad de veces, pero no cumple la regla fijada antes, así que la demo no cambia (se ejecuta en local; necesita la ROM y los pesos de `Paso10b`) |
+| `Paso10_Peligro_mas_partidas.ipynb` | Vuelve a la etiqueta del Paso 7 y prueba por separado más partidas, los niveles del juego y más regularización, en 142 muertes nuestras y 196 de niveles no vistos. La mejor red (F) empata con la de la versión final (43.9 % contra 42.3 % y 15.0 % contra 13.3 %, asistencia alta) y actúa menos de la mitad de veces, pero no cumple la regla fijada antes, así que la versión final no cambia (se ejecuta en local; necesita la ROM y los pesos de `Paso10b`) |
 | `Paso10b_Entrenamiento_Kaggle.ipynb` | Entrena las 181 redes del Paso 10 en Kaggle con GPU, en unos 24 minutos. En niveles no vistos, el ROC-AUC de «seguir» sube de 0.703 a 0.804 con los niveles del juego (se ejecuta en Kaggle) |
-| `demo/` | La demo: `JUGAR.bat` abre una ventana que escucha el micrófono y mueve a Mario en nes-py con el modelo de voz del Paso 3f (siete órdenes) y las ayudas de los Pasos 5 a 8. Cada uno pone su propia ROM; ver `demo/README.md` |
-| `modelos/` | Lo que generaron las corridas de los cuadernos en Kaggle: `voz/modelo_voz.pt` (modelo del Paso 3, FT), `voz/modelo_voz_fuego.pt` (con «fuego», el que usa la demo), `voz/cuerpo_preentrenado.pt`, `juego/modelo_juego.pt` (CNN + LSTM) y, en cada carpeta, `historial.csv` y `resultados.json` con las tablas |
+| `juego/` | La versión final: `JUGAR.bat` abre una ventana que escucha el micrófono y mueve a Mario en nes-py con el modelo de voz del Paso 3f (siete órdenes) y las ayudas de los Pasos 5 a 8. Cada uno pone su propia ROM; ver `juego/README.md` |
+| `modelos/` | Lo que generaron las corridas de los cuadernos en Kaggle: `voz/modelo_voz.pt` (modelo del Paso 3, FT), `voz/modelo_voz_fuego.pt` (con «fuego», el que usa la versión final), `voz/cuerpo_preentrenado.pt`, `juego/modelo_juego.pt` (CNN + LSTM) y, en cada carpeta, `historial.csv` y `resultados.json` con las tablas |
 | `GUIA_GRABAR.md` | Guía para que otra persona descargue solo el programa de grabación, grabe su voz y envíe el ZIP |
 | `GUIA_GRABAR_FUEGO.md` | Lo mismo, solo para la orden nueva «fuego» (35 clips, 3 minutos) |
 | `herramientas/` | `GRABAR.bat`: doble clic para grabar las órdenes con el formato del Dataset C; al final crea un ZIP para enviar · `grabar_app.py`: la ventana · `COMO_GRABAR.md`: instrucciones para quien graba y consentimiento |
@@ -120,21 +120,21 @@ está hecho y la sección 6 el orden de lo que falta.
 
 **Modelo de intención (en la laptop)**
 
-1. Jugar con la demo (`demo/JUGAR.bat`): cada partida queda en `demo/registros/` (no se sube).
-2. Con la ROM en `demo/Super_Mario_Bros.nes` y las voces en `voces/`, ejecutar `Paso5_Modelo_intencion.ipynb` (en CPU).
-3. Deja `modelos/intencion/modelo_intencion.pt`, que la demo carga sola, y las tablas en `resultados/paso5/`.
+1. Jugar con la versión final (`juego/JUGAR.bat`): cada partida queda en `juego/registros/` (no se sube).
+2. Con la ROM en `juego/Super_Mario_Bros.nes` y las voces en `voces/`, ejecutar `Paso5_Modelo_intencion.ipynb` (en CPU).
+3. Deja `modelos/intencion/modelo_intencion.pt`, que la versión final carga sola, y las tablas en `resultados/paso5/`.
 
 **Salto inteligente (en la laptop)**
 
 Ejecutar `Paso6_Salto_inteligente.ipynb`. Si existe `resultados/paso6/dataset_saltos.npz`, lo usa y no necesita
-la ROM. Si no existe, lo genera con la ROM y las partidas de `demo/registros/`. Deja `modelos/salto/modelo_salto.pt`,
-que la demo carga sola.
+la ROM. Si no existe, lo genera con la ROM y las partidas de `juego/registros/`. Deja `modelos/salto/modelo_salto.pt`,
+que la versión final carga sola.
 
 **Asistencia compartida (en la laptop)**
 
-Ejecutar `Paso7_Asistencia_compartida.ipynb`. Genera los datos con la ROM y las partidas de `demo/registros/`
+Ejecutar `Paso7_Asistencia_compartida.ipynb`. Genera los datos con la ROM y las partidas de `juego/registros/`
 (unos 36 minutos con 7 procesos), entrena la red de peligro, repite las muertes en el emulador y deja
-`modelos/asistencia/modelo_peligro.pt`, que la demo carga sola. Si existe `resultados/paso7/dataset_peligro.npz`,
+`modelos/asistencia/modelo_peligro.pt`, que la versión final carga sola. Si existe `resultados/paso7/dataset_peligro.npz`,
 lo usa; la Parte 4 siempre necesita la ROM.
 
 **Paso 8: datos de todo el juego (laptop y Kaggle)**
@@ -164,13 +164,13 @@ voz = torch.load("modelos/voz/modelo_voz.pt", map_location="cpu", weights_only=F
 juego = torch.load("modelos/juego/modelo_juego.pt", map_location="cpu", weights_only=False)
 # claves: pesos, memoria, botones, evaluados, umbral, mu, sigma, cfg
 intencion = torch.load("modelos/intencion/modelo_intencion.pt", map_location="cpu", weights_only=False)
-# claves: pesos, oculto, mu, sigma, rasgos, partidas, etiqueta (la red está en demo/intencion.py)
+# claves: pesos, oculto, mu, sigma, rasgos, partidas, etiqueta (la red está en juego/intencion.py)
 salto = torch.load("modelos/salto/modelo_salto.pt", map_location="cpu", weights_only=False)
-# claves: pesos, castigo, candidatos, partidas (la red está en demo/salto.py)
+# claves: pesos, castigo, candidatos, partidas (la red está en juego/salto.py)
 salto8 = torch.load("modelos/salto/modelo_salto_paso8.pt", map_location="cpu", weights_only=False)
-# claves: pesos, arquitectura (bn, dropout), castigo, candidatos, partidas, variante; es el que usa la demo
+# claves: pesos, arquitectura (bn, dropout), castigo, candidatos, partidas, variante; es el que usa la versión final
 peligro = torch.load("modelos/asistencia/modelo_peligro.pt", map_location="cpu", weights_only=False)
-# claves: pesos, margen, politicas, niveles, partidas (la red está en demo/asistencia.py)
+# claves: pesos, margen, politicas, niveles, partidas (la red está en juego/asistencia.py)
 ```
 
 Las clases de las redes están definidas en `Paso3_Modelo_voz.ipynb` y

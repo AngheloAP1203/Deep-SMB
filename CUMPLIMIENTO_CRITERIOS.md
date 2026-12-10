@@ -23,7 +23,7 @@ Leyenda: ✅ cumplido · 🟡 cumplido en parte · ❌ falta
 
 | Qué | Estado | Evidencia |
 |---|---|---|
-| Sistema real que usa IA | ✅ | Control de Mario por voz en español con siete órdenes: micrófono → modelo de voz → botones → nes-py (`demo/demo_voz.py`, `demo/JUGAR.bat`) |
+| Sistema real que usa IA | ✅ | Control de Mario por voz en español con siete órdenes: micrófono → modelo de voz → botones → nes-py (`juego/mario_voz.py`, `juego/JUGAR.bat`) |
 | Problema con motivación social | ✅ | Accesibilidad para personas con movilidad reducida en las manos (`README.md`, `IMPACTO_ETICA_Y_LIMITACIONES.md` §1) |
 | Optimización medible | ✅ | Pre-entrenamiento + fine-tuning: F1 0.927 (0.849 desde cero); con ruido a 0 dB 0.895 contra 0.645 (`Paso3_Modelo_voz.ipynb`) |
 | Estándares éticos | ✅ | Consentimiento, anonimato, nada privado publicado, sesgo medido por género, umbral contra falsas alarmas (`IMPACTO_ETICA_Y_LIMITACIONES.md` §2 y §4) |
@@ -123,7 +123,7 @@ semillas, documentación de resultados).
 | Capas adecuadas | 2 | CNN para el log-Mel y para el mapa del nivel; CNN + LSTM para la secuencia de juego |
 | Feature extraction y fine-tuning | 2 | `Paso3` (órdenes) y `Paso3f` («fuego») |
 | Evaluación y análisis | 2 | Lecturas debajo de cada resultado, también cuando el experimento no funcionó (3e, 3g, 8b, 9) |
-| Exposición y demo | 2 | `demo/JUGAR.bat`; falta el ensayo |
+| Exposición y demo | 2 | `juego/JUGAR.bat`; falta el ensayo |
 
 ## Lo que sigue pendiente (no se puede hacer sin el grupo)
 

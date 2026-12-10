@@ -17,7 +17,7 @@ import intencion as I
 A_CUADROS = [6, 14, 22, 30]
 AVANCE_CUADROS = [0, 10, 20, 30, 45]
 CANDIDATOS = [(a, f) for a in A_CUADROS for f in AVANCE_CUADROS]
-FIJO = CANDIDATOS.index((30, 45))           # el salto de siempre de la demo (A 0.5 s, avanza 0.75 s)
+FIJO = CANDIDATOS.index((30, 45))           # el salto de siempre del juego (A 0.5 s, avanza 0.75 s)
 VERTICAL = CANDIDATOS.index((30, 0))        # salta sin avanzar
 HORIZONTE = 90                              # cuadros que se simulan después de empezar el salto (1.5 s)
 DERECHA, BOTON_A = 128, 1
@@ -60,7 +60,7 @@ def mapa(ram, caminando):
 
 
 class Plan:
-    """Los botones de un salto cuadro a cuadro. La demo usa esta misma clase, así que juega igual que el simulador."""
+    """Los botones de un salto cuadro a cuadro. El juego usa esta misma clase, así que juega igual que el simulador."""
 
     def __init__(self, a, f, caminando):
         self.a, self.f, self.caminando, self.t, self.despego, self.reanudo = a, f, caminando, 0, False, False
@@ -175,7 +175,7 @@ def elegir_salto(logit_vivo, avance, castigo=2.0):
 
 
 class Salto:
-    """Uso en vivo en la demo."""
+    """Uso en vivo en el juego."""
 
     def __init__(self, ruta):
         ck = torch.load(ruta, map_location='cpu', weights_only=True)
