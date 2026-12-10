@@ -8,6 +8,7 @@ import csv
 import datetime as dt
 import os
 import subprocess
+import sys
 import tkinter as tk
 from tkinter import ttk
 
@@ -201,7 +202,7 @@ class App:
             with open(self.manif, 'w', newline='', encoding='utf-8') as f:
                 csv.writer(f).writerow(['archivo', 'clase', 'dicho', 'ronda', 'forma', 'hablante', 'genero',
                                         'nivel_dbfs', 'pico', 'mic', 'fecha'])
-        self.clips = gv.lista_de_clips()
+        self.clips = gv.lista_fuego() if '--fuego' in sys.argv else gv.lista_de_clips()
         self.k = next((i for i, c in enumerate(self.clips)
                        if not (gv.DESTINO / c[0] / f'{c[4]}.wav').exists()), len(self.clips))
         self.ultimo = None

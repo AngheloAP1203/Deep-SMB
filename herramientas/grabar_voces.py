@@ -120,6 +120,15 @@ def probar():
     print('   python grabar_voces.py --mic N')
 
 
+def lista_fuego():
+    """Solo la orden nueva: 25 «fuego» (5 por forma de hablar) y 10 palabras que suenan parecido."""
+    clips = [('fuego', 'fuego', f'r{r}', forma, f'fuego_r{r}_{k:02d}')
+             for r, forma in RONDAS for k in range(1, REPS_POR_RONDA + 1)]
+    for w in ['juego', 'luego']:
+        clips += [('desconocido', w, 'otras', RONDAS[0][1], f'desconocido_{w}_{k}') for k in range(1, 6)]
+    return clips
+
+
 def lista_de_clips():
     """Todos los clips en un orden fijo (semilla), para poder cortar y retomar."""
     rnd = random.Random(9)
