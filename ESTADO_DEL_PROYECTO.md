@@ -36,6 +36,7 @@ Una persona que no puede usar bien las manos dice una orden en español («derec
 | 7 | Asistencia: salta o frena si Mario está por morir | `Paso7_Asistencia_compartida.ipynb` | hecho: la usa la demo |
 | 8 | Datos de 30 niveles para mejorar salto y peligro | `Paso8a` a `Paso8c` | hecho: el salto nuevo quedó en la demo; la red de peligro no cambió |
 | 9 | Red de peligro con todos los niveles | `Paso9_Peligro_horizonte.ipynb`, `Paso9b` | hecho: salva menos que la del Paso 7, la demo no cambia |
+| 10 | Red de peligro con más partidas | `Paso10_Peligro_mas_partidas.ipynb`, `Paso10b` | hecho: empata con la del Paso 7 y actúa menos, pero no cumple la regla; la demo no cambia |
 | — | Demo: micrófono → modelo de voz → botones → emulador | `demo/demo_voz.py` | hecha y probada hablando al micrófono |
 | — | Documento final (incluye impacto social, legal, ético y ODS) | `IMPACTO_ETICA_Y_LIMITACIONES.md` | borrador escrito; falta que el grupo lo revise y lo pase al documento |
 | — | Ensayo de la exposición | — | falta |
@@ -102,7 +103,8 @@ Cambios respecto del plan original:
 
 Las tres aprendieron de partidas de una sola persona, casi todas en 1-1. En el Paso 8 se probó con datos de 30
 niveles y no mejoró en nuestras partidas. En el Paso 9 se midió también en niveles no vistos: la mejor red nueva
-salva 15.5 % de las muertes y la actual 13.3 %, y en nuestras partidas la actual es mejor (51.6 % contra 45.1 %).
+salva 15.5 % de las muertes y la actual 13.3 %, y en nuestras partidas la actual es mejor (51.6 % contra 45.1 %). En el Paso 10, con tres partidas más y la etiqueta del Paso 7, la mejor
+red empata con la actual: 43.9 % contra 42.3 % de 142 muertes nuestras y 15.0 % contra 13.3 % en niveles no vistos.
 
 **Latencia jugando**, del fin de la ventana de audio al botón: mediana 28 ms, percentil 95 de 41 ms y máximo 89 ms en 744 órdenes de 11 partidas.
 

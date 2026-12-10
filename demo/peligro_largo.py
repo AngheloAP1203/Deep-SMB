@@ -86,6 +86,23 @@ def generar(args):
     return {k: np.array(v) for k, v in out.items()}
 
 
+def generar_corta(args):
+    """Como `generar`, pero solo con la etiqueta corta: tarda mucho menos (Paso 10)."""
+    ruta, rom, prob, semilla = args
+    rng = np.random.default_rng(semilla)
+    out = dict(mapa=[], esc=[], corta=[], nivel=[])
+    for i, r, e, _ in recorrer(ruta, rom):
+        b = int(r['botones'], 2)
+        if I.jugando(e.ram) and S.en_suelo(e.ram) and not b & AS.BOTON_B and rng.random() < prob:
+            caminando = bool(b & S.DERECHA)
+            m, esc = S.mapa(e.ram, caminando)
+            e._backup()
+            for k, v in [('mapa', m), ('esc', esc), ('corta', AS.probar(e, caminando)),
+                         ('nivel', int(e.ram[0x075F]) * 4 + int(e.ram[0x075C]))]:
+                out[k].append(v)
+    return {k: np.array(v) for k, v in out.items()}
+
+
 def repetir_muerte(e, filas, desde, muerte, red, umbral):
     """Repite los botones del jugador y deja actuar a la asistencia con las reglas de la demo. Después del momento de
     la muerte ya no hay botones del jugador: Mario sigue caminando (o quieto) y solo actúa la asistencia."""

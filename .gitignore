@@ -19,3 +19,5 @@ __pycache__/
 kaggle_paso8/
 kaggle_paso9/
 resultados/paso9/kaggle/pesos_paso9.pt
+resultados/paso10/kaggle/pesos_paso10.pt
+kaggle_paso10/
