@@ -1,0 +1,481 @@
+modelo,persona,clase,palabra,acierta_sum,acierta_size,dispara_otra_sum,dispara_otra_size,dispara_fuego_sum,dispara_fuego_size
+Paso 3 (sin «fuego»),H01,alto,alto,24,25,0,25,0,25
+Paso 3 (sin «fuego»),H01,arriba,arriba,19,25,0,25,0,25
+Paso 3 (sin «fuego»),H01,derecha,derecha,25,25,0,25,0,25
+Paso 3 (sin «fuego»),H01,desconocido,alta,0,2,0,2,0,2
+Paso 3 (sin «fuego»),H01,desconocido,arriesga,0,2,2,2,0,2
+Paso 3 (sin «fuego»),H01,desconocido,bien,0,2,1,2,0,2
+Paso 3 (sin «fuego»),H01,desconocido,casi,0,2,0,2,0,2
+Paso 3 (sin «fuego»),H01,desconocido,cuidado,0,2,0,2,0,2
+Paso 3 (sin «fuego»),H01,desconocido,derecho,0,2,2,2,0,2
+Paso 3 (sin «fuego»),H01,desconocido,espejo,0,2,1,2,0,2
+Paso 3 (sin «fuego»),H01,desconocido,hola,0,2,0,2,0,2
+Paso 3 (sin «fuego»),H01,desconocido,hongo,0,2,0,2,0,2
+Paso 3 (sin «fuego»),H01,desconocido,juego,0,5,1,5,0,5
+Paso 3 (sin «fuego»),H01,desconocido,luego,0,5,0,5,0,5
+Paso 3 (sin «fuego»),H01,desconocido,mario,0,2,1,2,0,2
+Paso 3 (sin «fuego»),H01,desconocido,moneda,0,2,0,2,0,2
+Paso 3 (sin «fuego»),H01,desconocido,nivel,0,2,0,2,0,2
+Paso 3 (sin «fuego»),H01,desconocido,no,0,2,0,2,0,2
+Paso 3 (sin «fuego»),H01,desconocido,otra,0,2,0,2,0,2
+Paso 3 (sin «fuego»),H01,desconocido,perdí,0,2,0,2,0,2
+Paso 3 (sin «fuego»),H01,desconocido,salta,0,2,0,2,0,2
+Paso 3 (sin «fuego»),H01,desconocido,siete,0,2,0,2,0,2
+Paso 3 (sin «fuego»),H01,desconocido,tortuga,0,2,0,2,0,2
+Paso 3 (sin «fuego»),H01,desconocido,vamos,0,2,0,2,0,2
+Paso 3 (sin «fuego»),H01,desconocido,ya,0,2,1,2,0,2
+Paso 3 (sin «fuego»),H01,espera,espera,23,25,1,25,0,25
+Paso 3 (sin «fuego»),H01,fuego,fuego,0,25,0,25,0,25
+Paso 3 (sin «fuego»),H01,izquierda,izquierda,24,25,1,25,0,25
+Paso 3 (sin «fuego»),H01,sigue,sigue,19,25,1,25,0,25
+Paso 3 (sin «fuego»),H01,silencio,silencio,0,20,0,20,0,20
+Paso 3 (sin «fuego»),VCZEJ,alto,alto,19,25,0,25,0,25
+Paso 3 (sin «fuego»),VCZEJ,arriba,arriba,18,25,0,25,0,25
+Paso 3 (sin «fuego»),VCZEJ,derecha,derecha,19,25,1,25,0,25
+Paso 3 (sin «fuego»),VCZEJ,desconocido,alta,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VCZEJ,desconocido,arriesga,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VCZEJ,desconocido,bien,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VCZEJ,desconocido,casi,0,2,1,2,0,2
+Paso 3 (sin «fuego»),VCZEJ,desconocido,cuidado,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VCZEJ,desconocido,derecho,0,2,2,2,0,2
+Paso 3 (sin «fuego»),VCZEJ,desconocido,espejo,0,2,2,2,0,2
+Paso 3 (sin «fuego»),VCZEJ,desconocido,hola,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VCZEJ,desconocido,hongo,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VCZEJ,desconocido,juego,0,4,0,4,0,4
+Paso 3 (sin «fuego»),VCZEJ,desconocido,luego,0,3,0,3,0,3
+Paso 3 (sin «fuego»),VCZEJ,desconocido,mario,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VCZEJ,desconocido,moneda,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VCZEJ,desconocido,nivel,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VCZEJ,desconocido,no,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VCZEJ,desconocido,otra,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VCZEJ,desconocido,perdí,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VCZEJ,desconocido,salta,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VCZEJ,desconocido,siete,0,2,1,2,0,2
+Paso 3 (sin «fuego»),VCZEJ,desconocido,tortuga,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VCZEJ,desconocido,vamos,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VCZEJ,desconocido,ya,0,2,1,2,0,2
+Paso 3 (sin «fuego»),VCZEJ,espera,espera,23,25,0,25,0,25
+Paso 3 (sin «fuego»),VCZEJ,fuego,fuego,0,23,0,23,0,23
+Paso 3 (sin «fuego»),VCZEJ,izquierda,izquierda,24,25,1,25,0,25
+Paso 3 (sin «fuego»),VCZEJ,sigue,sigue,21,25,0,25,0,25
+Paso 3 (sin «fuego»),VCZEJ,silencio,silencio,0,20,0,20,0,20
+Paso 3 (sin «fuego»),VD85D,alto,alto,20,25,0,25,0,25
+Paso 3 (sin «fuego»),VD85D,arriba,arriba,13,25,0,25,0,25
+Paso 3 (sin «fuego»),VD85D,derecha,derecha,25,25,0,25,0,25
+Paso 3 (sin «fuego»),VD85D,desconocido,alta,0,2,1,2,0,2
+Paso 3 (sin «fuego»),VD85D,desconocido,arriesga,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VD85D,desconocido,bien,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VD85D,desconocido,casi,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VD85D,desconocido,cuidado,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VD85D,desconocido,derecho,0,2,2,2,0,2
+Paso 3 (sin «fuego»),VD85D,desconocido,espejo,0,2,2,2,0,2
+Paso 3 (sin «fuego»),VD85D,desconocido,hola,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VD85D,desconocido,hongo,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VD85D,desconocido,juego,0,5,0,5,0,5
+Paso 3 (sin «fuego»),VD85D,desconocido,luego,0,5,0,5,0,5
+Paso 3 (sin «fuego»),VD85D,desconocido,mario,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VD85D,desconocido,moneda,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VD85D,desconocido,nivel,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VD85D,desconocido,no,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VD85D,desconocido,otra,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VD85D,desconocido,perdí,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VD85D,desconocido,salta,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VD85D,desconocido,siete,0,2,2,2,0,2
+Paso 3 (sin «fuego»),VD85D,desconocido,tortuga,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VD85D,desconocido,vamos,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VD85D,desconocido,ya,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VD85D,espera,espera,24,25,0,25,0,25
+Paso 3 (sin «fuego»),VD85D,fuego,fuego,0,25,0,25,0,25
+Paso 3 (sin «fuego»),VD85D,izquierda,izquierda,22,25,0,25,0,25
+Paso 3 (sin «fuego»),VD85D,sigue,sigue,22,25,0,25,0,25
+Paso 3 (sin «fuego»),VD85D,silencio,silencio,0,20,0,20,0,20
+Paso 3 (sin «fuego»),VY9SY,alto,alto,23,25,0,25,0,25
+Paso 3 (sin «fuego»),VY9SY,arriba,arriba,24,25,0,25,0,25
+Paso 3 (sin «fuego»),VY9SY,derecha,derecha,25,25,0,25,0,25
+Paso 3 (sin «fuego»),VY9SY,desconocido,alta,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VY9SY,desconocido,arriesga,0,2,1,2,0,2
+Paso 3 (sin «fuego»),VY9SY,desconocido,bien,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VY9SY,desconocido,casi,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VY9SY,desconocido,cuidado,0,2,1,2,0,2
+Paso 3 (sin «fuego»),VY9SY,desconocido,derecho,0,2,2,2,0,2
+Paso 3 (sin «fuego»),VY9SY,desconocido,espejo,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VY9SY,desconocido,hola,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VY9SY,desconocido,hongo,0,2,1,2,0,2
+Paso 3 (sin «fuego»),VY9SY,desconocido,juego,0,5,0,5,0,5
+Paso 3 (sin «fuego»),VY9SY,desconocido,luego,0,5,0,5,0,5
+Paso 3 (sin «fuego»),VY9SY,desconocido,mario,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VY9SY,desconocido,moneda,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VY9SY,desconocido,nivel,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VY9SY,desconocido,no,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VY9SY,desconocido,otra,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VY9SY,desconocido,perdí,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VY9SY,desconocido,salta,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VY9SY,desconocido,siete,0,2,1,2,0,2
+Paso 3 (sin «fuego»),VY9SY,desconocido,tortuga,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VY9SY,desconocido,vamos,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VY9SY,desconocido,ya,0,2,0,2,0,2
+Paso 3 (sin «fuego»),VY9SY,espera,espera,21,25,1,25,0,25
+Paso 3 (sin «fuego»),VY9SY,fuego,fuego,0,25,0,25,0,25
+Paso 3 (sin «fuego»),VY9SY,izquierda,izquierda,25,25,0,25,0,25
+Paso 3 (sin «fuego»),VY9SY,sigue,sigue,23,25,0,25,0,25
+Paso 3 (sin «fuego»),VY9SY,silencio,silencio,0,20,4,20,0,20
+"actual, τ = 0.8",H01,alto,alto,24,25,0,25,0,25
+"actual, τ = 0.8",H01,arriba,arriba,19,25,1,25,0,25
+"actual, τ = 0.8",H01,derecha,derecha,25,25,1,25,0,25
+"actual, τ = 0.8",H01,desconocido,alta,0,2,0,2,0,2
+"actual, τ = 0.8",H01,desconocido,arriesga,0,2,2,2,0,2
+"actual, τ = 0.8",H01,desconocido,bien,0,2,0,2,0,2
+"actual, τ = 0.8",H01,desconocido,casi,0,2,1,2,0,2
+"actual, τ = 0.8",H01,desconocido,cuidado,0,2,0,2,0,2
+"actual, τ = 0.8",H01,desconocido,derecho,0,2,2,2,0,2
+"actual, τ = 0.8",H01,desconocido,espejo,0,2,1,2,0,2
+"actual, τ = 0.8",H01,desconocido,hola,0,2,0,2,0,2
+"actual, τ = 0.8",H01,desconocido,hongo,0,2,0,2,0,2
+"actual, τ = 0.8",H01,desconocido,juego,0,5,5,5,4,5
+"actual, τ = 0.8",H01,desconocido,luego,0,5,0,5,0,5
+"actual, τ = 0.8",H01,desconocido,mario,0,2,0,2,0,2
+"actual, τ = 0.8",H01,desconocido,moneda,0,2,0,2,0,2
+"actual, τ = 0.8",H01,desconocido,nivel,0,2,0,2,0,2
+"actual, τ = 0.8",H01,desconocido,no,0,2,0,2,0,2
+"actual, τ = 0.8",H01,desconocido,otra,0,2,0,2,0,2
+"actual, τ = 0.8",H01,desconocido,perdí,0,2,0,2,0,2
+"actual, τ = 0.8",H01,desconocido,salta,0,2,0,2,0,2
+"actual, τ = 0.8",H01,desconocido,siete,0,2,0,2,0,2
+"actual, τ = 0.8",H01,desconocido,tortuga,0,2,1,2,0,2
+"actual, τ = 0.8",H01,desconocido,vamos,0,2,0,2,0,2
+"actual, τ = 0.8",H01,desconocido,ya,0,2,1,2,0,2
+"actual, τ = 0.8",H01,espera,espera,23,25,0,25,0,25
+"actual, τ = 0.8",H01,fuego,fuego,16,25,0,25,16,25
+"actual, τ = 0.8",H01,izquierda,izquierda,23,25,1,25,0,25
+"actual, τ = 0.8",H01,sigue,sigue,19,25,1,25,0,25
+"actual, τ = 0.8",H01,silencio,silencio,0,20,0,20,0,20
+"actual, τ = 0.8",VCZEJ,alto,alto,20,25,0,25,0,25
+"actual, τ = 0.8",VCZEJ,arriba,arriba,19,25,0,25,0,25
+"actual, τ = 0.8",VCZEJ,derecha,derecha,20,25,1,25,0,25
+"actual, τ = 0.8",VCZEJ,desconocido,alta,0,2,0,2,0,2
+"actual, τ = 0.8",VCZEJ,desconocido,arriesga,0,2,1,2,0,2
+"actual, τ = 0.8",VCZEJ,desconocido,bien,0,2,0,2,0,2
+"actual, τ = 0.8",VCZEJ,desconocido,casi,0,2,0,2,0,2
+"actual, τ = 0.8",VCZEJ,desconocido,cuidado,0,2,0,2,0,2
+"actual, τ = 0.8",VCZEJ,desconocido,derecho,0,2,2,2,0,2
+"actual, τ = 0.8",VCZEJ,desconocido,espejo,0,2,2,2,0,2
+"actual, τ = 0.8",VCZEJ,desconocido,hola,0,2,0,2,0,2
+"actual, τ = 0.8",VCZEJ,desconocido,hongo,0,2,0,2,0,2
+"actual, τ = 0.8",VCZEJ,desconocido,juego,0,4,3,4,3,4
+"actual, τ = 0.8",VCZEJ,desconocido,luego,0,3,0,3,0,3
+"actual, τ = 0.8",VCZEJ,desconocido,mario,0,2,0,2,0,2
+"actual, τ = 0.8",VCZEJ,desconocido,moneda,0,2,0,2,0,2
+"actual, τ = 0.8",VCZEJ,desconocido,nivel,0,2,0,2,0,2
+"actual, τ = 0.8",VCZEJ,desconocido,no,0,2,0,2,0,2
+"actual, τ = 0.8",VCZEJ,desconocido,otra,0,2,0,2,0,2
+"actual, τ = 0.8",VCZEJ,desconocido,perdí,0,2,0,2,0,2
+"actual, τ = 0.8",VCZEJ,desconocido,salta,0,2,0,2,0,2
+"actual, τ = 0.8",VCZEJ,desconocido,siete,0,2,0,2,0,2
+"actual, τ = 0.8",VCZEJ,desconocido,tortuga,0,2,0,2,0,2
+"actual, τ = 0.8",VCZEJ,desconocido,vamos,0,2,0,2,0,2
+"actual, τ = 0.8",VCZEJ,desconocido,ya,0,2,1,2,0,2
+"actual, τ = 0.8",VCZEJ,espera,espera,23,25,1,25,0,25
+"actual, τ = 0.8",VCZEJ,fuego,fuego,18,23,0,23,18,23
+"actual, τ = 0.8",VCZEJ,izquierda,izquierda,23,25,0,25,0,25
+"actual, τ = 0.8",VCZEJ,sigue,sigue,20,25,1,25,0,25
+"actual, τ = 0.8",VCZEJ,silencio,silencio,0,20,0,20,0,20
+"actual, τ = 0.8",VD85D,alto,alto,21,25,0,25,0,25
+"actual, τ = 0.8",VD85D,arriba,arriba,18,25,0,25,0,25
+"actual, τ = 0.8",VD85D,derecha,derecha,25,25,1,25,0,25
+"actual, τ = 0.8",VD85D,desconocido,alta,0,2,2,2,0,2
+"actual, τ = 0.8",VD85D,desconocido,arriesga,0,2,1,2,0,2
+"actual, τ = 0.8",VD85D,desconocido,bien,0,2,0,2,0,2
+"actual, τ = 0.8",VD85D,desconocido,casi,0,2,0,2,0,2
+"actual, τ = 0.8",VD85D,desconocido,cuidado,0,2,1,2,0,2
+"actual, τ = 0.8",VD85D,desconocido,derecho,0,2,2,2,0,2
+"actual, τ = 0.8",VD85D,desconocido,espejo,0,2,0,2,0,2
+"actual, τ = 0.8",VD85D,desconocido,hola,0,2,0,2,0,2
+"actual, τ = 0.8",VD85D,desconocido,hongo,0,2,0,2,0,2
+"actual, τ = 0.8",VD85D,desconocido,juego,0,5,3,5,3,5
+"actual, τ = 0.8",VD85D,desconocido,luego,0,5,0,5,0,5
+"actual, τ = 0.8",VD85D,desconocido,mario,0,2,0,2,0,2
+"actual, τ = 0.8",VD85D,desconocido,moneda,0,2,0,2,0,2
+"actual, τ = 0.8",VD85D,desconocido,nivel,0,2,0,2,0,2
+"actual, τ = 0.8",VD85D,desconocido,no,0,2,0,2,0,2
+"actual, τ = 0.8",VD85D,desconocido,otra,0,2,0,2,0,2
+"actual, τ = 0.8",VD85D,desconocido,perdí,0,2,0,2,0,2
+"actual, τ = 0.8",VD85D,desconocido,salta,0,2,0,2,0,2
+"actual, τ = 0.8",VD85D,desconocido,siete,0,2,2,2,0,2
+"actual, τ = 0.8",VD85D,desconocido,tortuga,0,2,0,2,0,2
+"actual, τ = 0.8",VD85D,desconocido,vamos,0,2,0,2,0,2
+"actual, τ = 0.8",VD85D,desconocido,ya,0,2,0,2,0,2
+"actual, τ = 0.8",VD85D,espera,espera,18,25,1,25,1,25
+"actual, τ = 0.8",VD85D,fuego,fuego,23,25,0,25,23,25
+"actual, τ = 0.8",VD85D,izquierda,izquierda,22,25,0,25,0,25
+"actual, τ = 0.8",VD85D,sigue,sigue,18,25,1,25,1,25
+"actual, τ = 0.8",VD85D,silencio,silencio,0,20,0,20,0,20
+"actual, τ = 0.8",VY9SY,alto,alto,23,25,0,25,0,25
+"actual, τ = 0.8",VY9SY,arriba,arriba,23,25,0,25,0,25
+"actual, τ = 0.8",VY9SY,derecha,derecha,22,25,0,25,0,25
+"actual, τ = 0.8",VY9SY,desconocido,alta,0,2,0,2,0,2
+"actual, τ = 0.8",VY9SY,desconocido,arriesga,0,2,2,2,0,2
+"actual, τ = 0.8",VY9SY,desconocido,bien,0,2,0,2,0,2
+"actual, τ = 0.8",VY9SY,desconocido,casi,0,2,0,2,0,2
+"actual, τ = 0.8",VY9SY,desconocido,cuidado,0,2,0,2,0,2
+"actual, τ = 0.8",VY9SY,desconocido,derecho,0,2,2,2,1,2
+"actual, τ = 0.8",VY9SY,desconocido,espejo,0,2,0,2,0,2
+"actual, τ = 0.8",VY9SY,desconocido,hola,0,2,0,2,0,2
+"actual, τ = 0.8",VY9SY,desconocido,hongo,0,2,1,2,1,2
+"actual, τ = 0.8",VY9SY,desconocido,juego,0,5,0,5,0,5
+"actual, τ = 0.8",VY9SY,desconocido,luego,0,5,0,5,0,5
+"actual, τ = 0.8",VY9SY,desconocido,mario,0,2,0,2,0,2
+"actual, τ = 0.8",VY9SY,desconocido,moneda,0,2,0,2,0,2
+"actual, τ = 0.8",VY9SY,desconocido,nivel,0,2,0,2,0,2
+"actual, τ = 0.8",VY9SY,desconocido,no,0,2,0,2,0,2
+"actual, τ = 0.8",VY9SY,desconocido,otra,0,2,0,2,0,2
+"actual, τ = 0.8",VY9SY,desconocido,perdí,0,2,0,2,0,2
+"actual, τ = 0.8",VY9SY,desconocido,salta,0,2,0,2,0,2
+"actual, τ = 0.8",VY9SY,desconocido,siete,0,2,2,2,0,2
+"actual, τ = 0.8",VY9SY,desconocido,tortuga,0,2,0,2,0,2
+"actual, τ = 0.8",VY9SY,desconocido,vamos,0,2,0,2,0,2
+"actual, τ = 0.8",VY9SY,desconocido,ya,0,2,0,2,0,2
+"actual, τ = 0.8",VY9SY,espera,espera,15,25,1,25,0,25
+"actual, τ = 0.8",VY9SY,fuego,fuego,15,25,0,25,15,25
+"actual, τ = 0.8",VY9SY,izquierda,izquierda,24,25,0,25,0,25
+"actual, τ = 0.8",VY9SY,sigue,sigue,23,25,0,25,0,25
+"actual, τ = 0.8",VY9SY,silencio,silencio,0,20,3,20,0,20
+"actual, τ = 0.9",H01,alto,alto,24,25,0,25,0,25
+"actual, τ = 0.9",H01,arriba,arriba,19,25,1,25,0,25
+"actual, τ = 0.9",H01,derecha,derecha,25,25,1,25,0,25
+"actual, τ = 0.9",H01,desconocido,alta,0,2,0,2,0,2
+"actual, τ = 0.9",H01,desconocido,arriesga,0,2,2,2,0,2
+"actual, τ = 0.9",H01,desconocido,bien,0,2,0,2,0,2
+"actual, τ = 0.9",H01,desconocido,casi,0,2,1,2,0,2
+"actual, τ = 0.9",H01,desconocido,cuidado,0,2,0,2,0,2
+"actual, τ = 0.9",H01,desconocido,derecho,0,2,2,2,0,2
+"actual, τ = 0.9",H01,desconocido,espejo,0,2,1,2,0,2
+"actual, τ = 0.9",H01,desconocido,hola,0,2,0,2,0,2
+"actual, τ = 0.9",H01,desconocido,hongo,0,2,0,2,0,2
+"actual, τ = 0.9",H01,desconocido,juego,0,5,4,5,3,5
+"actual, τ = 0.9",H01,desconocido,luego,0,5,0,5,0,5
+"actual, τ = 0.9",H01,desconocido,mario,0,2,0,2,0,2
+"actual, τ = 0.9",H01,desconocido,moneda,0,2,0,2,0,2
+"actual, τ = 0.9",H01,desconocido,nivel,0,2,0,2,0,2
+"actual, τ = 0.9",H01,desconocido,no,0,2,0,2,0,2
+"actual, τ = 0.9",H01,desconocido,otra,0,2,0,2,0,2
+"actual, τ = 0.9",H01,desconocido,perdí,0,2,0,2,0,2
+"actual, τ = 0.9",H01,desconocido,salta,0,2,0,2,0,2
+"actual, τ = 0.9",H01,desconocido,siete,0,2,0,2,0,2
+"actual, τ = 0.9",H01,desconocido,tortuga,0,2,1,2,0,2
+"actual, τ = 0.9",H01,desconocido,vamos,0,2,0,2,0,2
+"actual, τ = 0.9",H01,desconocido,ya,0,2,1,2,0,2
+"actual, τ = 0.9",H01,espera,espera,23,25,0,25,0,25
+"actual, τ = 0.9",H01,fuego,fuego,14,25,0,25,14,25
+"actual, τ = 0.9",H01,izquierda,izquierda,23,25,1,25,0,25
+"actual, τ = 0.9",H01,sigue,sigue,19,25,1,25,0,25
+"actual, τ = 0.9",H01,silencio,silencio,0,20,0,20,0,20
+"actual, τ = 0.9",VCZEJ,alto,alto,20,25,0,25,0,25
+"actual, τ = 0.9",VCZEJ,arriba,arriba,19,25,0,25,0,25
+"actual, τ = 0.9",VCZEJ,derecha,derecha,20,25,1,25,0,25
+"actual, τ = 0.9",VCZEJ,desconocido,alta,0,2,0,2,0,2
+"actual, τ = 0.9",VCZEJ,desconocido,arriesga,0,2,1,2,0,2
+"actual, τ = 0.9",VCZEJ,desconocido,bien,0,2,0,2,0,2
+"actual, τ = 0.9",VCZEJ,desconocido,casi,0,2,0,2,0,2
+"actual, τ = 0.9",VCZEJ,desconocido,cuidado,0,2,0,2,0,2
+"actual, τ = 0.9",VCZEJ,desconocido,derecho,0,2,2,2,0,2
+"actual, τ = 0.9",VCZEJ,desconocido,espejo,0,2,2,2,0,2
+"actual, τ = 0.9",VCZEJ,desconocido,hola,0,2,0,2,0,2
+"actual, τ = 0.9",VCZEJ,desconocido,hongo,0,2,0,2,0,2
+"actual, τ = 0.9",VCZEJ,desconocido,juego,0,4,2,4,2,4
+"actual, τ = 0.9",VCZEJ,desconocido,luego,0,3,0,3,0,3
+"actual, τ = 0.9",VCZEJ,desconocido,mario,0,2,0,2,0,2
+"actual, τ = 0.9",VCZEJ,desconocido,moneda,0,2,0,2,0,2
+"actual, τ = 0.9",VCZEJ,desconocido,nivel,0,2,0,2,0,2
+"actual, τ = 0.9",VCZEJ,desconocido,no,0,2,0,2,0,2
+"actual, τ = 0.9",VCZEJ,desconocido,otra,0,2,0,2,0,2
+"actual, τ = 0.9",VCZEJ,desconocido,perdí,0,2,0,2,0,2
+"actual, τ = 0.9",VCZEJ,desconocido,salta,0,2,0,2,0,2
+"actual, τ = 0.9",VCZEJ,desconocido,siete,0,2,0,2,0,2
+"actual, τ = 0.9",VCZEJ,desconocido,tortuga,0,2,0,2,0,2
+"actual, τ = 0.9",VCZEJ,desconocido,vamos,0,2,0,2,0,2
+"actual, τ = 0.9",VCZEJ,desconocido,ya,0,2,1,2,0,2
+"actual, τ = 0.9",VCZEJ,espera,espera,23,25,1,25,0,25
+"actual, τ = 0.9",VCZEJ,fuego,fuego,13,23,0,23,13,23
+"actual, τ = 0.9",VCZEJ,izquierda,izquierda,23,25,0,25,0,25
+"actual, τ = 0.9",VCZEJ,sigue,sigue,20,25,1,25,0,25
+"actual, τ = 0.9",VCZEJ,silencio,silencio,0,20,0,20,0,20
+"actual, τ = 0.9",VD85D,alto,alto,21,25,0,25,0,25
+"actual, τ = 0.9",VD85D,arriba,arriba,18,25,0,25,0,25
+"actual, τ = 0.9",VD85D,derecha,derecha,25,25,1,25,0,25
+"actual, τ = 0.9",VD85D,desconocido,alta,0,2,2,2,0,2
+"actual, τ = 0.9",VD85D,desconocido,arriesga,0,2,1,2,0,2
+"actual, τ = 0.9",VD85D,desconocido,bien,0,2,0,2,0,2
+"actual, τ = 0.9",VD85D,desconocido,casi,0,2,0,2,0,2
+"actual, τ = 0.9",VD85D,desconocido,cuidado,0,2,1,2,0,2
+"actual, τ = 0.9",VD85D,desconocido,derecho,0,2,2,2,0,2
+"actual, τ = 0.9",VD85D,desconocido,espejo,0,2,0,2,0,2
+"actual, τ = 0.9",VD85D,desconocido,hola,0,2,0,2,0,2
+"actual, τ = 0.9",VD85D,desconocido,hongo,0,2,0,2,0,2
+"actual, τ = 0.9",VD85D,desconocido,juego,0,5,3,5,3,5
+"actual, τ = 0.9",VD85D,desconocido,luego,0,5,0,5,0,5
+"actual, τ = 0.9",VD85D,desconocido,mario,0,2,0,2,0,2
+"actual, τ = 0.9",VD85D,desconocido,moneda,0,2,0,2,0,2
+"actual, τ = 0.9",VD85D,desconocido,nivel,0,2,0,2,0,2
+"actual, τ = 0.9",VD85D,desconocido,no,0,2,0,2,0,2
+"actual, τ = 0.9",VD85D,desconocido,otra,0,2,0,2,0,2
+"actual, τ = 0.9",VD85D,desconocido,perdí,0,2,0,2,0,2
+"actual, τ = 0.9",VD85D,desconocido,salta,0,2,0,2,0,2
+"actual, τ = 0.9",VD85D,desconocido,siete,0,2,2,2,0,2
+"actual, τ = 0.9",VD85D,desconocido,tortuga,0,2,0,2,0,2
+"actual, τ = 0.9",VD85D,desconocido,vamos,0,2,0,2,0,2
+"actual, τ = 0.9",VD85D,desconocido,ya,0,2,0,2,0,2
+"actual, τ = 0.9",VD85D,espera,espera,18,25,0,25,0,25
+"actual, τ = 0.9",VD85D,fuego,fuego,17,25,1,25,17,25
+"actual, τ = 0.9",VD85D,izquierda,izquierda,22,25,0,25,0,25
+"actual, τ = 0.9",VD85D,sigue,sigue,18,25,1,25,1,25
+"actual, τ = 0.9",VD85D,silencio,silencio,0,20,0,20,0,20
+"actual, τ = 0.9",VY9SY,alto,alto,23,25,0,25,0,25
+"actual, τ = 0.9",VY9SY,arriba,arriba,23,25,0,25,0,25
+"actual, τ = 0.9",VY9SY,derecha,derecha,22,25,0,25,0,25
+"actual, τ = 0.9",VY9SY,desconocido,alta,0,2,0,2,0,2
+"actual, τ = 0.9",VY9SY,desconocido,arriesga,0,2,2,2,0,2
+"actual, τ = 0.9",VY9SY,desconocido,bien,0,2,0,2,0,2
+"actual, τ = 0.9",VY9SY,desconocido,casi,0,2,0,2,0,2
+"actual, τ = 0.9",VY9SY,desconocido,cuidado,0,2,0,2,0,2
+"actual, τ = 0.9",VY9SY,desconocido,derecho,0,2,2,2,0,2
+"actual, τ = 0.9",VY9SY,desconocido,espejo,0,2,0,2,0,2
+"actual, τ = 0.9",VY9SY,desconocido,hola,0,2,0,2,0,2
+"actual, τ = 0.9",VY9SY,desconocido,hongo,0,2,1,2,1,2
+"actual, τ = 0.9",VY9SY,desconocido,juego,0,5,0,5,0,5
+"actual, τ = 0.9",VY9SY,desconocido,luego,0,5,0,5,0,5
+"actual, τ = 0.9",VY9SY,desconocido,mario,0,2,0,2,0,2
+"actual, τ = 0.9",VY9SY,desconocido,moneda,0,2,0,2,0,2
+"actual, τ = 0.9",VY9SY,desconocido,nivel,0,2,0,2,0,2
+"actual, τ = 0.9",VY9SY,desconocido,no,0,2,0,2,0,2
+"actual, τ = 0.9",VY9SY,desconocido,otra,0,2,0,2,0,2
+"actual, τ = 0.9",VY9SY,desconocido,perdí,0,2,0,2,0,2
+"actual, τ = 0.9",VY9SY,desconocido,salta,0,2,0,2,0,2
+"actual, τ = 0.9",VY9SY,desconocido,siete,0,2,2,2,0,2
+"actual, τ = 0.9",VY9SY,desconocido,tortuga,0,2,0,2,0,2
+"actual, τ = 0.9",VY9SY,desconocido,vamos,0,2,0,2,0,2
+"actual, τ = 0.9",VY9SY,desconocido,ya,0,2,0,2,0,2
+"actual, τ = 0.9",VY9SY,espera,espera,15,25,1,25,0,25
+"actual, τ = 0.9",VY9SY,fuego,fuego,12,25,0,25,12,25
+"actual, τ = 0.9",VY9SY,izquierda,izquierda,24,25,0,25,0,25
+"actual, τ = 0.9",VY9SY,sigue,sigue,23,25,0,25,0,25
+"actual, τ = 0.9",VY9SY,silencio,silencio,0,20,3,20,0,20
+"ajustado LOSO, τ = 0.8",H01,alto,alto,24,25,0,25,0,25
+"ajustado LOSO, τ = 0.8",H01,arriba,arriba,23,25,4,25,0,25
+"ajustado LOSO, τ = 0.8",H01,derecha,derecha,25,25,0,25,0,25
+"ajustado LOSO, τ = 0.8",H01,desconocido,alta,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",H01,desconocido,arriesga,0,2,2,2,0,2
+"ajustado LOSO, τ = 0.8",H01,desconocido,bien,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",H01,desconocido,casi,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",H01,desconocido,cuidado,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",H01,desconocido,derecho,0,2,2,2,0,2
+"ajustado LOSO, τ = 0.8",H01,desconocido,espejo,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",H01,desconocido,hola,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",H01,desconocido,hongo,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",H01,desconocido,juego,0,5,4,5,4,5
+"ajustado LOSO, τ = 0.8",H01,desconocido,luego,0,5,2,5,2,5
+"ajustado LOSO, τ = 0.8",H01,desconocido,mario,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",H01,desconocido,moneda,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",H01,desconocido,nivel,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",H01,desconocido,no,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",H01,desconocido,otra,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",H01,desconocido,perdí,0,2,2,2,0,2
+"ajustado LOSO, τ = 0.8",H01,desconocido,salta,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",H01,desconocido,siete,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",H01,desconocido,tortuga,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",H01,desconocido,vamos,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",H01,desconocido,ya,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",H01,espera,espera,25,25,0,25,0,25
+"ajustado LOSO, τ = 0.8",H01,fuego,fuego,14,25,1,25,14,25
+"ajustado LOSO, τ = 0.8",H01,izquierda,izquierda,24,25,1,25,0,25
+"ajustado LOSO, τ = 0.8",H01,sigue,sigue,23,25,1,25,0,25
+"ajustado LOSO, τ = 0.8",H01,silencio,silencio,0,20,0,20,0,20
+"ajustado LOSO, τ = 0.8",VCZEJ,alto,alto,22,25,0,25,0,25
+"ajustado LOSO, τ = 0.8",VCZEJ,arriba,arriba,21,25,1,25,0,25
+"ajustado LOSO, τ = 0.8",VCZEJ,derecha,derecha,24,25,3,25,0,25
+"ajustado LOSO, τ = 0.8",VCZEJ,desconocido,alta,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",VCZEJ,desconocido,arriesga,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",VCZEJ,desconocido,bien,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VCZEJ,desconocido,casi,0,2,2,2,0,2
+"ajustado LOSO, τ = 0.8",VCZEJ,desconocido,cuidado,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",VCZEJ,desconocido,derecho,0,2,2,2,0,2
+"ajustado LOSO, τ = 0.8",VCZEJ,desconocido,espejo,0,2,2,2,0,2
+"ajustado LOSO, τ = 0.8",VCZEJ,desconocido,hola,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VCZEJ,desconocido,hongo,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VCZEJ,desconocido,juego,0,4,2,4,2,4
+"ajustado LOSO, τ = 0.8",VCZEJ,desconocido,luego,0,3,0,3,0,3
+"ajustado LOSO, τ = 0.8",VCZEJ,desconocido,mario,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VCZEJ,desconocido,moneda,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VCZEJ,desconocido,nivel,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",VCZEJ,desconocido,no,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VCZEJ,desconocido,otra,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",VCZEJ,desconocido,perdí,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VCZEJ,desconocido,salta,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VCZEJ,desconocido,siete,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VCZEJ,desconocido,tortuga,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VCZEJ,desconocido,vamos,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VCZEJ,desconocido,ya,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",VCZEJ,espera,espera,22,25,2,25,0,25
+"ajustado LOSO, τ = 0.8",VCZEJ,fuego,fuego,9,23,1,23,9,23
+"ajustado LOSO, τ = 0.8",VCZEJ,izquierda,izquierda,22,25,2,25,0,25
+"ajustado LOSO, τ = 0.8",VCZEJ,sigue,sigue,20,25,2,25,0,25
+"ajustado LOSO, τ = 0.8",VCZEJ,silencio,silencio,0,20,1,20,0,20
+"ajustado LOSO, τ = 0.8",VD85D,alto,alto,25,25,0,25,0,25
+"ajustado LOSO, τ = 0.8",VD85D,arriba,arriba,20,25,1,25,0,25
+"ajustado LOSO, τ = 0.8",VD85D,derecha,derecha,25,25,1,25,0,25
+"ajustado LOSO, τ = 0.8",VD85D,desconocido,alta,0,2,2,2,0,2
+"ajustado LOSO, τ = 0.8",VD85D,desconocido,arriesga,0,2,2,2,0,2
+"ajustado LOSO, τ = 0.8",VD85D,desconocido,bien,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VD85D,desconocido,casi,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",VD85D,desconocido,cuidado,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",VD85D,desconocido,derecho,0,2,2,2,0,2
+"ajustado LOSO, τ = 0.8",VD85D,desconocido,espejo,0,2,2,2,0,2
+"ajustado LOSO, τ = 0.8",VD85D,desconocido,hola,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VD85D,desconocido,hongo,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VD85D,desconocido,juego,0,5,3,5,3,5
+"ajustado LOSO, τ = 0.8",VD85D,desconocido,luego,0,5,0,5,0,5
+"ajustado LOSO, τ = 0.8",VD85D,desconocido,mario,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",VD85D,desconocido,moneda,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VD85D,desconocido,nivel,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VD85D,desconocido,no,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VD85D,desconocido,otra,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VD85D,desconocido,perdí,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",VD85D,desconocido,salta,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",VD85D,desconocido,siete,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",VD85D,desconocido,tortuga,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VD85D,desconocido,vamos,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VD85D,desconocido,ya,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VD85D,espera,espera,25,25,0,25,0,25
+"ajustado LOSO, τ = 0.8",VD85D,fuego,fuego,21,25,0,25,21,25
+"ajustado LOSO, τ = 0.8",VD85D,izquierda,izquierda,20,25,5,25,0,25
+"ajustado LOSO, τ = 0.8",VD85D,sigue,sigue,22,25,2,25,1,25
+"ajustado LOSO, τ = 0.8",VD85D,silencio,silencio,0,20,0,20,0,20
+"ajustado LOSO, τ = 0.8",VY9SY,alto,alto,22,25,6,25,0,25
+"ajustado LOSO, τ = 0.8",VY9SY,arriba,arriba,24,25,9,25,0,25
+"ajustado LOSO, τ = 0.8",VY9SY,derecha,derecha,16,25,10,25,0,25
+"ajustado LOSO, τ = 0.8",VY9SY,desconocido,alta,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VY9SY,desconocido,arriesga,0,2,2,2,0,2
+"ajustado LOSO, τ = 0.8",VY9SY,desconocido,bien,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",VY9SY,desconocido,casi,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",VY9SY,desconocido,cuidado,0,2,2,2,0,2
+"ajustado LOSO, τ = 0.8",VY9SY,desconocido,derecho,0,2,2,2,0,2
+"ajustado LOSO, τ = 0.8",VY9SY,desconocido,espejo,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",VY9SY,desconocido,hola,0,2,2,2,0,2
+"ajustado LOSO, τ = 0.8",VY9SY,desconocido,hongo,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",VY9SY,desconocido,juego,0,5,1,5,0,5
+"ajustado LOSO, τ = 0.8",VY9SY,desconocido,luego,0,5,0,5,0,5
+"ajustado LOSO, τ = 0.8",VY9SY,desconocido,mario,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",VY9SY,desconocido,moneda,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VY9SY,desconocido,nivel,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VY9SY,desconocido,no,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",VY9SY,desconocido,otra,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VY9SY,desconocido,perdí,0,2,1,2,0,2
+"ajustado LOSO, τ = 0.8",VY9SY,desconocido,salta,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VY9SY,desconocido,siete,0,2,2,2,0,2
+"ajustado LOSO, τ = 0.8",VY9SY,desconocido,tortuga,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VY9SY,desconocido,vamos,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VY9SY,desconocido,ya,0,2,0,2,0,2
+"ajustado LOSO, τ = 0.8",VY9SY,espera,espera,16,25,7,25,0,25
+"ajustado LOSO, τ = 0.8",VY9SY,fuego,fuego,1,25,13,25,1,25
+"ajustado LOSO, τ = 0.8",VY9SY,izquierda,izquierda,21,25,6,25,0,25
+"ajustado LOSO, τ = 0.8",VY9SY,sigue,sigue,23,25,0,25,0,25
+"ajustado LOSO, τ = 0.8",VY9SY,silencio,silencio,0,20,9,20,0,20

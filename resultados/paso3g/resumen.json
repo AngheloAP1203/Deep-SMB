@@ -1,0 +1,30 @@
+{
+ "modelos": {
+  "Paso 3 (sin «fuego»)": {
+   "fuego": 0.0,
+   "seis": 0.875,
+   "falsas_alarmas": 0.1333
+  },
+  "actual, τ = 0.9": {
+   "fuego": 0.5714,
+   "seis": 0.85,
+   "falsas_alarmas": 0.1333
+  },
+  "actual, τ = 0.8": {
+   "fuego": 0.7347,
+   "seis": 0.85,
+   "falsas_alarmas": 0.1333
+  },
+  "ajustado LOSO, τ = 0.8": {
+   "fuego": 0.4592,
+   "seis": 0.89,
+   "falsas_alarmas": 0.275
+  }
+ },
+ "condiciones": {
+  "«fuego» +5 puntos": false,
+  "las seis no bajan": true,
+  "falsas alarmas hasta +2 puntos": false
+ },
+ "candidato": false
+}
