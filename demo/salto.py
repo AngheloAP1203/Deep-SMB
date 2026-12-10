@@ -182,8 +182,12 @@ class Salto:
         self.red = RedSalto(**ck.get('arquitectura', {})); self.red.load_state_dict(ck['pesos']); self.red.eval()
         self.castigo = ck.get('castigo', 2.0)
 
-    def elegir(self, ram, caminando):
+    def elegir(self, ram, caminando, probados=()):
+        """El salto de mayor utilidad. «probados»: los que ya se intentaron en este lugar sin avanzar."""
         m, esc = mapa(ram, caminando)
         with torch.no_grad():
             lv, av = self.red(torch.from_numpy(m)[None], torch.from_numpy(esc)[None])
-            return CANDIDATOS[int(elegir_salto(lv, av, self.castigo)[0])]
+        p = torch.sigmoid(lv[0])
+        u = p * av[0] - (1 - p) * self.castigo            # lo mismo que elegir_salto
+        quedan = [k for k in range(len(CANDIDATOS)) if tuple(CANDIDATOS[k]) not in probados] or range(len(CANDIDATOS))
+        return CANDIDATOS[max(quedan, key=lambda k: float(u[k]))]

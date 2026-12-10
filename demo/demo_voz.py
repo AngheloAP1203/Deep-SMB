@@ -819,7 +819,7 @@ class Grabador:
                          'p_intencion', 'p_arriba_voz', 'ayuda', 'rapida', 'salto',
                          'asistencia', 'p_muere', 'asistio', 'flor'])
         self.imagenes = deque(maxlen=36)  # una imagen cada 5 cuadros: los últimos 3 s
-        self.previo = None
+        self.muerto = False
         self.t0 = time.perf_counter()
 
     def cuadro(self, n, env, botones, ordenes, velocidad, p_intencion=0.0, p_arriba=0.0, ayuda=False, rapida=False,
@@ -833,10 +833,9 @@ class Grabador:
                          asistencia or '', round(p_muere, 3), asistio, int(bool(flor))])
         if n % 5 == 0:
             self.imagenes.append(env.screen.copy())
-        p = self.previo
-        murio = p is not None and ((fila['estado'] == self.ESTADO_MUERE and p['estado'] != self.ESTADO_MUERE) or
-                                   (fila['vidas'] < p['vidas'] and p['estado'] != self.ESTADO_MUERE and p['y'] > 200))
-        if murio:
+        # lo tocó un enemigo, o cayó a un hueco (la parte alta de su altura, 0xB5, pasa de 1)
+        muerto = int(ram[MODO_JUEGO]) == 1 and (fila['estado'] == self.ESTADO_MUERE or int(ram[0xB5]) >= 2)
+        if muerto and not self.muerto:
             self.n_muertes += 1
             fotos = list(self.imagenes)[-36::6]   # 6 imágenes en los últimos 3 s
             tira = np.concatenate(fotos, axis=1)
@@ -844,7 +843,7 @@ class Grabador:
             self.pg.image.save(sup, str(REGISTROS / f'muerte_{self.sello}_{self.n_muertes:02d}_x{fila["x"]}.png'))
             self.w.writerow([n, '', '', '', '', '', '', '', '', f'MUERTE {self.n_muertes}', '', '', '', '', '', '', '', '', '', ''])
         self.f.flush() if n % 60 == 0 else None
-        self.previo = fila
+        self.muerto = muerto
 
     def cerrar(self):
         self.f.close()
@@ -931,6 +930,7 @@ def main():
                      flor=a.flor if 'fuego' in modelo.ordenes else None)
     pan.menu = menu
     reinicio = False
+    lugar, probados = None, []   # dónde fue el último salto inteligente y cuáles ya se probaron ahí
     prueba_mic = None       # (micrófono anterior, hora): si el nuevo no oye nada, se vuelve al anterior
     cuadro = env.screen.copy() if env is not None else None
     grab = Grabador(sello, pygame) if env is not None else None
@@ -989,7 +989,12 @@ def main():
                             and not mando.pausado and not menu.correr and mando.plan is None
                             and int(env.ram[0x0E]) == 8 and mando.en_suelo and mando.ultima_dir != 'izquierda'):
                         # salto inteligente: Mario está en el suelo mirando a la derecha; la red elige el salto
-                        a_cuadros, f_cuadros = salto_red.elegir(env.ram, mando.caminando())
+                        aqui = (int(env.ram[0x075F]), int(env.ram[0x075C]), int(env.ram[0x6D]) * 256 + int(env.ram[0x86]))
+                        if lugar is None or aqui[:2] != lugar[:2] or abs(aqui[2] - lugar[2]) > 8:
+                            lugar, probados = aqui, []
+                        # si el salto anterior lo dejó en el mismo lugar, la red elige otro
+                        a_cuadros, f_cuadros = salto_red.elegir(env.ram, mando.caminando(), probados)
+                        probados.append((a_cuadros, f_cuadros))
                         mando.salto_elegido(a_cuadros, f_cuadros)
                         alto = 'bajo' if a_cuadros <= 6 else 'medio' if a_cuadros <= 14 else 'alto'
                         lejos = 'sin avanzar' if f_cuadros == 0 else 'avanza poco' if f_cuadros <= 20 else 'avanza mucho'
@@ -1037,6 +1042,8 @@ def main():
                 if menu.practica and int(env.ram[VIDAS]) < 2:
                     env.ram[VIDAS] = 2          # el contador empieza en 0: 2 = tres vidas
                 en_suelo = suelo.cuadro(env.ram)
+                if int(env.ram[0x0E]) != 8:
+                    lugar = None                # murió o cambió de nivel: se olvidan los saltos probados
                 if menu.flor:
                     dar_flor(env.ram, en_suelo)
                 mando.correr = menu.correr
