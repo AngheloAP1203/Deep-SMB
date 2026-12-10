@@ -50,6 +50,7 @@ PUERTA_DBFS = -50.0    # tope de la puerta: una ventana más baja que la puerta 
 SOBRE_PISO_DB = 6.0    # la puerta queda 6 dB sobre el ruido de fondo medido, para micrófonos que llegan bajos
 PISO_MIN_DBFS = -75.0  # la puerta nunca baja de aquí
 SALTO_CUADROS = 30     # «arriba» mantiene A pulsado 30 cuadros (0.5 s): salto alto
+PEDIDO_CUADROS = 15    # un «arriba» dicho hasta 0.25 s antes de caer salta al tocar el suelo
 PASO_CUADROS = 24      # una sola «derecha» o «izquierda»: 0.4 s, unos 2 bloques (medido con la ROM)
 SEGUIR_CUADROS = 90    # cada repetición seguida suma 1.5 s: así repetir la orden lo mantiene caminando
 REPETIR_S = 2.5        # una orden cuenta como repetición si llega a menos de esto de la anterior
@@ -343,6 +344,7 @@ class Mando:
         self.en_suelo = True         # lo actualiza el bucle principal (RAM 0x1D)
         self.plan = None             # salto inteligente en curso (salto.Plan)
         self.hasta_caer = False      # el salto en curso es de la asistencia: termina al caer
+        self.pedido = 0              # cuadros que sigue pendiente un «arriba» dicho en el aire
         self.a_antes = False         # A estaba pulsado en el cuadro anterior
         self.tras_salto = (None, 0)  # dirección y cuadros de caminar que se retoman al terminar el salto
 
@@ -370,6 +372,8 @@ class Mando:
             self.t_dir, self.ultima_dir = ahora, orden
         elif orden == 'arriba':
             self.salto = SALTO_CUADROS
+            # dicho poco antes de caer (o con A ya pulsado) el juego no lo toma: queda pendiente para saltar al caer
+            self.pedido = PEDIDO_CUADROS if self.a_antes or not self.en_suelo else 0
             if self.direccion and self.mover > 0:
                 # venía caminando: salta hacia adelante y sigue avanzando mientras está en el aire
                 self.mover = max(self.mover, SALTO_ADELANTE_CUADROS)
@@ -380,6 +384,7 @@ class Mando:
                 self.freno = 'izquierda' if self.direccion == 'derecha' else 'derecha'
                 self.freno_cuadros = FRENO_CUADROS
             self.direccion, self.mover, self.salto, self.ultima_dir = None, 0, 0, None
+            self.pedido = 0
         elif orden == 'espera' and not self.pausado:
             self.pausado = True      # el bucle deja de avanzar el emulador: pausa siempre, aun en una pantalla de carga
         elif orden == 'sigue' and self.pausado:
@@ -435,6 +440,12 @@ class Mando:
         if self.en_titulo:
             return 0
         b = BOTON['B'] if self.correr else 0             # B = correr; se prende o apaga en el menú de la pausa
+        if self.pedido > 0 and self.plan is None and self.en_suelo and not self.pausado:
+            if self.a_antes:
+                self.salto = 0                           # suelta A un cuadro y salta en el siguiente
+            else:
+                self.pedido = 0
+                self.aplicar('arriba')
         if self.plan is not None and not self.pausado:
             if self.plan.t == 0 and self.a_antes:
                 # A venía pulsado de otro salto: hay que soltarlo un cuadro o el juego no vuelve a saltar
@@ -467,6 +478,7 @@ class Mando:
                 self.direccion = None
         self.salto = max(0, self.salto - 1)
         self.fuego = max(0, self.fuego - 1)
+        self.pedido = max(0, self.pedido - 1)
         self.freno_cuadros = max(0, self.freno_cuadros - 1)
         self.start = max(0, self.start - 1)
 
