@@ -31,8 +31,8 @@ python demo/demo_voz.py --rom "ruta/a/tu/rom.nes" --mic 1
 | izquierda | igual, hacia la izquierda | ← |
 | arriba | salta. Con «Salto inteligente» (viene apagado; se prende en el menú) la red del Paso 6 elige cuánto mantener A y cuánto avanzar en el aire. Sin él: A pulsado 0.5 s; si Mario venía caminando sigue avanzando 0.75 s, y si estaba quieto salta en vertical (para no pasarse de una orilla: primero «derecha» y luego «arriba») | A (+ →) |
 | alto | se detiene: pulsa 0.1 s la dirección contraria para no patinar (con la ROM, el patinazo baja de 59 a 32 px) | suelta → y ←; contraria 0.1 s |
-| espera | pausa el juego y abre el menú de la pausa | START |
-| sigue | jugando: camina sin parar en la última dirección hasta «alto». En pausa: reanuda | → o ←; START en pausa |
+| espera | pausa el juego y abre el menú de la pausa | ninguno: el emulador deja de avanzar |
+| sigue | jugando: camina sin parar en la última dirección hasta «alto». En pausa: reanuda | → o ← |
 
 B (correr) está apagado de entrada y se prende en el menú de la pausa, o al abrir con `--correr`.
 Al principio lo dejamos siempre pulsado para que Mario fuera más rápido, pero al probar la demo
@@ -55,32 +55,28 @@ Caminar: cada «derecha» que llega a menos de 2.5 s de la anterior suma 1.5 s m
 
 La demo se puede usar entera sin manos, porque está pensada para personas que no pueden usar un
 control ni un teclado. Para empezar basta decir cualquier orden en la pantalla de título. Al decir
-«espera», el juego se pausa y aparece un menú sobre la pantalla del juego. Se maneja con las mismas
-seis órdenes, así que no hubo que reentrenar nada:
+«espera», el juego se pausa y aparece un menú. **Cada opción muestra la palabra que la cambia**: se lee, se dice
+y listo. Son las mismas seis órdenes, así que no hubo que reentrenar nada:
 
-| Orden en la pausa | Qué hace en el menú |
-|---|---|
-| derecha | baja a la opción siguiente |
-| izquierda | sube a la anterior |
-| arriba | elige la opción marcada |
-| alto | cancela una confirmación |
-| sigue | vuelve al juego |
+| Di | Página 1 | Página 2 | Página 3 |
+|---|---|---|---|
+| **arriba** | Salto inteligente: sí / no | Ayuda para saltar: sí / no | Cambiar micrófono |
+| **derecha** | Asistencia: no → baja → alta | Correr: sí / no | Volver a empezar |
+| **izquierda** | Velocidad: 100 → 75 → 50 % | Práctica (vidas sin fin): sí / no | Salir del juego |
+| **espera** | más opciones | más opciones | vuelve a la página 1 |
+| **alto** | | página anterior | página anterior |
+| **sigue** | vuelve al juego | vuelve al juego | vuelve al juego |
 
-| Opción | Qué hace |
-|---|---|
-| Seguir jugando | igual que «sigue» |
-| Velocidad | 100 %, 75 % o 50 % (a 75 % el juego corre a 45 cuadros por segundo) |
-| Asistencia | no, baja o alta: la red de peligro salta o frena sola justo antes de que Mario muera (ver abajo); viene en baja |
-| Ayuda del juego | prende o apaga la ayuda del modelo de intención (ver abajo); viene prendida |
-| Salto inteligente | prende o apaga el salto que elige la red (ver abajo); viene apagado |
-| Correr (botón B) | prende o apaga B: Mario corre o camina |
-| Modo práctica | las vidas no bajan de 3 |
-| Cambiar micrófono | busca otra vez los micrófonos y pasa al siguiente |
-| Volver a empezar | vuelve al mundo 1-1 y arranca solo |
-| Salir del juego | cierra la demo |
+Cada cambio responde «Te oí…» con el valor nuevo, y si la red oye una palabra que no es una orden lo avisa. Abajo a
+la derecha se ve siempre si el salto inteligente y la asistencia están prendidos. Volver a empezar y Salir preguntan
+antes: «arriba» es sí y cualquier otra orden es no. La misma palabra repetida en menos de 1 s se ignora, para que un
+eco no prenda y apague la opción.
 
-Volver a empezar y Salir no se pueden deshacer, por eso piden decir «arriba» dos veces; «alto» lo
-cancela. Cambiar de micrófono tiene un riesgo: si el nuevo no oye a la persona, ya no podría volver
+El primer menú tenía un cursor y diez opciones seguidas («derecha» baja, «arriba» elige). En una partida el jugador
+no logró usarlo: había que recorrer varias filas con la voz y no quedaba claro qué decir. En el nuevo cada cambio es
+una sola palabra.
+
+Cambiar de micrófono tiene un riesgo: si el nuevo no oye a la persona, ya no podría volver
 por voz. Por eso, si en 10 s no llega ninguna orden por el micrófono nuevo, la demo vuelve sola al de
 antes.
 
@@ -90,7 +86,7 @@ accesibilidad de muchos juegos. Las dos se ven abajo a la derecha y también se 
 `--velocidad 0.75 --practica`.
 
 Para quien acompaña también hay teclas: **M** = cambiar de micrófono · **V** = velocidad · **P** =
-modo práctica · **Enter** = START · **R** = reiniciar · **F12** = captura · **Esc** = salir. Ninguna
+modo práctica · **Enter** = empezar o pausa · **R** = reiniciar · **F12** = captura · **Esc** = salir. Ninguna
 hace falta para jugar.
 
 ## Cómo decide

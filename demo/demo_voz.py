@@ -53,7 +53,7 @@ REPETIR_S = 2.5        # una orden cuenta como repetición si llega a menos de e
 FRENO_CUADROS = 6       # «alto»: 0.1 s hacia el lado contrario para no patinar
 CAMINAR_SIEMPRE = 10 ** 9  # «sigue» mientras se juega: camina hasta que se diga «alto»
 SALTO_ADELANTE_CUADROS = 45  # si Mario venía caminando, «arriba» lo hace avanzar al menos 0.75 s más
-START_CUADROS = 6      # pulso de START para pausar, reanudar o empezar
+START_CUADROS = 6      # pulso de START para empezar en el título
 VELOCIDADES = [1.0, 0.75, 0.5]   # V cambia la velocidad del juego: más lento da tiempo a la voz
 VIDAS = 0x075A         # RAM: vidas que quedan menos una
 MODO_JUEGO = 0x0770    # RAM de Super Mario Bros: 0 = título, 1 = jugando, 3 = fin del juego
@@ -363,9 +363,9 @@ class Mando:
                 self.freno_cuadros = FRENO_CUADROS
             self.direccion, self.mover, self.salto, self.ultima_dir = None, 0, 0, None
         elif orden == 'espera' and not self.pausado:
-            self.start, self.pausado = START_CUADROS, True
+            self.pausado = True      # el bucle deja de avanzar el emulador: pausa siempre, aun en una pantalla de carga
         elif orden == 'sigue' and self.pausado:
-            self.start, self.pausado = START_CUADROS, False
+            self.pausado = False
         elif orden == 'sigue':
             # jugando, «sigue» es caminar sin parar en la última dirección hasta «alto»
             self.direccion = self.direccion or self.ultima_dir or 'derecha'
@@ -399,7 +399,6 @@ class Mando:
         if self.en_titulo:
             self.empezar = True
         else:
-            self.start = START_CUADROS
             self.pausado = not self.pausado
 
     def byte(self):
@@ -426,7 +425,9 @@ class Mando:
         return b
 
     def avanzar(self):
-        if not self.pausado and not self.en_titulo:
+        if self.pausado:
+            return
+        if not self.en_titulo:
             self.mover = max(0, self.mover - 1)
             if self.mover == 0:
                 self.direccion = None
@@ -435,15 +436,14 @@ class Mando:
         self.start = max(0, self.start - 1)
 
 
-EN_MENU = {'derecha': 'baja en el menú', 'izquierda': 'sube en el menú', 'arriba': 'elige en el menú', 'alto': 'cancela'}
-
-
 class MenuPausa:
-    """Menú de la pausa. Se maneja solo con la voz, con las mismas seis órdenes:
-    «derecha» baja, «izquierda» sube, «arriba» elige, «alto» cancela y «sigue» vuelve al juego."""
-    OPCIONES = ['seguir', 'velocidad', 'asistencia', 'ayuda', 'salto', 'correr', 'practica', 'microfono', 'reiniciar', 'salir']
-
+    """Menú de la pausa. Se maneja solo con la voz y sin cursor: cada opción muestra la palabra que la cambia.
+    «arriba», «derecha» e «izquierda» cambian las tres opciones de la página, «espera» muestra más opciones,
+    «alto» vuelve (o responde que no) y «sigue» regresa al juego."""
+    OPCIONES = ['salto', 'asistencia', 'velocidad', 'ayuda', 'correr', 'practica', 'microfono', 'reiniciar', 'salir']
+    PALABRAS = ['arriba', 'derecha', 'izquierda']
     NIVELES_ASISTENCIA = ['no', 'bajo', 'alto']
+    REPITE_S = 1.0       # la misma palabra otra vez antes de esto es un eco: si no, prendería y apagaría
 
     def __init__(self, velocidad, practica, nombre_mic, con_mic=True, correr=False, ayuda=None, salto=None,
                  asistencia=None):
@@ -451,69 +451,69 @@ class MenuPausa:
         self.ayuda = ayuda             # None: no hay modelo de intención
         self.salto = salto             # None: no hay modelo de salto
         self.asistencia = asistencia   # None: no hay modelo de peligro; si no, 'no', 'bajo' o 'alto'
-        self.opciones = [o for o in self.OPCIONES if (con_mic or o != 'microfono') and (ayuda is not None or o != 'ayuda')
-                         and (salto is not None or o != 'salto') and (asistencia is not None or o != 'asistencia')]
+        ops = [o for o in self.OPCIONES if (con_mic or o != 'microfono') and (ayuda is not None or o != 'ayuda')
+               and (salto is not None or o != 'salto') and (asistencia is not None or o != 'asistencia')]
+        self.paginas = [ops[k:k + 3] for k in range(0, len(ops), 3)]
         self.abrir()
 
     def abrir(self):
-        self.sel, self.confirma, self.aviso = 0, None, ''
+        self.pag, self.confirma, self.aviso = 0, None, ''
+        # la «espera» que abrió el menú puede oírse dos veces: no debe pasar de página
+        self.ultima, self.t_ultima = 'espera', time.perf_counter()
 
     def filas(self):
-        texto = {'seguir': ('Seguir jugando', ''),
-                 'velocidad': ('Velocidad', f'{self.velocidad:.0%}'),
-                 'correr': ('Correr (botón B)', 'sí · más rápido' if self.correr else 'no · camina'),
-                 'ayuda': ('Ayuda del juego', 'sí · salta antes' if self.ayuda else 'no'),
-                 'asistencia': ('Asistencia', {'no': 'no', 'bajo': 'baja · solo si es seguro', 'alto': 'alta · ayuda más'}.get(self.asistencia, 'no')),
-                 'salto': ('Salto inteligente', 'sí · la red elige' if self.salto else 'no · salto fijo'),
-                 'practica': ('Modo práctica', 'sí · vidas sin fin' if self.practica else 'no'),
-                 'microfono': ('Cambiar micrófono', self.nombre_mic),
-                 'reiniciar': ('Volver a empezar', 'mundo 1-1'),
-                 'salir': ('Salir del juego', '')}
-        return [texto[o] for o in self.opciones]
+        """Las opciones de la página: (palabra, nombre, valor, qué hace)."""
+        nombre = self.nombre_mic if len(self.nombre_mic) <= 24 else self.nombre_mic[:23] + '…'
+        texto = {'salto': ('Salto inteligente', 'SÍ' if self.salto else 'NO', 'al decir «arriba», la red elige cómo saltar'),
+                 'asistencia': ('Asistencia', {'bajo': 'BAJA', 'alto': 'ALTA'}.get(self.asistencia, 'NO'),
+                                'Mario salta o frena solo ante un peligro'),
+                 'velocidad': ('Velocidad', f'{self.velocidad:.0%}', 'más lento da más tiempo para hablar'),
+                 'ayuda': ('Ayuda para saltar', 'SÍ' if self.ayuda else 'NO', 'reconoce «arriba» un poco antes'),
+                 'correr': ('Correr', 'SÍ' if self.correr else 'NO', 'Mario va más rápido (botón B)'),
+                 'practica': ('Práctica', 'SÍ' if self.practica else 'NO', 'las vidas no se acaban'),
+                 'microfono': ('Cambiar micrófono', '', nombre),
+                 'reiniciar': ('Volver a empezar', '', 'desde el mundo 1-1; pregunta antes'),
+                 'salir': ('Salir del juego', '', 'cierra la demo; pregunta antes')}
+        return [(w, *texto[o]) for w, o in zip(self.PALABRAS, self.paginas[self.pag])]
 
-    def orden(self, o):
+    def orden(self, o, t=None):
         """Aplica una orden al menú. Devuelve lo que debe hacer el bucle principal o None."""
-        if o in ('derecha', 'izquierda'):
-            self.sel = (self.sel + (1 if o == 'derecha' else -1)) % len(self.opciones)
-            self.confirma, self.aviso = None, ''
+        t = time.perf_counter() if t is None else t
+        eco = o == self.ultima and t - self.t_ultima < self.REPITE_S
+        self.ultima, self.t_ultima = o, t
+        if eco:
+            return None
+        if self.confirma:
+            # las acciones que no se deshacen se confirman con otra palabra
+            op, self.confirma = self.confirma, None
+            if o == 'arriba':
+                return op
+            self.aviso = 'Cancelado'
+            return None
+        if o == 'espera':
+            self.pag, self.aviso = (self.pag + 1) % len(self.paginas), ''
             return None
         if o == 'alto':
-            self.confirma, self.aviso = None, 'Cancelado'
+            self.pag, self.aviso = max(0, self.pag - 1), ''
             return None
-        if o != 'arriba':
+        if o not in self.PALABRAS or self.PALABRAS.index(o) >= len(self.paginas[self.pag]):
             return None
-        op = self.opciones[self.sel]
+        op = self.paginas[self.pag][self.PALABRAS.index(o)]
+        if op in ('reiniciar', 'salir'):
+            self.confirma, self.aviso = op, ''
+            return None
+        if op == 'microfono':
+            return op
         if op == 'velocidad':
             self.velocidad = VELOCIDADES[(VELOCIDADES.index(self.velocidad) + 1) % len(VELOCIDADES)]
-            self.aviso = f'Velocidad {self.velocidad:.0%}'
-            return None
-        if op == 'ayuda':
-            self.ayuda = not self.ayuda
-            self.aviso = 'Ayuda del juego activada' if self.ayuda else 'Ayuda del juego apagada'
-            return None
-        if op == 'asistencia':
+        elif op == 'asistencia':
             n_ = self.NIVELES_ASISTENCIA
             self.asistencia = n_[(n_.index(self.asistencia) + 1) % len(n_)]
-            self.aviso = {'no': 'Asistencia apagada', 'bajo': 'Asistencia baja', 'alto': 'Asistencia alta'}[self.asistencia]
-            return None
-        if op == 'salto':
-            self.salto = not self.salto
-            self.aviso = 'Salto inteligente activado' if self.salto else 'Salto fijo de siempre'
-            return None
-        if op == 'correr':
-            self.correr = not self.correr
-            self.aviso = 'Mario corre (B pulsado)' if self.correr else 'Mario camina (sin B)'
-            return None
-        if op == 'practica':
-            self.practica = not self.practica
-            self.aviso = 'Modo práctica activado' if self.practica else 'Modo práctica apagado'
-            return None
-        if op in ('reiniciar', 'salir') and self.confirma != op:
-            # acciones que no se deshacen: piden decir «arriba» dos veces
-            self.confirma, self.aviso = op, 'Di «arriba» otra vez para confirmar · «alto» cancela'
-            return None
-        self.confirma = None
-        return op
+        else:
+            setattr(self, op, not getattr(self, op))     # salto, ayuda, correr y practica: sí o no
+        _, nombre, valor, _ = self.filas()[self.PALABRAS.index(o)]
+        self.aviso = f'Te oí «{o}» · {nombre}: {valor}'
+        return None
 
 
 # ----------------------------------------------------------------------------------------------
@@ -561,29 +561,45 @@ class Pantalla:
         self.win.blit(img, r)
         return r
 
-    def dibujar_menu(self, menu):
+    def palabra(self, o, r):
+        """La palabra que hay que decir, en una etiqueta del color de su orden."""
+        self.pg.draw.rect(self.win, COLOR[o], r, border_radius=10)
+        self.texto(o, r.center, self.f_titulo if r.h > 40 else self.f_txt, FONDO, centro=True)
+
+    def dibujar_menu(self, menu, aviso):
         pg, w, j = self.pg, self.win, self.juego
-        velo = pg.Surface(j.size, pg.SRCALPHA); velo.fill((10, 12, 24, 215))
+        velo = pg.Surface(j.size, pg.SRCALPHA); velo.fill((10, 12, 24, 248))
         w.blit(velo, j)
-        self.texto('EN PAUSA', (j.centerx, j.y + 52), self.f_titulo, COLOR['espera'], centro=True)
-        self.texto('«derecha» baja · «izquierda» sube · «arriba» elige · «sigue» vuelve al juego',
-                   (j.centerx, j.y + 86), self.f_peq, TENUE, centro=True)
-        y = j.y + 120
-        filas = menu.filas()
-        paso = min(52, (j.bottom - 8 - y) // len(filas))     # con muchas opciones, las filas se juntan para caber
-        for k, (etiqueta, valor) in enumerate(filas):
-            on = k == menu.sel
-            fila = pg.Rect(j.x + 50, y, j.w - 100, paso - 6)
-            pg.draw.rect(w, COLOR['arriba'] if on else (30, 35, 56), fila, border_radius=12)
-            tinta = (14, 17, 30) if on else TEXTO
-            self.texto(etiqueta, (fila.x + 22, fila.y + 3 - (52 - paso) // 2), self.f_titulo, tinta)
+        if menu.confirma:
+            pregunta = '¿Salir del juego?' if menu.confirma == 'salir' else '¿Volver a empezar desde 1-1?'
+            self.texto(pregunta, (j.centerx, j.y + 150), self.f_titulo, TEXTO, centro=True)
+            for k, (o, que) in enumerate([('arriba', 'Sí'), ('alto', 'No')]):
+                fila = pg.Rect(j.x + 110, j.y + 220 + 120 * k, j.w - 220, 100)
+                pg.draw.rect(w, (30, 35, 56), fila, border_radius=14)
+                self.palabra(o, pg.Rect(fila.x + 18, fila.y + 20, 190, 60))
+                self.texto(que, (fila.x + 240, fila.centery - 20), self.f_titulo)
+            return
+        self.texto('EN PAUSA', (j.centerx, j.y + 34), self.f_titulo, COLOR['espera'], centro=True)
+        self.texto(f'Di la palabra de color para cambiar esa opción · página {menu.pag + 1} de {len(menu.paginas)}',
+                   (j.centerx, j.y + 66), self.f_txt, TENUE, centro=True)
+        for k, (o, nombre, valor, que) in enumerate(menu.filas()):
+            fila = pg.Rect(j.x + 24, j.y + 92 + 112 * k, j.w - 48, 100)
+            pg.draw.rect(w, (30, 35, 56), fila, border_radius=14)
+            self.palabra(o, pg.Rect(fila.x + 16, fila.y + 22, 172, 56))
+            self.texto(nombre, (fila.x + 208, fila.y + 14), self.f_titulo)
+            self.texto(que, (fila.x + 208, fila.y + 58), self.f_txt, TENUE)
             if valor:
-                valor = valor if len(valor) <= 30 else valor[:29] + '…'
-                self.texto(valor, (fila.right - 20, fila.y + 11 - (52 - paso) // 2), self.f_txt, tinta if on else TENUE, derecha=True)
-            y += paso
-        if menu.aviso:
-            img = self.f_txt.render(menu.aviso, True, COLOR['alto'] if menu.confirma else COLOR['sigue'])
-            caja = img.get_rect(center=(j.centerx, j.bottom - 40)).inflate(28, 14)
+                self.texto(valor, (fila.right - 20, fila.y + 14), self.f_titulo,
+                           TENUE if valor == 'NO' else COLOR['sigue'], derecha=True)
+        abajo = [('sigue', 'jugar'), ('espera', 'más opciones')] + ([('alto', 'volver')] if menu.pag else [])
+        x = j.x + 24
+        for o, que in abajo:
+            self.palabra(o, pg.Rect(x, j.y + 440, 84, 36))
+            r = self.texto(que, (x + 94, j.y + 446), self.f_txt)
+            x = r.right + 26
+        if aviso:
+            img = self.f_txt.render(aviso, True, COLOR['sigue'])
+            caja = img.get_rect(center=(j.centerx, j.bottom - 70)).inflate(36, 22)
             pg.draw.rect(w, FONDO, caja, border_radius=caja.h // 2)
             w.blit(img, img.get_rect(center=caja.center))
 
@@ -610,7 +626,9 @@ class Pantalla:
                 pg.draw.rect(w, COLOR['sigue'], caja, border_radius=caja.h // 2)
                 w.blit(img, img.get_rect(center=caja.center))
             if mando.pausado and getattr(self, 'menu', None):
-                self.dibujar_menu(self.menu)
+                i = int(np.argmax(det.probs))
+                no_entendi = det.probs[i] >= 0.5 and clases[i] == 'desconocido'
+                self.dibujar_menu(self.menu, 'No entendí: di una de las palabras de color' if no_entendi else self.menu.aviso)
         else:
             self.caja(self.juego, 'Prueba de voz · sin juego')
             j = self.juego
@@ -704,8 +722,7 @@ class Pantalla:
         if not historial:
             self.texto('Aún no hay órdenes', (r.x + 18, y), self.f_txt, BORDE)
 
-        self.texto('Todo va por voz: «espera» abre el menú (velocidad, asistencia, ayuda, salto, correr, práctica, micrófono, reiniciar, salir).   '
-                   'Teclas para quien acompaña: M V P Enter R F12 Esc', (24, 722), self.f_peq, TENUE)
+        self.texto('Di «espera» para abrir el menú.   Teclas para quien acompaña: M V P Enter R F12 Esc', (24, 722), self.f_peq, TENUE)
         self.texto(f'{fps:4.0f} fps', (1256, 4), self.f_peq, BORDE, derecha=True)
         if getattr(self, 'extra', ''):
             self.texto(self.extra, (1256, 722), self.f_peq, TEXTO, derecha=True)
@@ -817,7 +834,7 @@ def main():
     f_csv = open(REGISTROS / f'latencias_{sello}.csv', 'w', newline='', encoding='utf-8')
     csv_w = csv.writer(f_csv)
     csv_w.writerow(['hora', 'orden', 'confianza', 'ms_modelo', 'ms_ventana_a_disparo', 'ms_disparo_a_boton', 'ms_total',
-                    'p_intencion', 'rapida'])
+                    'p_intencion', 'rapida', 'en_menu'])
     intencion = None
     if env is not None and MODELO_INTENCION.exists():
         from intencion import Intencion
@@ -866,16 +883,15 @@ def main():
             ordenes_cuadro, rapidas_cuadro, salto_cuadro, asistio = [], False, '', ''
             while not eventos.empty():
                 ev = eventos.get()
+                en_menu = mando.pausado
                 ordenes_cuadro.append(ev['orden'])
                 n_orden = n
                 rapidas_cuadro = rapidas_cuadro or ev.get('rapida', False)
                 mic_ok, prueba_mic = prueba_mic is not None, None
                 if mando.pausado and ev['orden'] != 'sigue':
-                    ev['que'] = EN_MENU.get(ev['orden'], 'no hace nada en el menú')
                     accion = menu.orden(ev['orden'])
-                    if accion == 'seguir':
-                        mando.aplicar('sigue')
-                    elif accion == 'microfono':
+                    ev['que'] = 'en el menú'
+                    if accion == 'microfono':
                         anterior = mic.dispositivo
                         print(mic.siguiente() + ':', mic.nombre)
                         det.niveles.clear(); det.puerta = det.puerta_max
@@ -912,7 +928,7 @@ def main():
                 csv_w.writerow([ev['hora'], ev['orden'], round(ev['prob'], 3), round(ev['ms_modelo'], 1),
                                 round((ev['t_disparo'] - ev['t_ventana']) * 1000, 1),
                                 round((ev['t_aplicado'] - ev['t_disparo']) * 1000, 1), round(ev['ms_total'], 1),
-                                round(ev.get('p_intencion', 0.0), 3), int(ev.get('rapida', False))])
+                                round(ev.get('p_intencion', 0.0), 3), int(ev.get('rapida', False)), int(en_menu)])
                 f_csv.flush()
             if prueba_mic is not None and time.perf_counter() - prueba_mic[1] > 10:
                 try:
@@ -924,7 +940,9 @@ def main():
                 det.niveles.clear(); det.puerta = det.puerta_max
                 pan.titulo_mic = menu.nombre_mic = mic.nombre
                 prueba_mic = None
-            if env is not None:
+            if env is not None and mando.pausado:
+                det.p_intencion = p_muere = 0.0       # en el menú, «arriba» no lleva la ayuda del juego
+            elif env is not None:
                 # en el título, con el modo demostración, a veces hace falta más de un START
                 mando.en_titulo = int(env.ram[MODO_JUEGO]) == 0
                 if mando.en_titulo:
@@ -967,7 +985,9 @@ def main():
             mando.avanzar()
             pan.dibujar(cuadro, det, mando, ultima, historial, modelo.clases, modelo.tau, reloj.get_fps())
             pygame.display.flip()
-            pan.extra = f"velocidad {menu.velocidad:.0%}" + (' · práctica: vidas sin fin' if menu.practica else '')
+            pan.extra = ' · '.join(([f"salto inteligente: {'sí' if menu.salto else 'no'}"] if menu.salto is not None else [])
+                                   + ([f"asistencia: {({'bajo': 'baja', 'alto': 'alta'}).get(menu.asistencia, 'no')}"] if menu.asistencia is not None else [])
+                                   + [f'velocidad {menu.velocidad:.0%}'] + (['práctica'] if menu.practica else []))
             reloj.tick(60 * menu.velocidad)
             n += 1
             if a.captura and n >= a.cuadros:
