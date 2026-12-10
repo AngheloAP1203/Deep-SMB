@@ -1,7 +1,7 @@
 # Cumplimiento de los criterios de evaluación · Grupo 9
 
-Revisión del 8 de diciembre de 2026. Para cada criterio: **qué pide**, **qué ya está** (con el archivo
-que lo prueba), **qué faltaba y se hizo hoy**, y **qué queda pendiente** (solo lo que necesita al
+Revisión del 9 de diciembre de 2026. Para cada criterio: **qué pide**, **qué ya está** (con el archivo
+que lo prueba), **qué faltaba y se hizo después**, y **qué queda pendiente** (solo lo que necesita al
 grupo: hablar al micrófono, repartir la exposición, ensayar).
 
 Leyenda: ✅ cumplido · 🟡 cumplido en parte · ❌ falta
@@ -11,9 +11,9 @@ Leyenda: ✅ cumplido · 🟡 cumplido en parte · ❌ falta
 | # | Criterio | Estado | Lo que queda |
 |---|---|---|---|
 | 1 | Aplicar IA para optimizar sistemas, con estándares éticos | ✅ | — |
-| 2 / 2.1 | Seleccionar, adaptar e implementar CNN/LSTM/GRU; métricas sólidas; ética (sesgo, equidad, recursos) | 🟡 | Medir la latencia de toda la cadena hablando al micrófono |
-| 3 / 3.1 / 3.1.1 | Impacto social, legal y ético; mitigación; desarrollo sostenible y equidad local y global | ✅ (escrito hoy) | Que el grupo lo revise y lo pase al documento final |
-| 4 / 4.1 / 4.1.1 | PyTorch, hiperparámetros justificados, limitaciones, reproducibilidad | ✅ (completado hoy) | — |
+| 2 / 2.1 | Seleccionar, adaptar e implementar CNN/LSTM/GRU; métricas sólidas; ética (sesgo, equidad, recursos) | ✅ | Ampliar la prueba con más mujeres (§2 del documento de ética) |
+| 3 / 3.1 / 3.1.1 | Impacto social, legal y ético; mitigación; desarrollo sostenible y equidad local y global | ✅ | Que el grupo lo revise y lo pase al documento final |
+| 4 / 4.1 / 4.1.1 | PyTorch, hiperparámetros justificados, limitaciones, reproducibilidad | ✅ | Pocas combinaciones de hiperparámetros: se dice como limitación |
 
 ---
 
@@ -23,7 +23,7 @@ Leyenda: ✅ cumplido · 🟡 cumplido en parte · ❌ falta
 
 | Qué | Estado | Evidencia |
 |---|---|---|
-| Sistema real que usa IA | ✅ | Control de Mario por voz en español: micrófono → modelo de voz → botones → nes-py (`demo/demo_voz.py`, `demo/JUGAR.bat`) |
+| Sistema real que usa IA | ✅ | Control de Mario por voz en español con siete órdenes: micrófono → modelo de voz → botones → nes-py (`demo/demo_voz.py`, `demo/JUGAR.bat`) |
 | Problema con motivación social | ✅ | Accesibilidad para personas con movilidad reducida en las manos (`README.md`, `IMPACTO_ETICA_Y_LIMITACIONES.md` §1) |
 | Optimización medible | ✅ | Pre-entrenamiento + fine-tuning: F1 0.927 (0.849 desde cero); con ruido a 0 dB 0.895 contra 0.645 (`Paso3_Modelo_voz.ipynb`) |
 | Estándares éticos | ✅ | Consentimiento, anonimato, nada privado publicado, sesgo medido por género, umbral contra falsas alarmas (`IMPACTO_ETICA_Y_LIMITACIONES.md` §2 y §4) |
@@ -44,6 +44,8 @@ eficiente con métricas sólidas y justificadas, y análisis crítico de sesgos,
 | Comparación de arquitecturas en validación | ✅ | LSTM 0.528 de AP macro, GRU 0.508 / 0.501, CNN sin memoria 0.498 → se elige LSTM |
 | Tabla de arquitectura capa por capa (formas, parámetros, porqué) | ✅ | Impresa en los cuadernos 3 y 4 |
 | Transferencia: feature extraction vs fine-tuning vs desde cero | ✅ | Val: FT 0.906, desde cero 0.904, FE 0.805; test con ruido muestra la ventaja de FT |
+| Red para la orden nueva «fuego»: extracción de características y dos fine-tuning, con 3 semillas | ✅ | `Paso3f_Orden_fuego.ipynb`: gana el fine-tuning desde el pre-entrenamiento (F1 macro en val 0.927); reconoce 17 de 18 «fuego» en test |
+| Redes que ayudan al jugador, entrenadas con etiquetas del emulador | ✅ | Intención (MLP, `Paso5`), salto (CNN, `Paso6`), peligro (CNN, `Paso7`); comparadas con reglas a mano y con redes sin convoluciones |
 | Filtros aprendidos comparados con Sobel (puente con clase) | ✅ | `figuras/J9_filtros_vs_sobel.png`: 7 de 32 filtros parecidos a Sobel |
 
 ### Métricas sólidas y justificadas
@@ -53,7 +55,7 @@ eficiente con métricas sólidas y justificadas, y análisis crítico de sesgos,
 | Métrica adecuada a cada tarea (F1 macro, AUC-ROC, AP, falso rechazo, falsas alarmas) | ✅ | `Plan_y_avance.md` §5.1; `modelos/*/resultados.json` |
 | Umbral elegido en validación, no 0.5 por defecto | ✅ | Voz τ = 0.8; juego un umbral por botón (0.35 / 0.4 / 0.05 / 0.5) |
 | Líneas base | ✅ | Voz: desde cero y FE. Juego: «repetir el último botón» (0.880; la red da 0.575 y se dice) |
-| Prueba fuera de laboratorio | ✅ | Voces reales: 1 persona (3b) y 5 personas con LOSO (3c); control en el MSWC (3e) |
+| Prueba fuera de laboratorio | ✅ | Voces reales: 1 persona (3b) y 5 personas con LOSO (3c); control en el MSWC (3e); «fuego» con 4 personas (3g); muertes reales repetidas en el emulador (7 y 8c) |
 
 ### Ética: sesgo, equidad y recursos
 
@@ -64,18 +66,8 @@ eficiente con métricas sólidas y justificadas, y análisis crítico de sesgos,
 | Equidad entre quienes se benefician y quienes no | ✅ | Paso 3e: el ajuste con 5 voces mejora para ellas y empeora para el resto → la demo usa el modelo general |
 | Parámetros, tamaño, tiempo de entrenamiento, hardware | ✅ | `IMPACTO_ETICA_Y_LIMITACIONES.md` §3 |
 | Latencia del modelo en CPU | ✅ | Voz 5.6 ms (laptop) y 7.1 ms (Kaggle); juego 3.8 ms por ventana |
-| Por qué no un modelo más grande (Whisper) | ✅ hoy | `IMPACTO_ETICA_Y_LIMITACIONES.md` §1 |
-| **Latencia de toda la cadena hablando (meta ≤ 300 ms)** | ❌ | **Pendiente: ver abajo** |
-
-### Lo que falta en el criterio 2 (lo hace el grupo)
-
-1. Copiar la ROM propia en `demo/` y abrir `demo/JUGAR.bat`.
-2. Jugar unos minutos diciendo cada orden al menos 10 veces.
-3. Abrir el CSV que queda en `demo/registros/latencias_<fecha>.csv` y sacar la mediana y el máximo
-   de `ms_total`. Escribir esos números en `IMPACTO_ETICA_Y_LIMITACIONES.md` §3 y §6 y en
-   `ESTADO_DEL_PROYECTO.md`. Recordar que `ms_total` no incluye la espera de las 2 ventanas
-   (hasta unos 0.4 s más, `demo/README.md`).
-4. Anotar también cuántas órdenes se perdieron o se dispararon solas en esa prueba.
+| Por qué no un modelo más grande (Whisper) | ✅ | `IMPACTO_ETICA_Y_LIMITACIONES.md` §1 |
+| Latencia jugando, del fin de la ventana de audio al botón (meta ≤ 300 ms) | ✅ | mediana 28 ms, percentil 95 de 41 ms y máximo 89 ms en 744 órdenes de 11 partidas. No incluye lo que tarda la palabra en completarse en la ventana (ver `IMPACTO_ETICA_Y_LIMITACIONES.md` §6) |
 
 ---
 
@@ -109,31 +101,33 @@ semillas, documentación de resultados).
 |---|---|---|
 | PyTorch para construir, entrenar y validar | ✅ | `Dataset`, `DataLoader`, `nn.Module`, early stopping en los cuadernos 3 y 4 |
 | Tabla de hiperparámetros con el porqué de cada valor | ✅ | Cuadernos 3 y 4; `Plan_y_avance.md` §5.5 |
-| Búsqueda de hiperparámetros en validación | ✅ | Voz: 2 tasas por estrategia (`modelos/voz/resultados.json`); juego: GRU con 2 tasas, LSTM, sin memoria |
-| Test una sola vez al final | ✅ | Cuadernos 3 y 4 |
+| Búsqueda de hiperparámetros en validación | ✅ | Voz: 2 tasas por estrategia (`modelos/voz/resultados.json`); juego: GRU con 2 tasas, LSTM, sin memoria; «fuego»: 3 estrategias × 3 semillas (`Paso3f`); salto y peligro: batch normalization, dropout y parada temprana frente a la red sin regularizar (`Paso8b2`, `Paso8b3`) |
+| Test una sola vez al final | ✅ | Cuadernos 3, 3f y 4. En las partidas del juego se prueba con la partida dejada fuera |
 | Curvas de entrenamiento | ✅ | `figuras/V6_curvas_ordenes.png`, `figuras/J5_curvas.png`, `modelos/*/historial.csv` |
 | Partición sin fuga y comprobada | ✅ | Por nivel (juego) y por hablante (voz), con `assert` |
-| Limitaciones con números | ❌ → ✅ hoy | `IMPACTO_ETICA_Y_LIMITACIONES.md` §6 |
-| Semillas | ✅ | 42 en todos los cuadernos; `cudnn.deterministic` en los de entrenamiento |
+| Limitaciones con números | ✅ | `IMPACTO_ETICA_Y_LIMITACIONES.md` §6 |
+| Semillas | ✅ | Fijas en todos los cuadernos (42 en los principales; 3 semillas en los experimentos de los Pasos 3f, 7 y 8); `cudnn.deterministic` en los de entrenamiento |
 | Control de versiones | ✅ | Git + versiones de Kaggle enlazadas en el README |
 | Documentación de resultados | ✅ | `resultados/`, `modelos/*/resultados.json`, lectura bajo cada celda |
-| Dependencias y versiones en un archivo | ❌ → ✅ hoy | `requirements.txt` |
-| Sección de reproducibilidad escrita | ❌ → ✅ hoy | `IMPACTO_ETICA_Y_LIMITACIONES.md` §7 |
+| Dependencias y versiones en un archivo | ✅ | `requirements.txt` |
+| Sección de reproducibilidad escrita | ✅ | `IMPACTO_ETICA_Y_LIMITACIONES.md` §7 |
 
 ---
 
-## Lo que se hizo hoy
+## Lo que pidió el profesor en clase
 
-| Archivo | Qué es |
-|---|---|
-| `CUMPLIMIENTO_CRITERIOS.md` | Este archivo |
-| `IMPACTO_ETICA_Y_LIMITACIONES.md` | Planteamiento (por qué DL y no Whisper), sesgo y equidad, eficiencia de recursos, impacto social, legal y ético con mitigaciones, ODS local y global, limitaciones con números y reproducibilidad |
-| `requirements.txt` | Dependencias con las versiones de las corridas |
-| `CHECKLIST.md`, `README.md`, `ESTADO_DEL_PROYECTO.md` | Actualizados con lo anterior |
+| Bloque | Pts | Con qué se responde |
+|---|---|---|
+| Planteamiento | 4 | `IMPACTO_ETICA_Y_LIMITACIONES.md` §1; tareas, entradas, salidas y métricas en `Plan_y_avance.md` |
+| Tratamiento de datos | 8 | `Paso1` y `Paso2` (limpieza, remuestreo, log-Mel, balanceo, ruido, partición por nivel y por hablante); `Paso8b3` (636 etiquetas imposibles encontradas y excluidas) |
+| Capas adecuadas | 2 | CNN para el log-Mel y para el mapa del nivel; CNN + LSTM para la secuencia de juego |
+| Feature extraction y fine-tuning | 2 | `Paso3` (órdenes) y `Paso3f` («fuego») |
+| Evaluación y análisis | 2 | Lecturas debajo de cada resultado, también cuando el experimento no funcionó (3e, 3g, 8b) |
+| Exposición y demo | 2 | `demo/JUGAR.bat`; falta el ensayo |
 
 ## Lo que sigue pendiente (no se puede hacer sin el grupo)
 
-- [ ] Probar la demo hablando al micrófono y medir la latencia de toda la cadena (criterio 2)
+- [x] Probar la demo hablando al micrófono y medir la latencia (criterio 2)
 - [ ] Revisar `IMPACTO_ETICA_Y_LIMITACIONES.md` y pasarlo al documento final (criterio 3)
 - [ ] Reparto: quién explica cada parte
 - [ ] Ensayo con las preguntas de `Plan_y_avance.md` §8

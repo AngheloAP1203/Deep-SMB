@@ -1,7 +1,7 @@
 # Impacto, ética, eficiencia y limitaciones · Grupo 9
 
 **Control por voz en español de un emulador NES** · Deep Learning, UPAO 2026-20
-Redactado el 8 de diciembre de 2026. Es el texto para el documento final (criterios 2, 3 y 4 de la
+Redactado el 8 de diciembre de 2026 y actualizado el 9. Es el texto para el documento final (criterios 2, 3 y 4 de la
 rúbrica). Todos los números salen de los cuadernos ejecutados y de `modelos/*/resultados.json`,
 `resultados/` y `ESTADO_DEL_PROYECTO.md`; al lado de cada uno está de dónde sale.
 
@@ -27,11 +27,11 @@ ruido a 0 dB, y con pre-entrenamiento + fine-tuning se queda en 0.895 (`Paso3_Mo
 |---|---|---|
 | Parámetros | 583,336 | unos 39 millones (≈ 67 veces más) |
 | Tamaño | 2.33 MB | unos 150 MB |
-| Tarea | Clasificar 1 s de audio entre 6 órdenes + «desconocido» + «silencio» | Transcribir texto libre |
+| Tarea | Clasificar 1 s de audio entre 7 órdenes + «desconocido» + «silencio» | Transcribir texto libre |
 | Latencia del modelo en CPU | 5.6 ms en la laptop, 7.1 ms en Kaggle (1 hilo) | cientos de ms por segundo de audio |
 | Internet | No | No (local), pero pesado para laptops modestas |
 
-Para 6 palabras fijas, transcribir texto es resolver un problema más difícil del que tenemos, y
+Para 7 palabras fijas, transcribir texto es resolver un problema más difícil del que tenemos, y
 además agrega un paso (pasar el texto a orden) que puede fallar con palabras parecidas. Un modelo
 chico, sin Internet y en CPU es también una decisión de equidad (§5): corre en la laptop que la persona
 ya tiene.
@@ -74,13 +74,19 @@ en el ajuste.
 
 Pero el Paso 3e mostró el costo: el modelo ajustado con nuestras 5 voces da más falsas alarmas con
 otras voces (en test 0.040 → 0.057; con ruido a 0 dB 0.038 → 0.095). **Mejorar para unos empeoró para
-el resto.** Por la regla fijada antes de ver los resultados, la demo usa el modelo general del Paso 3.
+el resto.** Por la regla fijada antes de ver los resultados, la demo se quedó con el modelo general.
+
+Con «fuego» pasó lo mismo (Paso 3g): ajustar con las voces del grupo y probar con la persona que quedó fuera bajó
+los aciertos de 0.735 a 0.459 y subió las falsas alarmas de 0.133 a 0.275. También se descartó.
 
 ### 2.3 Juego
 
 Todo el smbdataset lo jugó **una sola persona**: el modelo de juego imita su estilo. La partición por
 nivel mide al menos si generaliza a niveles nuevos (y no lo hace bien, §6). El modelo de juego no
 controla a Mario en la demo; quien decide es la persona con su voz.
+
+Las redes que ayudan en la demo (intención, salto y peligro) aprendieron de partidas de **una sola persona del
+grupo**, casi todas en el nivel 1-1. No sabemos si ayudan igual a quien juegue de otra manera.
 
 ---
 
@@ -102,6 +108,8 @@ controla a Mario en la demo; quien decide es la persona con su voz.
   procesar 737,134 fotogramas ni a descargar el MSWC.
 - **Búsqueda pequeña y justificada.** Se probaron 2 tasas por estrategia en la voz y 4 configuraciones
   en el juego, con early stopping, en lugar de una búsqueda en rejilla grande.
+- **Redes chicas para las ayudas.** Intención 1,057 parámetros, salto 106 mil y peligro 104 mil; las tres corren en
+  CPU mientras se juega. Los datos de los 30 niveles costaron 68 minutos de laptop, sin GPU.
 - **Transferencia.** El fine-tuning reutiliza el cuerpo pre-entrenado con 100 palabras en vez de
   entrenar varios modelos grandes desde cero.
 
@@ -111,7 +119,7 @@ controla a Mario en la demo; quien decide es la persona con su voz.
 
 ### 4.1 Social
 
-- **Beneficio:** una persona que no puede usar las manos puede jugar con 6 palabras en español, en su
+- **Beneficio:** una persona que no puede usar las manos puede jugar con 7 palabras en español, en su
   laptop, sin Internet y sin comprar hardware.
 - **A quién le puede fallar:** a quien hable distinto de lo que el modelo oyó (mujeres, acentos poco
   representados en el MSWC, habla con disartria, que es común en ELA o parálisis cerebral). No probamos
@@ -137,8 +145,9 @@ controla a Mario en la demo; quien decide es la persona con su voz.
 | El sistema ignora la orden (falso rechazo) y frustra justo a quien lo necesita | Falso rechazo 0.056 en MSWC, 0.305 con 5 voces reales | Ajuste fino local con la voz de la persona (LOSO: 0.305 → 0.165), sin publicar sus grabaciones ni el modelo |
 | Peor rendimiento para mujeres o acentos poco representados | Tabla por género y por persona (§2) | Reportar por grupo, grabar más mujeres, no presentar el sistema como probado para todos |
 | No poder detener el juego | — | «alto» y «espera» (pausa) siempre disponibles; teclas Enter, R y Esc para quien ayude |
-| Privacidad de quien habla | — | Todo corre local, sin Internet; no se guarda audio; vocabulario cerrado de 6 palabras: el modelo no transcribe conversaciones |
+| Privacidad de quien habla | — | Todo corre local, sin Internet; no se guarda audio; vocabulario cerrado de 7 palabras: el modelo no transcribe conversaciones |
 | Uso indebido de las grabaciones del grupo | — | No se publican; uso solo en este curso; se borran al terminar el ciclo o antes, a pedido de cada persona (texto de consentimiento) |
+| La ayuda le quita el control al jugador: la asistencia salta o frena sola | Unas 9 intervenciones por minuto en las partidas repetidas; en 82 de 230 (nivel bajo) Mario murió en los 2 s siguientes | Se gradúa o se apaga desde el menú con la voz; no actúa justo después de una orden; la pantalla avisa cuando intervino |
 | Confiar en el modelo de juego como si jugara bien | F1 0.575 frente a 0.880 de «repetir el último botón» | Lo decimos nosotros; el modelo de juego no está en el control de la demo |
 
 ---
@@ -179,15 +188,19 @@ de personas con dificultades del habla, evaluadas por grupo (§2).
 | Pocos clips en algunas órdenes | «espera»: 1 clip de mujer en test; 19 en todo el MSWC | La métrica de esa orden por género no es confiable |
 | Ajustar con pocas personas empeora para el resto | Falsas alarmas en test 0.040 → 0.057; F1 con 0 dB 0.895 → 0.841 (Paso 3e) | El ajuste personal debe quedarse en la máquina de cada persona, no reemplazar el modelo general |
 | Ruido fuerte | F1 0.927 limpio → 0.895 a 0 dB; falso rechazo 0.056 → 0.124 | En un ambiente ruidoso pierde el doble de órdenes |
-| Salto de duración fija | «arriba» pulsa A 0.5 s | No hay salto corto o largo (Dataset B no se hizo) |
-| Latencia de toda la cadena hablando | Falta medirla (meta ≤ 300 ms); el modelo solo tarda 5.6 ms, y la confirmación en 2 ventanas puede sumar hasta unos 0.4 s | Ver `CUMPLIMIENTO_CRITERIOS.md` |
+| El salto inteligente casi no cambia las cosas | Sobrevive 84.5 % frente a 82.6 % del salto fijo al decir «arriba» (7 partidas) | Diferencia dentro de la variación entre partidas; viene apagado |
+| Las ayudas no generalizan a todos los niveles | Con datos de 30 niveles (Paso 8), la validación en niveles nuevos empeora desde las primeras épocas | Se diseñaron y midieron sobre todo en 1-1 |
+| «fuego» con voces reales | Acierta 73.5 % con 4 personas y 55 % si se dice bajito | El umbral se cambió mirando a esas mismas personas, así que el número es optimista |
+| Falsas alarmas en vivo | 0.133 con las voces del grupo en la simulación de la demo (Paso 3g), más que el 0.040 del MSWC | La ventana deslizante ve palabras cortadas que el modelo no vio al entrenar |
+| Pocos hiperparámetros probados | 2 tasas por estrategia en la voz, 4 configuraciones en el juego | Puede haber una configuración mejor que no probamos |
+| Latencia hablando | Del fin de la ventana al botón: mediana 28 ms, percentil 95 de 41 ms y máximo 89 ms en 744 órdenes de 11 partidas. Decir la palabra y que entre en 2 ventanas seguidas no está incluido | La meta de 300 ms se cumple en el sistema, pero el jugador siente además lo que tarda en hablar, cerca de medio segundo |
 | Sin personas con disartria | 0 pruebas | No sabemos cómo le va al público que más lo necesita |
 
 ---
 
 ## 7. Reproducibilidad (criterio 4)
 
-- **Semilla 42** en todos los cuadernos (`random`, `numpy`, `torch`); en los de entrenamiento también
+- **Semillas fijas** en todos los cuadernos, 42 en los principales (`random`, `numpy`, `torch`); en los de entrenamiento también
   `cudnn.deterministic = True` y `cudnn.benchmark = False`. La semilla queda guardada en
   `modelos/*/resultados.json`.
 - **Versiones** impresas en las salidas: Kaggle con Python 3.13.16, torch 2.11.0+cu130 y librosa 0.11.0;
@@ -198,5 +211,5 @@ de personas con dificultades del habla, evaluadas por grupo (§2).
   las tablas de los datasets en `resultados/`; la lectura de cada resultado escrita debajo de su celda.
 - **Decisiones solo con validación** y test una sola vez; la regla del Paso 3e se fijó antes de ver
   sus resultados.
-- **Lo que no se puede reproducir desde fuera:** los Pasos 3b a 3d necesitan las grabaciones del grupo,
-  que no se publican por la Ley 29733. Sus salidas quedan en los cuadernos y en `capturas/`.
+- **Lo que no se puede reproducir desde fuera:** los Pasos 3b a 3d y 3g necesitan las grabaciones del grupo,
+  que no se publican por la Ley 29733, y los Pasos 5, 7, 8a y 8c necesitan la ROM. Sus salidas quedan en los cuadernos y en `capturas/`.

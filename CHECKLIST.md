@@ -1,6 +1,6 @@
 # Checklist del proyecto · Grupo 9
 
-Actualizado el 8 de diciembre de 2026. Se marca **[x]** solo lo que tiene un cuaderno ejecutado o
+Actualizado el 9 de diciembre de 2026. Se marca **[x]** solo lo que tiene un cuaderno ejecutado o
 un archivo que lo respalde. Los números están en `ESTADO_DEL_PROYECTO.md` y el detalle en
 `Plan_y_avance.md`.
 
@@ -20,12 +20,16 @@ un archivo que lo respalde. Los números están en `ESTADO_DEL_PROYECTO.md` y el
 - [x] Modelo ajustado con las 5 voces (`Paso3d_Modelo_voz_grupo.ipynb`, laptop; privado)
 - [x] Control en el MSWC: la demo usa el modelo del Paso 3 (`Paso3e_Control_MSWC.ipynb`, Kaggle; `resultados/paso3e/`)
 - [x] Modelo de juego: CNN + LSTM, comparado con GRU, sin memoria y «repetir el último botón» (`Paso4_Modelo_juego.ipynb`, Kaggle; modelo en `modelos/juego/`)
+- [x] Orden nueva «fuego» (`Paso3f_Orden_fuego.ipynb`, Kaggle; modelo en `modelos/voz/modelo_voz_fuego.pt`)
+- [x] «fuego» con cuatro personas del grupo (`Paso3g_Fuego_voces_grupo.ipynb`, laptop): τ baja a 0.8 y el ajuste con voces se descarta
+- [x] Modelo de intención (`Paso5_Modelo_intencion.ipynb`), salto inteligente (`Paso6_Salto_inteligente.ipynb`) y asistencia (`Paso7_Asistencia_compartida.ipynb`), laptop
+- [x] Datos de 30 niveles y tres experimentos para aprovecharlos (`Paso8a` a `Paso8c`, laptop y Kaggle)
 - [x] Sesgo por género medido en test (voz) y por persona (voces del grupo)
 - [x] Parámetros, tamaño y latencia del modelo en CPU (voz y juego)
 
 ## Revisión de lo publicado
 
-- [x] Los 8 cuadernos de GitHub son iguales a los de Kaggle (texto, código y salidas)
+- [x] Los 8 primeros cuadernos de GitHub son iguales a los de Kaggle (texto, código y salidas)
 - [x] Cada lectura escrita en los cuadernos coincide con la salida de su celda
 - [x] README, `ESTADO_DEL_PROYECTO.md` y `Plan_y_avance.md` con los números de las corridas
 - [x] Archivos que generan las corridas guardados en GitHub (`resultados/`, `modelos/`, `figuras/`, `capturas/`)
@@ -35,8 +39,8 @@ un archivo que lo respalde. Los números están en `ESTADO_DEL_PROYECTO.md` y el
 
 - [x] Programa: micrófono → modelo de voz → botones → nes-py (`demo/demo_voz.py`, `demo/JUGAR.bat`)
 - [x] Probado con la ROM pasándole grabaciones
-- [ ] Probarlo hablando al micrófono
-- [ ] Medir la latencia de toda la cadena hablando (meta: 300 ms o menos) con el CSV de `demo/registros/`
+- [x] Probado hablando al micrófono, con asistencia, salto inteligente y «fuego»
+- [x] Latencia jugando, del fin de la ventana de audio al botón: mediana 28 ms, percentil 95 de 41 ms y máximo 89 ms en 744 órdenes de 11 partidas (meta: 300 ms)
 
 ## Documento final y exposición
 
@@ -45,7 +49,7 @@ un archivo que lo respalde. Los números están en `ESTADO_DEL_PROYECTO.md` y el
 - [x] Alineación con los ODS (10, 9 y 3), en Perú y en general (§5)
 - [x] Limitaciones con números (§6) y reproducibilidad (§7, `requirements.txt`)
 - [ ] Que el grupo revise `IMPACTO_ETICA_Y_LIMITACIONES.md` y lo pase al documento final
-- [x] Cumplimiento de los 4 criterios de evaluación revisado (`CUMPLIMIENTO_CRITERIOS.md`)
+- [x] Cumplimiento de los criterios de evaluación revisado (`CUMPLIMIENTO_CRITERIOS.md`)
 - [ ] Reparto: quién explica cada parte
 - [ ] Ensayo con las preguntas de la §8 de `Plan_y_avance.md`
 - [ ] Confirmar la fecha de entrega

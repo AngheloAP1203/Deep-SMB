@@ -27,8 +27,8 @@ Una persona con movilidad reducida en las manos dice una orden en español
 | `Paso8b2_Regularizacion_Kaggle.ipynb` | Experimento 2 (Kaggle, CPU): batch normalization, dropout, parada temprana y entrenamiento conjunto. La red solo generada sube a ROC-AUC 0.713 en partidas reales y 0.784 en niveles nuevos, pero la red de peligro del Paso 7 sigue siendo la mejor (0.962). Las curvas revelaron etiquetas de avance corruptas en los castillos con laberinto |
 | `Paso8b3_Salto_limpio_Kaggle.ipynb` | Experimento 3 (Kaggle, CPU): el salto con esas 636 etiquetas fuera de la pérdida (pérdida enmascarada). Con datos limpios se ve sobreajuste desde la época 3-4. Al decir «arriba», la mejor red sobrevive 84.5 % frente a 82.6 % de la demo, una diferencia dentro de la variación entre partidas |
 | `Paso8c_Prueba_emulador.ipynb` | Las 41 muertes reales repetidas en el emulador con cada red de peligro (la del Paso 7 salva 25 y 24) y la escalera del final de 1-1: la red de salto sube a la torre (82 px) donde el salto vertical de la demo no avanza (se ejecuta en local) |
-| `demo/` | La demo: `JUGAR.bat` abre una ventana que escucha el micrófono y mueve a Mario en nes-py con el modelo de voz del Paso 3. Cada uno pone su propia ROM; ver `demo/README.md` |
-| `modelos/` | Lo que generaron las corridas de los cuadernos en Kaggle: `voz/modelo_voz.pt` (modelo de voz final, FT), `voz/cuerpo_preentrenado.pt`, `juego/modelo_juego.pt` (CNN + LSTM) y, en cada carpeta, `historial.csv` y `resultados.json` con las tablas |
+| `demo/` | La demo: `JUGAR.bat` abre una ventana que escucha el micrófono y mueve a Mario en nes-py con el modelo de voz del Paso 3f (siete órdenes) y las ayudas de los Pasos 5 a 8. Cada uno pone su propia ROM; ver `demo/README.md` |
+| `modelos/` | Lo que generaron las corridas de los cuadernos en Kaggle: `voz/modelo_voz.pt` (modelo del Paso 3, FT), `voz/modelo_voz_fuego.pt` (con «fuego», el que usa la demo), `voz/cuerpo_preentrenado.pt`, `juego/modelo_juego.pt` (CNN + LSTM) y, en cada carpeta, `historial.csv` y `resultados.json` con las tablas |
 | `GUIA_GRABAR.md` | Guía para que otra persona descargue solo el programa de grabación, grabe su voz y envíe el ZIP |
 | `GUIA_GRABAR_FUEGO.md` | Lo mismo, solo para la orden nueva «fuego» (35 clips, 3 minutos) |
 | `herramientas/` | `GRABAR.bat`: doble clic para grabar las órdenes con el formato del Dataset C; al final crea un ZIP para enviar · `grabar_app.py`: la ventana · `COMO_GRABAR.md`: instrucciones para quien graba y consentimiento |
@@ -37,7 +37,7 @@ Una persona con movilidad reducida en las manos dice una orden en español
 | `resultados/` | Los archivos pequeños que dejaron en Kaggle los cuadernos de los Datasets A y C y del Paso 3e (tablas CSV y JSON), copiados tal cual; ver `resultados/README.md` |
 | `ESTADO_DEL_PROYECTO.md` | Resumen para el grupo: la idea, el plan, los resultados hasta hoy y lo que falta |
 | `CHECKLIST.md` | Lista de lo hecho y lo que falta del plan |
-| `CUMPLIMIENTO_CRITERIOS.md` | Los 4 criterios de evaluación: qué pide cada uno, qué está cumplido y con qué archivo, y qué falta |
+| `CUMPLIMIENTO_CRITERIOS.md` | Los criterios de evaluación: qué pide cada uno, qué está cumplido y con qué archivo, y qué falta |
 | `IMPACTO_ETICA_Y_LIMITACIONES.md` | Texto para el documento final: por qué Deep Learning y no Whisper, sesgo y equidad, uso de recursos, impacto social, legal y ético con mitigaciones, ODS, limitaciones con números y reproducibilidad |
 | `requirements.txt` | Dependencias, con las versiones de las corridas |
 | `Plan_y_avance.md` | Plan del proyecto, estado de cada parte, decisiones pendientes y qué sigue |

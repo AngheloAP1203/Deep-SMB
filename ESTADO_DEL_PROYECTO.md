@@ -1,7 +1,7 @@
 # Estado del proyecto · Grupo 9
 
 **Control por voz en español de un emulador NES** · Deep Learning, UPAO 2026-20
-Actualizado el 8 de diciembre de 2026.
+Actualizado el 9 de diciembre de 2026.
 
 Este archivo es el resumen para el grupo: la idea, el plan que teníamos, lo que ya salió y lo que
 falta. El detalle (rúbrica punto por punto, decisiones, preguntas del profesor) está en
@@ -28,18 +28,24 @@ Una persona que no puede usar bien las manos dice una orden en español («derec
 | 3c | Probar con 5 personas del grupo y ajuste fino LOSO | `Paso3c_Voces_grupo.ipynb` | hecho |
 | 3d | Entrenar el modelo de voz con las 5 personas | `Paso3d_Modelo_voz_grupo.ipynb` | hecho |
 | 3e | Comprobar que ese modelo no empeora con el MSWC | `Paso3e_Control_MSWC.ipynb` | hecho: la demo usa el modelo del Paso 3 |
+| 3f | Orden nueva «fuego» | `Paso3f_Orden_fuego.ipynb` | hecho: la usa la demo |
+| 3g | «fuego» con las voces del grupo | `Paso3g_Fuego_voces_grupo.ipynb` | hecho |
 | 4 | Modelo de juego: CNN + memoria (GRU o LSTM) | `Paso4_Modelo_juego.ipynb` | hecho |
-| 5 | Dataset B y salto corto o largo | — | solo si hay tiempo |
-| 6 | Demo: micrófono → modelo de voz → botones → emulador | `demo/demo_voz.py` | programa hecho y probado con la ROM pasándole grabaciones; falta probarlo hablando al micrófono |
-| 7 | Documento final (incluye impacto social, legal, ético y ODS) | `IMPACTO_ETICA_Y_LIMITACIONES.md` | borrador escrito; falta que el grupo lo revise y lo pase al documento |
-| 8 | Ensayo de la exposición | — | falta |
+| 5 | Modelo de intención: adelantar «arriba» mirando el juego | `Paso5_Modelo_intencion.ipynb` | hecho: la usa la demo |
+| 6 | Salto inteligente: la red elige cuánto saltar | `Paso6_Salto_inteligente.ipynb` | hecho: se prende en el menú |
+| 7 | Asistencia: salta o frena si Mario está por morir | `Paso7_Asistencia_compartida.ipynb` | hecho: la usa la demo |
+| 8 | Datos de 30 niveles para mejorar salto y peligro | `Paso8a` a `Paso8c` | hecho: el salto nuevo quedó en la demo; la red de peligro no cambió |
+| — | Demo: micrófono → modelo de voz → botones → emulador | `demo/demo_voz.py` | hecha y probada hablando al micrófono |
+| — | Documento final (incluye impacto social, legal, ético y ODS) | `IMPACTO_ETICA_Y_LIMITACIONES.md` | borrador escrito; falta que el grupo lo revise y lo pase al documento |
+| — | Ensayo de la exposición | — | falta |
 
 Cambios respecto del plan original:
 
-- Quedaron **6 órdenes**, no 8: alto, derecha, izquierda, arriba (saltar), espera (pausa) y sigue.
+- Quedaron **7 órdenes**, no 8: alto, derecha, izquierda, arriba (saltar), espera (pausa), sigue y, desde el Paso 3f, fuego.
   Se eligió la palabra con más clips en el MSWC para cada acción.
 - Al principio no íbamos a grabar voces. Al final sí grabamos 5 personas, porque el modelo
   perdía muchas órdenes con el micrófono de la laptop.
+- El Dataset B (duración del salto) se reemplazó por el salto inteligente del Paso 6.
 - El modelo 1-A (autoencoder + k-means) se recortó.
 
 ## Resultados hasta hoy
@@ -74,6 +80,9 @@ Cambios respecto del plan original:
   contra 0.028). Por la regla fijada antes de ver los resultados, **la demo usa el modelo del Paso 3**.
   Ajustar con pocas personas mejora para ellas y empeora para el resto; eso va en el informe.
 - Latencia del modelo: 5.6 ms por clip en la laptop.
+- Orden «fuego» (3f): en test del MSWC reconoce 17 de 18, con F1 0.953 en las clases de antes. Con cuatro
+  personas del grupo (3g) acierta 57 % con τ = 0.9 y 73 % con τ = 0.8, que es el que usa la demo. Ajustarlo con
+  las voces del grupo empeoró y se descartó.
 
 ### Modelo de juego (CNN + LSTM, 1,073,576 parámetros)
 
@@ -82,16 +91,26 @@ Cambios respecto del plan original:
 - Si se parte por episodio en vez de por nivel, la AP en validación sube 0.144: el modelo memoriza
   el decorado. Por eso se partió por nivel.
 
+### Ayudas en el juego
+
+| Red | Qué hace | Resultado con partidas no vistas |
+|---|---|---|
+| Intención (MLP, Paso 5) | Estima si el jugador está por decir «arriba» | ROC-AUC 0.881; «arriba» llega unos 92 ms antes |
+| Salto (CNN, Pasos 6 y 8) | Elige cuánto saltar y avanzar | Al decir «arriba», Mario sobrevive 84.5 % frente a 82.6 % del salto fijo: diferencia no concluyente |
+| Peligro (CNN, Paso 7) | Salta o frena si Mario está por morir | ROC-AUC 0.967; evita 24 de 39 muertes repetidas en el emulador; actúa unas 9 veces por minuto |
+
+Las tres aprendieron de partidas de una sola persona, casi todas en 1-1. En el Paso 8 se probó con datos de 30
+niveles y no mejoró en nuestras partidas.
+
+**Latencia jugando**, del fin de la ventana de audio al botón: mediana 28 ms, percentil 95 de 41 ms y máximo 89 ms en 744 órdenes de 11 partidas.
+
 ## Lo que falta
 
-1. **Demo:** el programa ya está (`demo/JUGAR.bat`, explicado en `demo/README.md`) y se probó con
-   la ROM pasándole grabaciones. Falta jugar hablando al micrófono, ajustar si algo no se siente
-   bien y medir el tiempo de toda la cadena (meta: 300 ms o menos). La ROM no se sube a ningún lado.
-2. **Documento final:** el borrador de impacto social, legal y ético, ODS, limitaciones con números
-   y por qué no Whisper ya está en `IMPACTO_ETICA_Y_LIMITACIONES.md`; falta revisarlo y pasarlo al
-   documento. Qué cubre cada criterio de evaluación: `CUMPLIMIENTO_CRITERIOS.md`.
-3. **Ensayo** y reparto de quién explica cada parte.
-4. Opcional: Dataset B (salto corto o largo) y más voces de mujeres.
+1. **Documento final:** el borrador de impacto, ODS, limitaciones y por qué no Whisper está en
+   `IMPACTO_ETICA_Y_LIMITACIONES.md`; falta que el grupo lo revise y lo pase al documento. Qué cubre cada
+   criterio de evaluación: `CUMPLIMIENTO_CRITERIOS.md`.
+2. **Ensayo** y reparto de quién explica cada parte.
+3. Opcional: más voces de mujeres.
 
 Falta confirmar la **fecha de entrega**.
 
