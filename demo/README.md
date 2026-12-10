@@ -93,11 +93,13 @@ hace falta para jugar.
 ## La orden «fuego»
 
 La red con «fuego» es `modelos/voz/modelo_voz_fuego.pt` (si falta, la demo usa la del Paso 3, sin esa orden). En el test
-del MSWC reconoce 17 de 18 «fuego», pero toma por «fuego» 8 de 82 palabras parecidas («juego», «luego»). Exige más
-seguridad para «fuego» (τ = 0.9) que para las otras (0.8). Simulando la demo con 390 grabaciones de órdenes del grupo,
+del MSWC reconoce 17 de 18 «fuego», pero toma por «fuego» 8 de 82 palabras parecidas («juego», «luego»). El umbral es
+0.8 para todas las órdenes. Simulando la demo con 390 grabaciones de órdenes del grupo,
 las seis de siempre aciertan 83 %, frente a 85 % con la red del Paso 3: se pierde un poco a cambio de la orden nueva.
-Para volver a la anterior: `--modelo modelos/voz/modelo_voz.pt` (desde la carpeta del proyecto). No hay grabaciones
-del grupo diciendo «fuego», así que eso falta medirlo.
+Para volver a la anterior: `--modelo modelos/voz/modelo_voz.pt` (desde la carpeta del proyecto).
+
+Con cuatro personas del grupo, la demo simulada reconoce 72 de 98 «fuego» (73 %), y casi la mitad se pierde cuando se
+dice bajito. También dispara con «juego» 10 de 19 veces (`Paso3g_Fuego_voces_grupo.ipynb`).
 
 ## Cómo decide
 

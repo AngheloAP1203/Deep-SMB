@@ -94,9 +94,9 @@ class ModeloVoz:
         self.cfg, self.clases, self.ordenes, self.tau = ck['cfg'], ck['clases'], ck['ordenes'], ck['umbral']
         self.tau_orden = {}
         if 'fuego' in self.ordenes:
-            # el umbral del Paso 3f (0.9) queda solo para «fuego»; las otras siguen con el 0.8 del Paso 3, porque
-            # con 0.9 la demo perdía muchas más órdenes con las voces del grupo
-            self.tau, self.tau_orden = TAU_PASO3, {'fuego': ck['umbral']}
+            # el Paso 3f eligió 0.9, pero con las voces del grupo la demo perdía muchas órdenes; el 0.8 del
+            # Paso 3 recupera «fuego» de 56 a 72 de 98 clips (Paso 3g)
+            self.tau = TAU_PASO3
         self.red = RedVoz(len(self.clases), self.cfg['CANALES'], self.cfg['DROPOUT'])
         self.red.load_state_dict(ck['pesos'])
         self.red.eval()
