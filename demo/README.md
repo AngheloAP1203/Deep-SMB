@@ -31,7 +31,7 @@ python demo/demo_voz.py --rom "ruta/a/tu/rom.nes" --mic 1
 | izquierda | igual, hacia la izquierda | ← |
 | arriba | salta. Con «Salto inteligente» (viene apagado; se prende en el menú) la red del Paso 6 elige cuánto mantener A y cuánto avanzar en el aire. Sin él: A pulsado 0.5 s; si Mario venía caminando sigue avanzando 0.75 s, y si estaba quieto salta en vertical (para no pasarse de una orilla: primero «derecha» y luego «arriba») | A (+ →) |
 | alto | se detiene: pulsa 0.1 s la dirección contraria para no patinar (con la ROM, el patinazo baja de 59 a 32 px) | suelta → y ←; contraria 0.1 s |
-| fuego | con la flor, lanza una bola de fuego; sin la flor no hace nada. La red la aprendió en `Paso3f_Orden_fuego.ipynb`. En el menú no hace nada | B, 0.1 s |
+| fuego | con la flor, lanza una bola de fuego; sin la flor no hace nada. La red la aprendió en `Paso3f_Orden_fuego.ipynb`. En el menú prende o apaga la flor | B, 0.1 s |
 | espera | pausa el juego y abre el menú de la pausa | ninguno: el emulador deja de avanzar |
 | sigue | jugando: camina sin parar en la última dirección hasta «alto». En pausa: reanuda | → o ← |
 
@@ -57,7 +57,7 @@ Caminar: cada «derecha» que llega a menos de 2.5 s de la anterior suma 1.5 s m
 La demo se puede usar entera sin manos, porque está pensada para personas que no pueden usar un
 control ni un teclado. Para empezar basta decir cualquier orden en la pantalla de título. Al decir
 «espera», el juego se pausa y aparece un menú. **Cada opción muestra la palabra que la cambia**: se lee, se dice
-y listo. Son las mismas seis órdenes, así que no hubo que reentrenar nada:
+y listo. Son las mismas órdenes del juego, así que no hubo que reentrenar nada:
 
 | Di | Página 1 | Página 2 | Página 3 |
 |---|---|---|---|
@@ -67,6 +67,7 @@ y listo. Son las mismas seis órdenes, así que no hubo que reentrenar nada:
 | **espera** | más opciones | más opciones | vuelve a la página 1 |
 | **alto** | | página anterior | página anterior |
 | **sigue** | vuelve al juego | vuelve al juego | vuelve al juego |
+| **fuego** | flor de fuego: sí / no | flor de fuego: sí / no | flor de fuego: sí / no |
 
 Cada cambio responde «Te oí…» con el valor nuevo, y si la red oye una palabra que no es una orden lo avisa. Abajo a
 la derecha se ve siempre si el salto inteligente y la asistencia están prendidos. Volver a empezar y Salir preguntan
@@ -87,7 +88,7 @@ accesibilidad de muchos juegos. Las dos se ven abajo a la derecha y también se 
 `--velocidad 0.75 --practica`.
 
 Para quien acompaña también hay teclas: **M** = cambiar de micrófono · **V** = velocidad · **P** =
-modo práctica · **Enter** = empezar o pausa · **R** = reiniciar · **F12** = captura · **Esc** = salir. Ninguna
+modo práctica · **F** = flor de fuego · **Enter** = empezar o pausa · **R** = reiniciar · **F12** = captura · **Esc** = salir. Ninguna
 hace falta para jugar.
 
 ## La orden «fuego»
@@ -100,6 +101,11 @@ Para volver a la anterior: `--modelo modelos/voz/modelo_voz.pt` (desde la carpet
 
 Con cuatro personas del grupo, la demo simulada reconoce 72 de 98 «fuego» (73 %), y casi la mitad se pierde cuando se
 dice bajito. También dispara con «juego» 10 de 19 veces (`Paso3g_Fuego_voces_grupo.ipynb`).
+
+**Flor en cualquier momento.** Al decir «espera» y luego «fuego» se prende «Mario siempre con la flor de fuego» (viene
+apagada). Mario la recibe en el suelo y, si un enemigo lo golpea, la recupera cuando deja de parpadear. También con la
+tecla **F** o al abrir con `--flor`. Es una ayuda que cambia la dificultad del juego: las partidas con flor llevan un 1
+en la columna `flor` del registro, para no mezclarlas con las otras al comparar.
 
 ## Cómo decide
 

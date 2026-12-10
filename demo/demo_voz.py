@@ -58,6 +58,7 @@ CAMINAR_SIEMPRE = 10 ** 9  # «sigue» mientras se juega: camina hasta que se di
 SALTO_ADELANTE_CUADROS = 45  # si Mario venía caminando, «arriba» lo hace avanzar al menos 0.75 s más
 FUEGO_CUADROS = 6      # «fuego»: B pulsado 0.1 s lanza una bola (antes se suelta 2 cuadros, por si corría)
 PODER, CON_FLOR = 0x0756, 2   # RAM: 0 = Mario chico, 1 = grande, 2 = con la flor
+TAMANO, HERIDO = 0x0754, 0x079E   # RAM: 1 = Mario chico; cuadros que le quedan parpadeando tras un golpe
 START_CUADROS = 6      # pulso de START para empezar en el título
 VELOCIDADES = [1.0, 0.75, 0.5]   # V cambia la velocidad del juego: más lento da tiempo a la voz
 VIDAS = 0x075A         # RAM: vidas que quedan menos una
@@ -473,14 +474,15 @@ class Mando:
 class MenuPausa:
     """Menú de la pausa. Se maneja solo con la voz y sin cursor: cada opción muestra la palabra que la cambia.
     «arriba», «derecha» e «izquierda» cambian las tres opciones de la página, «espera» muestra más opciones,
-    «alto» vuelve (o responde que no) y «sigue» regresa al juego."""
+    «alto» vuelve (o responde que no), «fuego» da o quita la flor y «sigue» regresa al juego."""
     OPCIONES = ['salto', 'asistencia', 'velocidad', 'ayuda', 'correr', 'practica', 'microfono', 'reiniciar', 'salir']
     PALABRAS = ['arriba', 'derecha', 'izquierda']
     NIVELES_ASISTENCIA = ['no', 'bajo', 'alto']
     REPITE_S = 1.0       # la misma palabra otra vez antes de esto es un eco: si no, prendería y apagaría
 
     def __init__(self, velocidad, practica, nombre_mic, con_mic=True, correr=False, ayuda=None, salto=None,
-                 asistencia=None):
+                 asistencia=None, flor=None):
+        self.flor = flor               # None: el modelo no conoce «fuego»
         self.velocidad, self.practica, self.nombre_mic, self.correr = velocidad, practica, nombre_mic, correr
         self.ayuda = ayuda             # None: no hay modelo de intención
         self.salto = salto             # None: no hay modelo de salto
@@ -524,6 +526,10 @@ class MenuPausa:
                 return op
             self.aviso = 'Cancelado'
             return None
+        if o == 'fuego' and self.flor is not None:
+            self.flor = not self.flor
+            self.aviso = f"Te oí «fuego» · Flor de fuego: {'SÍ' if self.flor else 'NO'}"
+            return None
         if o == 'espera':
             self.pag, self.aviso = (self.pag + 1) % len(self.paginas), ''
             return None
@@ -548,6 +554,23 @@ class MenuPausa:
         _, nombre, valor, _ = self.filas()[self.PALABRAS.index(o)]
         self.aviso = f'Te oí «{o}» · {nombre}: {valor}'
         return None
+
+
+def dar_flor(ram):
+    """Le pone a Mario la flor de fuego escribiendo en la RAM del juego (opción «Flor de fuego» del menú).
+    Solo mientras se juega, con Mario en el suelo y sin parpadear por un golpe. Devuelve True si se la dio."""
+    if int(ram[MODO_JUEGO]) != 1 or int(ram[0x0E]) != 8 or int(ram[0x1D]) != 0 or int(ram[HERIDO]) > 0:
+        return False
+    if int(ram[PODER]) == CON_FLOR and int(ram[TAMANO]) == 0:
+        return False
+    ini = int(ram[0x0300])                # cola de escrituras a la pantalla: ahí va la paleta blanca y roja
+    if int(ram[0x0773]) != 0 or ini > 40:
+        return False                      # ocupada: se intenta en el cuadro siguiente
+    for k, v in enumerate([0x3F, 0x11, 0x03, 0x37, 0x27, 0x16, 0x00]):
+        ram[0x0301 + ini + k] = v
+    ram[0x0300] = ini + 6
+    ram[PODER], ram[TAMANO] = CON_FLOR, 0
+    return True
 
 
 # ----------------------------------------------------------------------------------------------
@@ -631,6 +654,10 @@ class Pantalla:
             self.palabra(o, pg.Rect(x, j.y + 440, 84, 36))
             r = self.texto(que, (x + 94, j.y + 446), self.f_txt)
             x = r.right + 26
+        if menu.flor is not None:
+            self.palabra('fuego', pg.Rect(j.x + 24, j.y + 486, 84, 36))
+            r = self.texto('Mario siempre con la flor de fuego:', (j.x + 118, j.y + 492), self.f_txt)
+            self.texto('SÍ' if menu.flor else 'NO', (r.right + 10, j.y + 492), self.f_txt, COLOR['sigue'] if menu.flor else TENUE)
         if aviso:
             img = self.f_txt.render(aviso, True, COLOR['sigue'])
             caja = img.get_rect(center=(j.centerx, j.bottom - 70)).inflate(36, 22)
@@ -756,7 +783,7 @@ class Pantalla:
         if not historial:
             self.texto('Aún no hay órdenes', (r.x + 18, y), self.f_txt, BORDE)
 
-        self.texto('Di «espera» para abrir el menú.   Teclas para quien acompaña: M V P Enter R F12 Esc', (24, 722), self.f_peq, TENUE)
+        self.texto('Di «espera» para abrir el menú.   Teclas para quien acompaña: M V P F Enter R F12 Esc', (24, 722), self.f_peq, TENUE)
         self.texto(f'{fps:4.0f} fps', (1256, 4), self.f_peq, BORDE, derecha=True)
         if getattr(self, 'extra', ''):
             self.texto(self.extra, (1256, 722), self.f_peq, TEXTO, derecha=True)
@@ -777,20 +804,20 @@ class Grabador:
         self.w = csv.writer(self.f)
         self.w.writerow(['cuadro', 'seg', 'mundo', 'nivel', 'x', 'y', 'estado', 'vidas', 'botones', 'orden', 'velocidad',
                          'p_intencion', 'p_arriba_voz', 'ayuda', 'rapida', 'salto',
-                         'asistencia', 'p_muere', 'asistio'])
+                         'asistencia', 'p_muere', 'asistio', 'flor'])
         self.imagenes = deque(maxlen=36)  # una imagen cada 5 cuadros: los últimos 3 s
         self.previo = None
         self.t0 = time.perf_counter()
 
     def cuadro(self, n, env, botones, ordenes, velocidad, p_intencion=0.0, p_arriba=0.0, ayuda=False, rapida=False,
-               salto='', asistencia='', p_muere=0.0, asistio=''):
+               salto='', asistencia='', p_muere=0.0, asistio='', flor=False):
         ram = env.ram
         fila = dict(mundo=int(ram[0x075F]) + 1, nivel=int(ram[0x075C]) + 1, x=int(ram[0x6D]) * 256 + int(ram[0x86]),
                     y=int(ram[0xCE]), estado=int(ram[0x0E]), vidas=int(ram[VIDAS]) + 1)
         self.w.writerow([n, round(time.perf_counter() - self.t0, 3), fila['mundo'], fila['nivel'], fila['x'], fila['y'],
                          fila['estado'], fila['vidas'], format(botones, '08b'), '+'.join(ordenes), velocidad,
                          round(p_intencion, 3), round(p_arriba, 3), int(bool(ayuda)), int(bool(rapida)), salto,
-                         asistencia or '', round(p_muere, 3), asistio])
+                         asistencia or '', round(p_muere, 3), asistio, int(bool(flor))])
         if n % 5 == 0:
             self.imagenes.append(env.screen.copy())
         p = self.previo
@@ -802,7 +829,7 @@ class Grabador:
             tira = np.concatenate(fotos, axis=1)
             sup = self.pg.surfarray.make_surface(np.ascontiguousarray(tira.transpose(1, 0, 2)))
             self.pg.image.save(sup, str(REGISTROS / f'muerte_{self.sello}_{self.n_muertes:02d}_x{fila["x"]}.png'))
-            self.w.writerow([n, '', '', '', '', '', '', '', '', f'MUERTE {self.n_muertes}', '', '', '', '', '', '', '', '', ''])
+            self.w.writerow([n, '', '', '', '', '', '', '', '', f'MUERTE {self.n_muertes}', '', '', '', '', '', '', '', '', '', ''])
         self.f.flush() if n % 60 == 0 else None
         self.previo = fila
 
@@ -823,6 +850,7 @@ def main():
     ap.add_argument('--puerta', type=float, default=PUERTA_DBFS)
     ap.add_argument('--velocidad', type=float, default=1.0, choices=VELOCIDADES, help='1, 0.75 o 0.5 de la velocidad normal')
     ap.add_argument('--practica', action='store_true', help='las vidas no bajan de 3')
+    ap.add_argument('--flor', action='store_true', help='Mario siempre con la flor de fuego')
     ap.add_argument('--correr', action='store_true', help='B siempre pulsado: Mario corre')
     ap.add_argument('--asistencia', choices=['no', 'bajo', 'alto'], default='bajo',
                     help='asistencia compartida (Paso 7): la red de peligro salta o frena justo antes de morir')
@@ -885,7 +913,8 @@ def main():
     menu = MenuPausa(a.velocidad, a.practica, mic.nombre, con_mic=not a.wav, correr=a.correr,
                      asistencia=None if asist is None else a.asistencia,
                      ayuda=None if intencion is None else not a.sin_ayuda,
-                     salto=None if salto_red is None else a.salto_inteligente)
+                     salto=None if salto_red is None else a.salto_inteligente,
+                     flor=a.flor if 'fuego' in modelo.ordenes else None)
     pan.menu = menu
     reinicio = False
     prueba_mic = None       # (micrófono anterior, hora): si el nuevo no oye nada, se vuelve al anterior
@@ -905,6 +934,8 @@ def main():
                     menu.velocidad = VELOCIDADES[(VELOCIDADES.index(menu.velocidad) + 1) % len(VELOCIDADES)]
                 elif e.type == pygame.KEYDOWN and e.key == pygame.K_p:
                     menu.practica = not menu.practica
+                elif e.type == pygame.KEYDOWN and e.key == pygame.K_f and menu.flor is not None:
+                    menu.flor = not menu.flor
                 elif e.type == pygame.KEYDOWN and e.key == pygame.K_r and env is not None:
                     env.reset(); mando = Mando()
                 elif e.type == pygame.KEYDOWN and e.key == pygame.K_m and not a.wav:
@@ -953,7 +984,7 @@ def main():
                     else:
                         mando.aplicar(ev['orden'])
                         if ev['orden'] == 'fuego' and env is not None and not mando.pausado and int(env.ram[PODER]) != CON_FLOR:
-                            ev['que'] = 'Mario necesita la flor'
+                            ev['que'] = 'sin flor: di «espera» y «fuego»'
                     if mando.pausado and not pausado_antes:
                         menu.abrir()
                 ev['t_aplicado'] = time.perf_counter()
@@ -991,6 +1022,8 @@ def main():
                     mando.empezar = False
                 if menu.practica and int(env.ram[VIDAS]) < 2:
                     env.ram[VIDAS] = 2          # el contador empieza en 0: 2 = tres vidas
+                if menu.flor:
+                    dar_flor(env.ram)
                 mando.correr = menu.correr
                 mando.en_suelo = int(env.ram[0x1D]) == 0
                 p_muere = 0.0
@@ -1017,13 +1050,13 @@ def main():
                 det.p_intencion = intencion.cuadro(env.ram, menu.velocidad) if (intencion is not None and menu.ayuda) else 0.0
                 grab.cuadro(n, env, botones, ordenes_cuadro, menu.velocidad, det.p_intencion,
                             float(det.probs[modelo.clases.index('arriba')]), menu.ayuda, rapidas_cuadro, salto_cuadro,
-                            menu.asistencia if asist is not None else '', p_muere, asistio)
+                            menu.asistencia if asist is not None else '', p_muere, asistio, menu.flor)
             mando.avanzar()
             pan.dibujar(cuadro, det, mando, ultima, historial, modelo.clases, modelo.tau, reloj.get_fps())
             pygame.display.flip()
             pan.extra = ' · '.join(([f"salto inteligente: {'sí' if menu.salto else 'no'}"] if menu.salto is not None else [])
                                    + ([f"asistencia: {({'bajo': 'baja', 'alto': 'alta'}).get(menu.asistencia, 'no')}"] if menu.asistencia is not None else [])
-                                   + [f'velocidad {menu.velocidad:.0%}'] + (['práctica'] if menu.practica else []))
+                                   + [f'velocidad {menu.velocidad:.0%}'] + (['práctica'] if menu.practica else []) + (['con flor'] if menu.flor else []))
             reloj.tick(60 * menu.velocidad)
             n += 1
             if a.captura and n >= a.cuadros:
