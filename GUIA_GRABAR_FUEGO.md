@@ -3,20 +3,21 @@
 Agregamos una orden nueva al juego: **«fuego»**, para que Mario lance bolas de fuego. Necesitamos tu voz para
 saber si el modelo la entiende. Son **35 clips, unos 3 minutos**. Sirve aunque ya hayas grabado las otras órdenes.
 
-Necesitas una computadora con **Windows** y micrófono (el de la laptop sirve).
+Necesitas una computadora con **Windows o Linux** y micrófono (el de la laptop sirve).
 
 ## 1. Descargar
 
-**https://github.com/AngheloAP1203/Deep-SMB/releases/download/grabar-fuego-v1/Grabar_fuego_Grupo9.zip**
+- **Windows:** https://github.com/AngheloAP1203/Deep-SMB/releases/download/grabar-fuego-v1/Grabar_fuego_Grupo9.zip
+- **Linux:** https://github.com/AngheloAP1203/Deep-SMB/releases/download/grabar-fuego-v1/Grabar_fuego_Linux.zip
 
 No hace falta tener cuenta en GitHub.
 
 ## 2. Descomprimir
 
-En **Descargas**, clic derecho en `Grabar_fuego_Grupo9.zip` → **Extraer todo** → **Extraer**.
+En **Descargas**, clic derecho en el ZIP → **Extraer todo** → **Extraer**.
 No lo abras desde dentro del ZIP, porque así no funciona.
 
-## 3. Abrir
+## 3. Abrir en Windows
 
 Doble clic en **`GRABAR_FUEGO.bat`**.
 
@@ -24,6 +25,18 @@ Doble clic en **`GRABAR_FUEGO.bat`**.
 - Si dice que **no encuentra Python**, se abre la página para instalarlo. En el instalador marca
   **«Add python.exe to PATH»** y vuelve a abrir `GRABAR_FUEGO.bat`.
 - La primera vez tarda 1 o 2 minutos. No cierres la ventana negra.
+
+## 3. Abrir en Linux
+
+1. Entra a la carpeta `Grabar_fuego_Linux`. Clic derecho en un espacio vacío → **Abrir en una terminal**.
+2. Escribe esto y pulsa Enter:
+
+   ```bash
+   bash grabar_fuego.sh
+   ```
+
+La primera vez puede pedirte tu contraseña, para instalar Python y la librería de audio. Al escribirla no se ve nada:
+es normal. Está probado en Ubuntu 22.04 y 24.04; en Debian, Fedora, Arch y openSUSE se probó solo la instalación.
 
 ## 4. Grabar
 

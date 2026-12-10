@@ -1,4 +1,4 @@
-"""Ventana para grabar las órdenes de voz. Doble clic en GRABAR.bat o: python grabar_app.py
+"""Ventana para grabar las órdenes de voz. Doble clic en GRABAR.bat o: python grabar_app.py [--fuego]
 
 Usa la misma lista de clips y el mismo formato que grabar_voces.py
 (1 s, 16 kHz, mono). Los audios se guardan en ~/Grabaciones_Grupo9, fuera del repo.
@@ -7,6 +7,7 @@ Al terminar crea un ZIP en el Escritorio para enviarlo al grupo.
 import csv
 import datetime as dt
 import os
+import shutil
 import subprocess
 import sys
 import tkinter as tk
@@ -18,6 +19,7 @@ import soundfile as sf
 
 import grabar_voces as gv
 
+WINDOWS = os.name == 'nt'
 FONDO, VERDE, ROJO, GRIS = '#1e1e1e', '#3fb950', '#f85149', '#8b949e'
 
 CONSENTIMIENTO = ('Acepto que el Grupo 9 (Deep Learning, UPAO 2026-20) use estas grabaciones de mi voz '
@@ -27,7 +29,18 @@ CONSENTIMIENTO = ('Acepto que el Grupo 9 (Deep Learning, UPAO 2026-20) use estas
 
 
 def entradas():
-    """Micrófonos (API MME de Windows, sin el «Asignador»): {índice: nombre}."""
+    """Micrófonos: {índice: nombre}. En Windows, API MME sin el «Asignador»; en Linux, los que aceptan 16 kHz."""
+    if not WINDOWS:
+        mics = {}
+        for i, d in enumerate(sd.query_devices()):
+            if d['max_input_channels'] > 0:
+                try:
+                    sd.check_input_settings(device=i, channels=1, samplerate=gv.SR, dtype='float32')
+                    mics[i] = d['name']
+                except Exception:
+                    pass
+        # primero los del sistema: usan el micrófono elegido en Configuración → Sonido
+        return dict(sorted(mics.items(), key=lambda m: m[1] not in ('default', 'pulse', 'pipewire')))
     return {i: d['name'] for i, d in enumerate(sd.query_devices())
             if d['max_input_channels'] > 0 and d['hostapi'] == 0 and 'Asignador' not in d['name']}
 
@@ -70,7 +83,8 @@ class App:
     def pantalla_microfono(self):
         self.limpiar()
         self.etiqueta('Paso 1 · Micrófono', 22)
-        self.etiqueta('Conecta tu micrófono ahora. Cuando lo conectes, aparece y se elige solo.\n'
+        self.etiqueta(('Conecta tu micrófono ahora. Cuando lo conectes, aparece y se elige solo.\n' if WINDOWS else
+                       'Conecta tu micrófono y elígelo en Configuración → Sonido. Aquí deja el que ya sale.\n') +
                       'Luego di «hola, uno, dos, tres»: la barra se debe mover hasta el verde.', 13, GRIS)
         self.combo = ttk.Combobox(self.r, state='readonly', width=70, font=('Segoe UI', 11))
         self.combo.pack(pady=8)
@@ -95,10 +109,13 @@ class App:
         self.llenar_combo(self.mic_por_defecto())
         self.abrir_medidor()
         self.r.after(100, self.pintar_barra)
-        self.r.after(2000, self.vigilar_conexiones)
+        if WINDOWS:
+            self.r.after(2000, self.vigilar_conexiones)
 
     def mic_por_defecto(self):
         d = sd.default.device[0]
+        if not WINDOWS:
+            return next(iter(self.mics), None)
         return d if d in self.mics else next(iter(self.mics), None)
 
     def llenar_combo(self, elegido):
@@ -129,7 +146,7 @@ class App:
             nuevos = [sd.default.device[0]]
         if nuevos:
             self.llenar_combo(nuevos[0])
-            self.aviso.config(text=f'✔ Detecté un micrófono nuevo: {self.mics[nuevos[0]]}', fg=VERDE)
+            self.aviso.config(text=f'Detecté un micrófono nuevo: {self.mics[nuevos[0]]}', fg=VERDE)
         else:
             actual = self.combo.get()
             self.llenar_combo(None)
@@ -219,7 +236,7 @@ class App:
         self.lbl_estado = self.etiqueta('', 18)
         self.btn = self.boton('●  GRABAR   (barra espaciadora)', self.grabar, 18, '#da3633')
         f = tk.Frame(self.r, bg=FONDO); f.pack(pady=4)
-        for t, c in [('↺ Repetir la anterior', self.repetir), ('▶ Escuchar la anterior', self.escuchar)]:
+        for t, c in [('Repetir la anterior', self.repetir), ('Escuchar la anterior', self.escuchar)]:
             tk.Button(f, text=t, command=c, font=('Segoe UI', 12), bg='#30363d', fg='white',
                       relief='flat', padx=12, pady=6).pack(side='left', padx=8)
         self.etiqueta('Una sola palabra · dila justo cuando la pantalla diga «¡AHORA!» · natural, sin alargarla.\n'
@@ -233,7 +250,7 @@ class App:
             self.lbl_forma.config(text='')
             self.lbl_palabra.config(text='¡Terminaste!', fg=VERDE)
             self.lbl_estado.config(text='Ahora crea el ZIP y envíaselo a Anghelo por un chat privado.', fg='white')
-            self.btn.config(text='📦  Crear ZIP para enviar', command=self.empaquetar, bg='#238636',
+            self.btn.config(text='Crear ZIP para enviar', command=self.empaquetar, bg='#238636',
                             activebackground='#238636', state='normal')
             self.r.unbind('<space>')
             return
@@ -276,7 +293,7 @@ class App:
         elif clase != 'silencio' and niv < -38:
             self.lbl_estado.config(text='Muy bajo: acércate o habla más fuerte y pulsa «Repetir la anterior»', fg='#d29922')
         else:
-            self.lbl_estado.config(text=f'✔ Guardado ({niv:.0f} dBFS)', fg=VERDE)
+            self.lbl_estado.config(text=f'Guardado ({niv:.0f} dBFS)', fg=VERDE)
         self.k += 1
         self.grabando = False
         self.btn.config(state='normal')
@@ -294,9 +311,11 @@ class App:
         except Exception as e:
             self.lbl_estado.config(text=f'No se pudo crear el ZIP: {e}', fg=ROJO)
             return
-        self.lbl_estado.config(text=f'✔ Listo: {z}\nEnvía ese archivo. No lo subas a redes ni a GitHub.', fg=VERDE)
+        self.lbl_estado.config(text=f'Listo: {z}\nEnvía ese archivo. No lo subas a redes ni a GitHub.', fg=VERDE)
         if os.name == 'nt':
             subprocess.Popen(['explorer', '/select,', str(z)])
+        elif shutil.which('xdg-open'):
+            subprocess.Popen(['xdg-open', str(z.parent)], stderr=subprocess.DEVNULL)
 
     def escuchar(self):
         if self.ultimo is not None:
