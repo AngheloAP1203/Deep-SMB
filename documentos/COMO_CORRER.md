@@ -106,7 +106,7 @@ Las clases de las redes están definidas en `Paso3_Modelo_voz.ipynb` y
 
 | Qué | Enlace |
 |---|---|
-| Los 22 cuadernos y el de evidencia unidos en uno, con sus salidas (no se vuelve a ejecutar) | https://www.kaggle.com/code/angheloap12/proyecto-completo-control-por-voz-nes-grupo-9 |
+| Los 22 cuadernos, el de evidencia y el código del juego unidos en uno, con sus salidas (no se vuelve a ejecutar) | https://www.kaggle.com/code/angheloap12/proyecto-completo-control-por-voz-nes-grupo-9 |
 | Cuaderno del Dataset A, ejecutado | https://www.kaggle.com/code/angheloap12/paso-1-dataset-a-grupo-9 |
 | Fuente smbdataset (copia para usar como Input, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/data-smbros |
 | Dataset A ya procesado (salida del cuaderno, CC BY 4.0) | https://www.kaggle.com/datasets/angheloap12/smb-dataset-a-grupo9 |

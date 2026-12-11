@@ -1,4 +1,4 @@
-"""Une los 22 cuadernos ya ejecutados y el de evidencia en uno solo, sin volver a ejecutarlos.
+"""Une los 22 cuadernos ya ejecutados, el de evidencia y el del código del juego en uno solo, sin volver a ejecutarlos.
 
 Copia cada celda tal como está (código, texto y salidas) y antepone a cada cuaderno una
 línea que dice de qué archivo viene y dónde se ejecutó, y un resumen breve cuyas cifras
@@ -44,6 +44,7 @@ CUADERNOS = [
     ('4_redes_de_ayuda/Paso10_Peligro_mas_partidas.ipynb', 'laptop', 'paso-10-examen-de-peligro-grupo-9', 'Más partidas, exámenes y decisión'),
     ('4_redes_de_ayuda/Paso10b_Entrenamiento_Kaggle.ipynb', 'Kaggle, GPU', 'paso-10b-peligro-con-mas-partidas-grupo-9', 'Entrena las redes del Paso 10'),
     ('5_evidencia/Evidencia_laptop.ipynb', 'laptop, al armar este cuaderno', None, 'Cifras calculadas en la laptop fuera de los cuadernos'),
+    ('6_codigo_del_juego/Codigo_del_juego.ipynb', 'laptop, al armar este cuaderno', None, 'Código del juego y de las herramientas; carga las cuatro redes'),
 ]
 
 # Resumen de cada parte. Cada cifra sale de las salidas de ese mismo cuaderno.
@@ -157,11 +158,19 @@ RESUMEN = {
  'orden llega al botón con una mediana de 28 ms en 744 órdenes. También están los parámetros por capa (197,632 en la '
  'LSTM), los rangos de las etiquetas del Paso 8 (hasta 64,581 px), los 32,304 clips del pre-entrenamiento y el '
  'resultado de cada semilla del Paso 3f en prueba.',
+'6_codigo_del_juego/Codigo_del_juego.ipynb':
+ 'Mostramos entero el programa que usa las redes: el juego por voz (juego/mario_voz.py), los módulos de intención, '
+ 'salto y peligro que también importan los cuadernos de los Pasos 5 a 10, y las herramientas con que el grupo grabó '
+ 'sus voces. Las dos últimas celdas comprueban que los 9 archivos de Python compilan y que el juego carga sus cuatro redes con '
+ 'los pesos guardados: voz con «fuego» (583,465 parámetros, 9 clases, τ = 0.8), intención (1,057), salto (106,472) y '
+ 'peligro (104,036). El juego no se ejecuta aquí porque necesita la ROM y el micrófono; lo medido al jugar está en la '
+ 'Parte 23.',
 }
 
 
 def paso(ruta):
-    return Path(ruta).stem.split('_')[0].replace('Paso', 'Paso ')
+    nombre = Path(ruta).stem.split('_')[0]
+    return {'Codigo': 'Código'}.get(nombre, nombre.replace('Paso', 'Paso '))
 
 
 def md(texto):
@@ -174,11 +183,13 @@ celdas = [
        'Deep Learning · Universidad Privada Antenor Orrego · ciclo 2026-20\n\n'
        'Informe y repositorio: https://github.com/AngheloAP1203/Deep-SMB'),
     md('## Cómo leer este cuaderno\n\n'
-       f'Reúne los {len(CUADERNOS) - 1} cuadernos del proyecto en el orden en que se ejecutaron, con su código, '
-       'sus celdas de texto y sus salidas. La última parte es un cuaderno de evidencia: recalcula las cifras '
-       'que se habían sacado en la laptop fuera de los cuadernos.\n\n'
+       f'Reúne todo el proyecto, de principio a fin, en un solo archivo. Las partes 1 a {len(CUADERNOS) - 2} son los '
+       f'{len(CUADERNOS) - 2} cuadernos en el orden en que se ejecutaron, con su código, sus celdas de texto y sus salidas. '
+       f'La Parte {len(CUADERNOS) - 1} es un cuaderno de evidencia: recalcula las cifras que se habían sacado en la '
+       f'laptop fuera de los cuadernos. La Parte {len(CUADERNOS)} muestra entero el código del juego y de las herramientas.\n\n'
        '- **No se volvió a ejecutar.** Cada salida es la de la ejecución original de su cuaderno. '
-       f'Solo la Parte {len(CUADERNOS)} se ejecutó al armar este cuaderno: lee archivos guardados y no entrena nada.\n'
+       f'Solo las partes {len(CUADERNOS) - 1} y {len(CUADERNOS)} se ejecutaron al armar este cuaderno: leen archivos '
+       'guardados y no entrenan nada.\n'
        '- **Cada parte empieza con un resumen breve** (qué hicimos, qué salió y qué decidimos). Sus cifras '
        'salen de las salidas de esa misma parte. El encabezado dice dónde se ejecutó: en Kaggle o en la laptop.\n'
        '- **No está pensado para *Run All*.** Cada parte corrió en su propio entorno: la GPU de Kaggle, '

@@ -2,8 +2,9 @@
 
 ## Todo en un solo archivo
 
-**[`Proyecto_completo_Grupo9.ipynb`](Proyecto_completo_Grupo9.ipynb)** reúne los 22 cuadernos en el orden de esta guía,
-con su código, sus celdas de texto y sus salidas, más el cuaderno de evidencia como Parte 23 ·
+**[`Proyecto_completo_Grupo9.ipynb`](Proyecto_completo_Grupo9.ipynb)** reúne todo el proyecto, de principio a fin: los 22 cuadernos
+en el orden de esta guía, con su código, sus celdas de texto y sus salidas, el cuaderno de evidencia como Parte 23
+y el código del juego como Parte 24 ·
 [ver en Kaggle](https://www.kaggle.com/code/angheloap12/proyecto-completo-control-por-voz-nes-grupo-9)
 
 - No se volvió a ejecutar: cada salida es la de la ejecución original, en Kaggle o en la laptop.
@@ -12,6 +13,8 @@ con su código, sus celdas de texto y sus salidas, más el cuaderno de evidencia
 - La Parte 23, [`Evidencia_laptop`](5_evidencia/Evidencia_laptop.ipynb), recalcula sin entrenar las cifras que se
   sacaron en la laptop fuera de los cuadernos: latencia jugando, parámetros por capa, rangos de las etiquetas del
   Paso 8, clips del preentrenamiento y cada semilla de «fuego» en prueba.
+- La Parte 24, [`Codigo_del_juego`](6_codigo_del_juego/Codigo_del_juego.ipynb), muestra entero el código del juego
+  (`juego/`) y de las herramientas de grabación, y comprueba que el juego carga sus cuatro redes con los pesos guardados.
 - Se arma con `python herramientas/unir_cuadernos.py`, que copia las celdas sin cambiarlas.
 
 ## Los cuadernos por separado
@@ -52,6 +55,7 @@ Para volver a correrlos: [`documentos/COMO_CORRER.md`](../documentos/COMO_CORRER
 | 21 | [`Paso10_Peligro_mas_partidas`](4_redes_de_ayuda/Paso10_Peligro_mas_partidas.ipynb) | Laptop\* | Parte 1: datos. Parte 2: carga los pesos de Kaggle. Partes 3 a 5: exámenes y decisión | [abrir](https://www.kaggle.com/code/angheloap12/paso-10-examen-de-peligro-grupo-9) |
 | 22 | [`Paso10b_Entrenamiento_Kaggle`](4_redes_de_ayuda/Paso10b_Entrenamiento_Kaggle.ipynb) | Kaggle, GPU | Entrena las redes del Paso 10 | [abrir](https://www.kaggle.com/code/angheloap12/paso-10b-peligro-con-mas-partidas-grupo-9) |
 | 23 | [`Evidencia_laptop`](5_evidencia/Evidencia_laptop.ipynb) | Laptop | Cifras calculadas en la laptop fuera de los cuadernos | — |
+| 24 | [`Codigo_del_juego`](6_codigo_del_juego/Codigo_del_juego.ipynb) | Laptop | Código del juego y de las herramientas; carga las cuatro redes | — |
 
 - Los pasos 3f y 3g se hicieron después del Paso 8, pero se numeraron con el modelo de voz.
 - El Paso 9 genera los datos en la laptop, el 9b entrena con ellos en Kaggle y el 9 termina con los exámenes.
@@ -69,7 +73,7 @@ Para volver a correrlos: [`documentos/COMO_CORRER.md`](../documentos/COMO_CORRER
 | 5 | `Paso4_Modelo_juego` (Parte 5) | Partes 5, 7, 8 y 9: LSTM frente a GRU, no supera la línea base, partición por episodio (+0.144 de AP) y filtros de Sobel | Modelo (2), evaluación (2) |
 | 6 | `Paso7_Asistencia_compartida` (Parte 11) | Partes 2 y 4: ROC-AUC 0.967 frente a 0.755 de la regla y muertes evitadas | Evaluación (2) |
 | 7 | `Paso10_Peligro_mas_partidas` (Parte 21) | Parte 5: la regla fijada antes decide y se mantiene la red del Paso 7 | Evaluación (2) |
-| 8 | [`juego/JUGAR.bat`](../juego) | Demostración en vivo con el micrófono | Exposición y programa (2) |
+| 8 | [`juego/JUGAR.bat`](../juego) (código en la Parte 24) | Demostración en vivo con el micrófono | Exposición y programa (2) |
 
 ## 3. Qué sale de cada paso
 

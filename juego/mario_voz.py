@@ -1,6 +1,6 @@
 """Mario por voz — Grupo 9 (Deep Learning, UPAO 2026-20).
 
-Escucha el micrófono, reconoce la orden con el modelo de voz del Paso 3 y pulsa los botones
+Escucha el micrófono, reconoce la orden con el modelo de voz del Paso 3f (el del Paso 3 con «fuego») y pulsa los botones
 en un emulador de NES (nes-py). La ROM es la copia propia de cada uno: se indica con --rom y
 nunca se sube al repositorio.
 

@@ -7,7 +7,7 @@ Una persona con movilidad reducida en las manos dice una orden en español
 
 **[Leer el informe final (PDF)](informe/Informe_Final_Grupo9.pdf)** · [Word](informe/Informe_Final_Grupo9.docx)
 
-**[Todo el código en un solo cuaderno ejecutado](cuadernos/Proyecto_completo_Grupo9.ipynb)** · [en Kaggle](https://www.kaggle.com/code/angheloap12/proyecto-completo-control-por-voz-nes-grupo-9)
+**[Todo el proyecto en un solo cuaderno ejecutado: los 22 cuadernos, la evidencia y el código del juego](cuadernos/Proyecto_completo_Grupo9.ipynb)** · [en Kaggle](https://www.kaggle.com/code/angheloap12/proyecto-completo-control-por-voz-nes-grupo-9)
 
 **[Guía del código: qué cuaderno abrir y en qué orden](cuadernos/README.md)** · [Cuadernos en Kaggle](https://www.kaggle.com/angheloap12/code)
 
@@ -19,7 +19,7 @@ Una persona con movilidad reducida en las manos dice una orden en español
 |---|---|
 | [`informe/`](informe) | El informe final en APA 7, en Word y PDF |
 | [`juego/`](juego) | La versión final del programa: se abre con `JUGAR.bat` |
-| [`cuadernos/`](cuadernos) | Los 22 cuadernos ejecutados, con la guía del orden en que se corrieron |
+| [`cuadernos/`](cuadernos) | Los 22 cuadernos ejecutados, el cuaderno único con todo y la guía del orden en que se corrieron |
 | [`modelos/`](modelos) | Los modelos ya entrenados |
 | [`resultados/`](resultados) | Las tablas y datos que produjo cada paso |
 | [`figuras/`](figuras) | Las gráficas de los cuadernos y del informe |
