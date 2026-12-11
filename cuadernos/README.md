@@ -1,5 +1,17 @@
 # Guía del código
 
+## Todo en un solo archivo
+
+**[`Proyecto_completo_Grupo9.ipynb`](Proyecto_completo_Grupo9.ipynb)** reúne los 22 cuadernos en el orden de esta guía,
+con su código, sus celdas de texto y sus salidas ·
+[ver en Kaggle](https://www.kaggle.com/code/angheloap12/proyecto-completo-control-por-voz-nes-grupo-9)
+
+- No se volvió a ejecutar: cada salida es la de la ejecución original, en Kaggle o en la laptop.
+- Cada parte empieza con una línea que dice de qué archivo viene y dónde se ejecutó.
+- Se arma con `python herramientas/unir_cuadernos.py`, que copia las celdas sin cambiarlas.
+
+## Los cuadernos por separado
+
 Los 22 cuadernos están ejecutados: se leen el código, el texto y las salidas sin volver a correrlos.
 GitHub los ordena por nombre (`Paso10` aparece antes que `Paso5`); el orden correcto es el de esta guía.
 

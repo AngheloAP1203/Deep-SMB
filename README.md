@@ -7,6 +7,8 @@ Una persona con movilidad reducida en las manos dice una orden en español
 
 **[Leer el informe final (PDF)](informe/Informe_Final_Grupo9.pdf)** · [Word](informe/Informe_Final_Grupo9.docx)
 
+**[Todo el código en un solo cuaderno ejecutado](cuadernos/Proyecto_completo_Grupo9.ipynb)** · [en Kaggle](https://www.kaggle.com/code/angheloap12/proyecto-completo-control-por-voz-nes-grupo-9)
+
 **[Guía del código: qué cuaderno abrir y en qué orden](cuadernos/README.md)** · [Cuadernos en Kaggle](https://www.kaggle.com/angheloap12/code)
 
 ![Pantalla de la versión final](figuras/version_final_pantalla.png)
