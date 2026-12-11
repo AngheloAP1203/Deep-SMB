@@ -3,11 +3,15 @@
 ## Todo en un solo archivo
 
 **[`Proyecto_completo_Grupo9.ipynb`](Proyecto_completo_Grupo9.ipynb)** reúne los 22 cuadernos en el orden de esta guía,
-con su código, sus celdas de texto y sus salidas ·
+con su código, sus celdas de texto y sus salidas, más el cuaderno de evidencia como Parte 23 ·
 [ver en Kaggle](https://www.kaggle.com/code/angheloap12/proyecto-completo-control-por-voz-nes-grupo-9)
 
 - No se volvió a ejecutar: cada salida es la de la ejecución original, en Kaggle o en la laptop.
-- Cada parte empieza con una línea que dice de qué archivo viene y dónde se ejecutó.
+- Cada parte empieza con una línea que dice de qué archivo viene y dónde se ejecutó, y un resumen breve
+  cuyas cifras salen de las salidas de esa misma parte.
+- La Parte 23, [`Evidencia_laptop`](5_evidencia/Evidencia_laptop.ipynb), recalcula sin entrenar las cifras que se
+  sacaron en la laptop fuera de los cuadernos: latencia jugando, parámetros por capa, rangos de las etiquetas del
+  Paso 8, clips del preentrenamiento y cada semilla de «fuego» en prueba.
 - Se arma con `python herramientas/unir_cuadernos.py`, que copia las celdas sin cambiarlas.
 
 ## Los cuadernos por separado
@@ -47,6 +51,7 @@ Para volver a correrlos: [`documentos/COMO_CORRER.md`](../documentos/COMO_CORRER
 | 20 | [`Paso9b_Entrenamiento_Kaggle`](4_redes_de_ayuda/Paso9b_Entrenamiento_Kaggle.ipynb) | Kaggle, GPU | Entrena las redes del Paso 9 | [abrir](https://www.kaggle.com/code/angheloap12/paso-9b-peligro-en-todos-los-niveles-grupo-9) |
 | 21 | [`Paso10_Peligro_mas_partidas`](4_redes_de_ayuda/Paso10_Peligro_mas_partidas.ipynb) | Laptop\* | Parte 1: datos. Parte 2: carga los pesos de Kaggle. Partes 3 a 5: exámenes y decisión | [abrir](https://www.kaggle.com/code/angheloap12/paso-10-examen-de-peligro-grupo-9) |
 | 22 | [`Paso10b_Entrenamiento_Kaggle`](4_redes_de_ayuda/Paso10b_Entrenamiento_Kaggle.ipynb) | Kaggle, GPU | Entrena las redes del Paso 10 | [abrir](https://www.kaggle.com/code/angheloap12/paso-10b-peligro-con-mas-partidas-grupo-9) |
+| 23 | [`Evidencia_laptop`](5_evidencia/Evidencia_laptop.ipynb) | Laptop | Cifras calculadas en la laptop fuera de los cuadernos | — |
 
 - Los pasos 3f y 3g se hicieron después del Paso 8, pero se numeraron con el modelo de voz.
 - El Paso 9 genera los datos en la laptop, el 9b entrena con ellos en Kaggle y el 9 termina con los exámenes.
@@ -55,15 +60,15 @@ Para volver a correrlos: [`documentos/COMO_CORRER.md`](../documentos/COMO_CORRER
 
 ## 2. Ruta para exponer
 
-| Orden | Abrir | Qué mostrar | Criterio |
+| Orden | Abrir (parte del cuaderno único) | Qué mostrar | Criterio |
 |---|---|---|---|
-| 1 | `Paso1_Dataset_A` | Partes 2, 5, 6 y 8: botones decodificados, partición por nivel, limpieza con prueba de no fuga (`assert`), pesos por botón y normalización solo con entrenamiento | Tratamiento de los datos (8) |
-| 2 | `Paso2_Dataset_C_voz` | Partes 4, 6, 8 y 9: partición por hablante, limpieza, −20 dBFS, log-Mel, pesos por clase y muestreo por género | Tratamiento de los datos (8) |
-| 3 | `Paso3_Modelo_voz` | Partes 4 a 8: arquitectura, preentrenamiento, desde cero frente a FE y FT, umbral τ = 0.8 y prueba | Modelo (2), FE y FT (2), evaluación (2) |
-| 4 | `Paso3c_Voces_grupo` y `Paso3e_Control_MSWC` | Caída con voces reales (FR 0.056 → 0.305), ajuste LOSO y por qué se descartó el modelo ajustado | Evaluación (2), sesgo |
-| 5 | `Paso4_Modelo_juego` | Partes 5, 7, 8 y 9: LSTM frente a GRU, no supera la línea base, partición por episodio (+0.144 de AP) y filtros de Sobel | Modelo (2), evaluación (2) |
-| 6 | `Paso7_Asistencia_compartida` | Partes 2 y 4: ROC-AUC 0.967 frente a 0.755 de la regla y muertes evitadas | Evaluación (2) |
-| 7 | `Paso10_Peligro_mas_partidas` | Parte 5: la regla fijada antes decide y se mantiene la red del Paso 7 | Evaluación (2) |
+| 1 | `Paso1_Dataset_A` (Parte 1) | Partes 2, 5, 6 y 8: botones decodificados, partición por nivel, limpieza con prueba de no fuga (`assert`), pesos por botón y normalización solo con entrenamiento | Tratamiento de los datos (8) |
+| 2 | `Paso2_Dataset_C_voz` (Parte 2) | Partes 4, 6, 8 y 9: partición por hablante, limpieza, −20 dBFS, log-Mel, pesos por clase y muestreo por género | Tratamiento de los datos (8) |
+| 3 | `Paso3_Modelo_voz` (Parte 3) | Partes 4 a 8: arquitectura, preentrenamiento, desde cero frente a FE y FT, umbral τ = 0.8 y prueba | Modelo (2), FE y FT (2), evaluación (2) |
+| 4 | `Paso3c_Voces_grupo` y `Paso3e_Control_MSWC` (Partes 6 y 8) | Caída con voces reales (FR 0.056 → 0.305), ajuste LOSO y por qué se descartó el modelo ajustado | Evaluación (2), sesgo |
+| 5 | `Paso4_Modelo_juego` (Parte 5) | Partes 5, 7, 8 y 9: LSTM frente a GRU, no supera la línea base, partición por episodio (+0.144 de AP) y filtros de Sobel | Modelo (2), evaluación (2) |
+| 6 | `Paso7_Asistencia_compartida` (Parte 11) | Partes 2 y 4: ROC-AUC 0.967 frente a 0.755 de la regla y muertes evitadas | Evaluación (2) |
+| 7 | `Paso10_Peligro_mas_partidas` (Parte 21) | Parte 5: la regla fijada antes decide y se mantiene la red del Paso 7 | Evaluación (2) |
 | 8 | [`juego/JUGAR.bat`](../juego) | Demostración en vivo con el micrófono | Exposición y programa (2) |
 
 ## 3. Qué sale de cada paso
