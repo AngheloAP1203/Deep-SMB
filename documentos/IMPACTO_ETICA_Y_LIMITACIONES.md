@@ -96,13 +96,14 @@ grupo**, casi todas en el nivel 1-1. No sabemos si ayudan igual a quien juegue d
 |---|---|---|
 | Parámetros | 583,336 | 1,073,576 |
 | Tamaño en disco | 2.33 MB | 4.29 MB |
-| Entrenamiento | 497 s en GPU T4 de Kaggle, cuaderno completo (pre-entrenamiento 251 s) | 1,142.5 s en GPU T4, cuaderno completo |
+| Entrenamiento | 484.1 s en GPU T4 de Kaggle, cuaderno completo (pre-entrenamiento 251 s) | 1,129.3 s en GPU T4, cuaderno completo |
 | Latencia en CPU, 1 hilo | 7.1 ms por clip (Kaggle) · 5.6 ms (laptop) | 3.8 ms por ventana de 16 pasos · 1.3 ms paso a paso |
 | Hardware para usarlo | Laptop sin GPU | Laptop sin GPU |
 
-- **Energía de entrenamiento.** Sumando los cuadernos con GPU (497 + 1,142.5 + 41 s del Paso 3e ≈ 28
-  minutos) y tomando el consumo máximo de una T4 (70 W), el entrenamiento cuesta como mucho unos
-  33 Wh, menos que cargar una laptop una vez. Es una cota superior, no una medición.
+- **Energía de entrenamiento.** Según el tiempo que Kaggle guardó en cada cuaderno, los seis que usaron la GPU T4
+  (Pasos 3, 3f, 4, 8b, 9b y 10b) suman 85.3 minutos. Con el consumo máximo de una T4 (70 W), el entrenamiento
+  cuesta como mucho 99.6 Wh. Es una cota superior, no una medición (Parte 23 del cuaderno único). El Paso 3e
+  también usó la GPU, pero su archivo no guardó el tiempo.
 - **No repetir trabajo.** Los datasets procesados se publicaron como Output en Kaggle
   (`smb-dataset-a-grupo9`, `smb-dataset-c-grupo9`) para que los cuadernos de los modelos no vuelvan a
   procesar 737,134 fotogramas ni a descargar el MSWC.

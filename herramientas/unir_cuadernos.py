@@ -157,7 +157,8 @@ RESUMEN = {
  'Recalculamos, sin entrenar nada, las cifras que se habían sacado en la laptop fuera de los cuadernos. Jugando, la '
  'orden llega al botón con una mediana de 28 ms en 744 órdenes. También están los parámetros por capa (197,632 en la '
  'LSTM), los rangos de las etiquetas del Paso 8 (hasta 64,581 px), los 32,304 clips del pre-entrenamiento y el '
- 'resultado de cada semilla del Paso 3f en prueba.',
+ 'resultado de cada semilla del Paso 3f en prueba. También lee el tiempo que Kaggle guardó en cada cuaderno: los seis '
+ 'que usaron la GPU T4 suman 85.3 minutos, como mucho 99.6 Wh.',
 '6_codigo_del_juego/Codigo_del_juego.ipynb':
  'Mostramos entero el programa que usa las redes: el juego por voz (juego/mario_voz.py), los módulos de intención, '
  'salto y peligro que también importan los cuadernos de los Pasos 5 a 10, y las herramientas con que el grupo grabó '

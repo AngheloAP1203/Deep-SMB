@@ -12,7 +12,7 @@ y el código del juego como Parte 24 ·
   cuyas cifras salen de las salidas de esa misma parte.
 - La Parte 23, [`Evidencia_laptop`](5_evidencia/Evidencia_laptop.ipynb), recalcula sin entrenar las cifras que se
   sacaron en la laptop fuera de los cuadernos: latencia jugando, parámetros por capa, rangos de las etiquetas del
-  Paso 8, clips del preentrenamiento y cada semilla de «fuego» en prueba.
+  Paso 8, clips del preentrenamiento, cada semilla de «fuego» en prueba y el tiempo de cada cuaderno en Kaggle.
 - La Parte 24, [`Codigo_del_juego`](6_codigo_del_juego/Codigo_del_juego.ipynb), muestra entero el código del juego
   (`juego/`) y de las herramientas de grabación, y comprueba que el juego carga sus cuatro redes con los pesos guardados.
 - Se arma con `python herramientas/unir_cuadernos.py`, que copia las celdas sin cambiarlas.
