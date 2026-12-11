@@ -7,6 +7,8 @@ Una persona con movilidad reducida en las manos dice una orden en español
 
 **[Leer el informe final (PDF)](informe/Informe_Final_Grupo9.pdf)** · [Word](informe/Informe_Final_Grupo9.docx)
 
+**[Guía del código: qué cuaderno abrir y en qué orden](cuadernos/README.md)** · [Cuadernos en Kaggle](https://www.kaggle.com/angheloap12/code)
+
 ![Pantalla de la versión final](figuras/version_final_pantalla.png)
 
 ## Qué hay en cada carpeta
@@ -15,7 +17,7 @@ Una persona con movilidad reducida en las manos dice una orden en español
 |---|---|
 | [`informe/`](informe) | El informe final en APA 7, en Word y PDF |
 | [`juego/`](juego) | La versión final del programa: se abre con `JUGAR.bat` |
-| [`cuadernos/`](cuadernos) | Los cuadernos ejecutados, por tema: datos, modelo de voz, modelo de juego y redes de ayuda |
+| [`cuadernos/`](cuadernos) | Los 22 cuadernos ejecutados, con la guía del orden en que se corrieron |
 | [`modelos/`](modelos) | Los modelos ya entrenados |
 | [`resultados/`](resultados) | Las tablas y datos que produjo cada paso |
 | [`figuras/`](figuras) | Las gráficas de los cuadernos y del informe |

@@ -1,46 +1,69 @@
-# Cuadernos
+# Guía del código
 
-Todos están subidos ya ejecutados: se leen las tablas y figuras sin volver a correrlos. Para correrlos, ver
-[`COMO_CORRER.md`](../documentos/COMO_CORRER.md).
+Los 22 cuadernos están ejecutados: se leen el código, el texto y las salidas sin volver a correrlos.
+GitHub los ordena por nombre (`Paso10` aparece antes que `Paso5`); el orden correcto es el de esta guía.
 
-## 1. Datos
+- **Kaggle:** los que se entrenaron con GPU o con los datasets públicos. En Kaggle está la versión que se ejecutó.
+- **Laptop:** los que necesitan la ROM o las grabaciones del grupo, que no se publican.
+  Los marcados con **Laptop\*** tienen en Kaggle una copia para leer, con las mismas salidas.
 
-| Cuaderno | Qué hace |
-|---|---|
-| [`Paso1_Dataset_A.ipynb`](1_datos/Paso1_Dataset_A.ipynb) | Construcción del Dataset A (secuencias de juego) a partir de smbdataset |
-| [`Paso2_Dataset_C_voz.ipynb`](1_datos/Paso2_Dataset_C_voz.ipynb) | Construcción del Dataset C (órdenes de voz) a partir del MSWC español y del ruido de MUSAN |
+Para volver a correrlos: [`documentos/COMO_CORRER.md`](../documentos/COMO_CORRER.md).
 
-## 2. Modelo de voz
+## 1. Orden en que se ejecutaron
 
-| Cuaderno | Qué hace |
-|---|---|
-| [`Paso3_Modelo_voz.ipynb`](2_modelo_voz/Paso3_Modelo_voz.ipynb) | Modelo de voz: pre-entrenamiento con 100 palabras del MSWC y comparación de desde cero, feature extraction y fine-tuning en las órdenes |
-| [`Paso3b_Voz_propia.ipynb`](2_modelo_voz/Paso3b_Voz_propia.ipynb) | Prueba del modelo de voz con grabaciones propias hechas con el micrófono de la laptop (se ejecuta en local; las grabaciones no se publican) |
-| [`Paso3c_Voces_grupo.ipynb`](2_modelo_voz/Paso3c_Voces_grupo.ipynb) | El modelo de voz con cinco personas del grupo (por persona y por género) y ajuste fino *leave-one-speaker-out* (se ejecuta en local; las grabaciones no se publican) |
-| [`Paso3d_Modelo_voz_grupo.ipynb`](2_modelo_voz/Paso3d_Modelo_voz_grupo.ipynb) | El modelo de voz ajustado con las cinco personas del grupo (se ejecuta en local; el modelo resultante no se publica porque se entrenó con voces) |
-| [`Paso3e_Control_MSWC.ipynb`](2_modelo_voz/Paso3e_Control_MSWC.ipynb) | Compara en el MSWC el modelo del Paso 3 con el del Paso 3d y decide cuál usa la versión final: el del Paso 3, porque el ajustado da más falsas alarmas (se ejecuta en Kaggle) |
-| [`Paso3f_Orden_fuego.ipynb`](2_modelo_voz/Paso3f_Orden_fuego.ipynb) | Una orden nueva, «fuego», para lanzar bolas de fuego: transferencia de aprendizaje con 160 clips del MSWC y palabras parecidas como contraejemplo, en tres formas (feature extraction y dos fine-tuning) y con tres semillas. Gana el fine-tuning desde el pre-entrenamiento: en test reconoce 17 de 18 «fuego» sin empeorar las otras órdenes (se ejecuta en Kaggle con GPU, 10 minutos) |
-| [`Paso3g_Fuego_voces_grupo.ipynb`](2_modelo_voz/Paso3g_Fuego_voces_grupo.ipynb) | «fuego» con cuatro personas del grupo: por qué fallaba en la versión final y dos arreglos. Bajar el umbral de 0.9 a 0.8 sube los aciertos de 57 % a 73 %; el fine-tuning con las voces del grupo, medido *leave-one-speaker-out*, empeora y se descarta (se ejecuta en local; las grabaciones no se publican) |
+| N.º | Cuaderno | Dónde | Qué hace | Kaggle |
+|---|---|---|---|---|
+| 1 | [`Paso1_Dataset_A`](1_datos/Paso1_Dataset_A.ipynb) | Kaggle, CPU | Conjunto A: decodifica los botones, 84 × 84, 15 Hz, limpieza y partición por nivel | [abrir](https://www.kaggle.com/code/angheloap12/paso-1-dataset-a-grupo-9) |
+| 2 | [`Paso2_Dataset_C_voz`](1_datos/Paso2_Dataset_C_voz.ipynb) | Kaggle, CPU | Conjunto C: limpieza, partición por hablante, −20 dBFS, log-Mel y balanceo | [abrir](https://www.kaggle.com/code/angheloap12/paso-2-dataset-c-grupo-9) |
+| 3 | [`Paso3_Modelo_voz`](2_modelo_voz/Paso3_Modelo_voz.ipynb) | Kaggle, GPU | CNN de voz: preentrenamiento, desde cero, FE y FT; umbral τ; prueba | [abrir](https://www.kaggle.com/code/angheloap12/paso-3-modelo-de-voz-grupo-9) |
+| 4 | [`Paso3b_Voz_propia`](2_modelo_voz/Paso3b_Voz_propia.ipynb) | Laptop\* | Primera prueba con una voz propia | [abrir](https://www.kaggle.com/code/angheloap12/paso-3b-voz-propia-grupo-9) |
+| 5 | [`Paso4_Modelo_juego`](3_modelo_juego/Paso4_Modelo_juego.ipynb) | Kaggle, GPU | CNN + LSTM frente a GRU, sin memoria y «repetir el último botón» | [abrir](https://www.kaggle.com/code/angheloap12/paso-4-modelo-de-juego-grupo-9) |
+| 6 | [`Paso3c_Voces_grupo`](2_modelo_voz/Paso3c_Voces_grupo.ipynb) | Laptop\* | El modelo con cinco voces del grupo y ajuste LOSO | [abrir](https://www.kaggle.com/code/angheloap12/paso-3c-voces-del-grupo-grupo-9) |
+| 7 | [`Paso3d_Modelo_voz_grupo`](2_modelo_voz/Paso3d_Modelo_voz_grupo.ipynb) | Laptop\* | Ajuste con las cinco voces (el modelo no se publica) | [abrir](https://www.kaggle.com/code/angheloap12/paso-3d-modelo-con-voces-del-grupo-grupo-9) |
+| 8 | [`Paso3e_Control_MSWC`](2_modelo_voz/Paso3e_Control_MSWC.ipynb) | Kaggle, GPU | Decide: se conserva el modelo del Paso 3 | [abrir](https://www.kaggle.com/code/angheloap12/paso-3e-control-mswc-grupo-9) |
+| 9 | [`Paso5_Modelo_intencion`](4_redes_de_ayuda/Paso5_Modelo_intencion.ipynb) | Laptop | MLP de intención: adelanta «arriba» unos 92 ms | — |
+| 10 | [`Paso6_Salto_inteligente`](4_redes_de_ayuda/Paso6_Salto_inteligente.ipynb) | Laptop | CNN de salto (viene apagada) | — |
+| 11 | [`Paso7_Asistencia_compartida`](4_redes_de_ayuda/Paso7_Asistencia_compartida.ipynb) | Laptop | CNN de peligro: la que usa la versión final | — |
+| 12 | [`Paso8a_Datos_niveles`](4_redes_de_ayuda/Paso8a_Datos_niveles.ipynb) | Laptop | Datos de 30 niveles con un explorador automático | — |
+| 13 | [`Paso8b_Preentrenamiento_Kaggle`](4_redes_de_ayuda/Paso8b_Preentrenamiento_Kaggle.ipynb) | Kaggle, GPU | Experimento 1: preentrenamiento y ajuste fino | [abrir](https://www.kaggle.com/code/angheloap12/paso-8b-preentrenamiento-32-niveles-grupo-9) |
+| 14 | [`Paso8b2_Regularizacion_Kaggle`](4_redes_de_ayuda/Paso8b2_Regularizacion_Kaggle.ipynb) | Kaggle, CPU | Experimento 2: regularización | [abrir](https://www.kaggle.com/code/angheloap12/paso-8b2-regularizacion-grupo-9) |
+| 15 | [`Paso8b3_Salto_limpio_Kaggle`](4_redes_de_ayuda/Paso8b3_Salto_limpio_Kaggle.ipynb) | Kaggle, CPU | Experimento 3: sin las 636 etiquetas dañadas | [abrir](https://www.kaggle.com/code/angheloap12/paso-8b3-salto-limpio-grupo-9) |
+| 16 | [`Paso8c_Prueba_emulador`](4_redes_de_ayuda/Paso8c_Prueba_emulador.ipynb) | Laptop | Muertes reales repetidas con las redes nuevas | — |
+| 17 | [`Paso3f_Orden_fuego`](2_modelo_voz/Paso3f_Orden_fuego.ipynb) | Kaggle, GPU | Orden «fuego» con transferencia de aprendizaje | [abrir](https://www.kaggle.com/code/angheloap12/paso-3f-orden-fuego-grupo-9) |
+| 18 | [`Paso3g_Fuego_voces_grupo`](2_modelo_voz/Paso3g_Fuego_voces_grupo.ipynb) | Laptop | «Fuego» con las voces del grupo: τ de 0.9 a 0.8 | — |
+| 19 | [`Paso9_Peligro_horizonte`](4_redes_de_ayuda/Paso9_Peligro_horizonte.ipynb) | Laptop\* | Parte 1: datos. Parte 2: carga los pesos de Kaggle. Partes 3 a 5: exámenes y decisión | [abrir](https://www.kaggle.com/code/angheloap12/paso-9-examen-de-peligro-grupo-9) |
+| 20 | [`Paso9b_Entrenamiento_Kaggle`](4_redes_de_ayuda/Paso9b_Entrenamiento_Kaggle.ipynb) | Kaggle, GPU | Entrena las redes del Paso 9 | [abrir](https://www.kaggle.com/code/angheloap12/paso-9b-peligro-en-todos-los-niveles-grupo-9) |
+| 21 | [`Paso10_Peligro_mas_partidas`](4_redes_de_ayuda/Paso10_Peligro_mas_partidas.ipynb) | Laptop\* | Parte 1: datos. Parte 2: carga los pesos de Kaggle. Partes 3 a 5: exámenes y decisión | [abrir](https://www.kaggle.com/code/angheloap12/paso-10-examen-de-peligro-grupo-9) |
+| 22 | [`Paso10b_Entrenamiento_Kaggle`](4_redes_de_ayuda/Paso10b_Entrenamiento_Kaggle.ipynb) | Kaggle, GPU | Entrena las redes del Paso 10 | [abrir](https://www.kaggle.com/code/angheloap12/paso-10b-peligro-con-mas-partidas-grupo-9) |
 
-## 3. Modelo de juego
+- Los pasos 3f y 3g se hicieron después del Paso 8, pero se numeraron con el modelo de voz.
+- El Paso 9 genera los datos en la laptop, el 9b entrena con ellos en Kaggle y el 9 termina con los exámenes.
+  Lo mismo pasa con el 10 y el 10b.
+- Los cuadernos de la laptop empiezan con dos líneas que los ubican en la raíz del repositorio. En Kaggle no están.
 
-| Cuaderno | Qué hace |
-|---|---|
-| [`Paso4_Modelo_juego.ipynb`](3_modelo_juego/Paso4_Modelo_juego.ipynb) | Modelo de juego: CNN + memoria (GRU, LSTM o ninguna; en validación ganó la LSTM) que predice los botones del paso siguiente, comparado con «repetir el último botón» |
+## 2. Ruta para exponer
 
-## 4. Redes de ayuda
+| Orden | Abrir | Qué mostrar | Criterio |
+|---|---|---|---|
+| 1 | `Paso1_Dataset_A` | Partes 2, 5, 6 y 8: botones decodificados, partición por nivel, limpieza con prueba de no fuga (`assert`), pesos por botón y normalización solo con entrenamiento | Tratamiento de los datos (8) |
+| 2 | `Paso2_Dataset_C_voz` | Partes 4, 6, 8 y 9: partición por hablante, limpieza, −20 dBFS, log-Mel, pesos por clase y muestreo por género | Tratamiento de los datos (8) |
+| 3 | `Paso3_Modelo_voz` | Partes 4 a 8: arquitectura, preentrenamiento, desde cero frente a FE y FT, umbral τ = 0.8 y prueba | Modelo (2), FE y FT (2), evaluación (2) |
+| 4 | `Paso3c_Voces_grupo` y `Paso3e_Control_MSWC` | Caída con voces reales (FR 0.056 → 0.305), ajuste LOSO y por qué se descartó el modelo ajustado | Evaluación (2), sesgo |
+| 5 | `Paso4_Modelo_juego` | Partes 5, 7, 8 y 9: LSTM frente a GRU, no supera la línea base, partición por episodio (+0.144 de AP) y filtros de Sobel | Modelo (2), evaluación (2) |
+| 6 | `Paso7_Asistencia_compartida` | Partes 2 y 4: ROC-AUC 0.967 frente a 0.755 de la regla y muertes evitadas | Evaluación (2) |
+| 7 | `Paso10_Peligro_mas_partidas` | Parte 5: la regla fijada antes decide y se mantiene la red del Paso 7 | Evaluación (2) |
+| 8 | [`juego/JUGAR.bat`](../juego) | Demostración en vivo con el micrófono | Exposición y programa (2) |
 
-| Cuaderno | Qué hace |
-|---|---|
-| [`Paso5_Modelo_intencion.ipynb`](4_redes_de_ayuda/Paso5_Modelo_intencion.ipynb) | Modelo de intención: una MLP que, mirando el juego (enemigos, huecos, muros), estima si el jugador va a decir «arriba» en 0.5 s, entrenada con nuestras partidas de la versión final. Su fusión con el modelo de voz hace que «arriba» llegue unos 90 ms antes (se ejecuta en local: necesita la ROM, los registros de la versión final y las voces del grupo) |
-| [`Paso6_Salto_inteligente.ipynb`](4_redes_de_ayuda/Paso6_Salto_inteligente.ipynb) | Salto inteligente: una CNN mira el nivel alrededor de Mario y elige cuánto saltar y avanzar cuando el jugador dice «arriba». Las etiquetas salen de probar 20 saltos en el emulador desde momentos de nuestras partidas. Con partidas no vistas, Mario sigue vivo en el 81.3 % frente al 72.0 % del salto fijo; donde el jugador de verdad dijo «arriba», 83.4 % frente a 81.5 %. En la versión final viene apagado (se ejecuta en local; el dataset generado está en `resultados/paso6/` y con él se puede volver a entrenar sin la ROM) |
-| [`Paso7_Asistencia_compartida.ipynb`](4_redes_de_ayuda/Paso7_Asistencia_compartida.ipynb) | Asistencia compartida: una CNN de peligro estima, para 4 maneras de seguir, si Mario sigue vivo en 1.2 s, y la versión final salta o frena sola en el último momento seguro. Predice el peligro con ROC-AUC 0.967 (regla a mano 0.755). Repitiendo en el emulador las 39 muertes de nuestras partidas, Mario pasa vivo 24 (el registro no anotaba todas las caídas a un hueco; el Paso 9 repite la prueba con 113 muertes, huecos incluidos); a cambio, actúa unas 9 veces por minuto (se ejecuta en local; el dataset generado está en `resultados/paso7/`) |
-| [`Paso8a_Datos_niveles.ipynb`](4_redes_de_ayuda/Paso8a_Datos_niveles.ipynb) | Datos de todo el juego: un explorador automático recorre 30 de los 32 niveles en el emulador moviéndose como se juega por voz y prueba, en 4682 estados, los 20 saltos y las 4 reacciones de peligro. También agrega la partida del 9 de diciembre a los datos reales. Encontró la bandera en 8 niveles (se ejecuta en local, 68 minutos; necesita la ROM) |
-| [`Paso8b2_Regularizacion_Kaggle.ipynb`](4_redes_de_ayuda/Paso8b2_Regularizacion_Kaggle.ipynb) | Experimento 2 (Kaggle, CPU): batch normalization, dropout, parada temprana y entrenamiento conjunto. La red solo generada sube a ROC-AUC 0.713 en partidas reales y 0.784 en niveles nuevos, pero la red de peligro del Paso 7 sigue siendo la mejor (0.962). Las curvas revelaron etiquetas de avance corruptas en los castillos con laberinto |
-| [`Paso8b3_Salto_limpio_Kaggle.ipynb`](4_redes_de_ayuda/Paso8b3_Salto_limpio_Kaggle.ipynb) | Experimento 3 (Kaggle, CPU): el salto con esas 636 etiquetas fuera de la pérdida (pérdida enmascarada). Con datos limpios se ve sobreajuste desde la época 3-4. Al decir «arriba», la mejor red sobrevive 84.5 % frente a 82.6 % de la versión final, una diferencia dentro de la variación entre partidas |
-| [`Paso8b_Preentrenamiento_Kaggle.ipynb`](4_redes_de_ayuda/Paso8b_Preentrenamiento_Kaggle.ipynb) | Experimento 1 (Kaggle, GPU): preentrenar con los niveles generados y ajustar con partidas reales (feature extraction y fine-tuning). Particiones por nivel y por partida, sin fuga. No mejora: la red sobreajusta a los niveles que ve y, sola, tiene ROC-AUC 0.429 en nuestras partidas |
-| [`Paso8c_Prueba_emulador.ipynb`](4_redes_de_ayuda/Paso8c_Prueba_emulador.ipynb) | Las 41 muertes reales repetidas en el emulador con cada red de peligro (la del Paso 7 salva 25 y 24) y la escalera del final de 1-1: la red de salto sube a la torre (82 px) donde el salto vertical de la versión final no avanza (se ejecuta en local) |
-| [`Paso9_Peligro_horizonte.ipynb`](4_redes_de_ayuda/Paso9_Peligro_horizonte.ipynb) | ¿Sirve entrenar la red de peligro con todos los niveles? Compara cuatro redes en 113 muertes de nuestras partidas y 196 de niveles no vistos, repetidas en el emulador. Las nuevas predicen mejor el peligro pero salvan menos (la mejor, 45.1 % contra 51.6 % de la del Paso 7), así que la versión final no cambia (se ejecuta en local; necesita la ROM y los pesos que deja `Paso9b` en Kaggle) |
-| [`Paso9b_Entrenamiento_Kaggle.ipynb`](4_redes_de_ayuda/Paso9b_Entrenamiento_Kaggle.ipynb) | Entrena la red de peligro con nuestras partidas y con 30 niveles del juego: 154 redes para probar siempre con partidas o niveles no vistos, en 17 minutos de GPU. Con los niveles, el ROC-AUC de «seguir» sube de 0.703 a 0.823 en niveles no vistos y de 0.932 a 0.975 en nuestras partidas (se ejecuta en Kaggle) |
-| [`Paso10_Peligro_mas_partidas.ipynb`](4_redes_de_ayuda/Paso10_Peligro_mas_partidas.ipynb) | Vuelve a la etiqueta del Paso 7 y prueba por separado más partidas, los niveles del juego y más regularización, en 142 muertes nuestras y 196 de niveles no vistos. La mejor red (F) empata con la de la versión final (43.9 % contra 42.3 % y 15.0 % contra 13.3 %, asistencia alta) y actúa menos de la mitad de veces, pero no cumple la regla fijada antes, así que la versión final no cambia (se ejecuta en local; necesita la ROM y los pesos de `Paso10b`) |
-| [`Paso10b_Entrenamiento_Kaggle.ipynb`](4_redes_de_ayuda/Paso10b_Entrenamiento_Kaggle.ipynb) | Entrena las 181 redes del Paso 10 en Kaggle con GPU, en unos 24 minutos. En niveles no vistos, el ROC-AUC de «seguir» sube de 0.703 a 0.804 con los niveles del juego (se ejecuta en Kaggle) |
+## 3. Qué sale de cada paso
+
+| Paso | Deja | Lo usa |
+|---|---|---|
+| 1 | Dataset A en Kaggle (`smb-dataset-a-grupo9`) | Paso 4 |
+| 2 | Dataset C en Kaggle (`smb-dataset-c-grupo9`) | Pasos 3, 3e y 3f |
+| 3 | `modelos/voz/modelo_voz.pt` y `cuerpo_preentrenado.pt` | Pasos 3b a 3g |
+| 3f | `modelos/voz/modelo_voz_fuego.pt` | Versión final |
+| 4 | `modelos/juego/modelo_juego.pt` | Solo evaluación |
+| 5 | `modelos/intencion/modelo_intencion.pt` | Versión final |
+| 6 y 8b3 | `modelos/salto/modelo_salto.pt` y `modelo_salto_paso8.pt` | Versión final (apagado) |
+| 7 | `modelos/asistencia/modelo_peligro.pt` | Versión final |
+| 8 a 10 | Tablas en `resultados/` | Decisión: se mantiene la red del Paso 7 |
