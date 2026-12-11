@@ -1,7 +1,8 @@
 # Mario por voz
 
-El programa escucha el micrófono, reconoce la orden con el modelo de voz del Paso 3
-(`modelos/voz/modelo_voz.pt`) y pulsa los botones en un emulador de NES (nes-py).
+El programa escucha el micrófono, reconoce la orden con el modelo de voz del Paso 3f
+(`modelos/voz/modelo_voz_fuego.pt`: las seis órdenes del Paso 3 más «fuego») y pulsa los botones en un
+emulador de NES (nes-py).
 
 ## Cómo abrirla
 
@@ -30,7 +31,7 @@ python juego/mario_voz.py --rom "ruta/a/tu/rom.nes" --mic 1
 | derecha | da un paso corto a la derecha (0.4 s); si la repites, sigue caminando | → |
 | izquierda | igual, hacia la izquierda | ← |
 | arriba | salta. Con «Salto inteligente» (viene apagado; se prende en el menú) la red del Paso 6 elige cuánto mantener A y cuánto avanzar en el aire. Sin él: A pulsado 0.5 s; si Mario venía caminando sigue avanzando 0.75 s, y si estaba quieto salta en vertical (para no pasarse de una orilla: primero «derecha» y luego «arriba») | A (+ →) |
-| alto | se detiene: pulsa 0.1 s la dirección contraria para no patinar (con la ROM, el patinazo baja de 59 a 32 px) | suelta → y ←; contraria 0.1 s |
+| alto | se detiene: pulsa 0.1 s la dirección contraria para no patinar | suelta → y ←; contraria 0.1 s |
 | fuego | con la flor, lanza una bola de fuego; sin la flor no hace nada. La red la aprendió en `Paso3f_Orden_fuego.ipynb`. En el menú prende o apaga la flor | B, 0.1 s |
 | espera | pausa el juego y abre el menú de la pausa | ninguno: el emulador deja de avanzar |
 | sigue | jugando: camina sin parar en la última dirección hasta «alto». En pausa: reanuda | → o ← |
@@ -38,23 +39,14 @@ python juego/mario_voz.py --rom "ruta/a/tu/rom.nes" --mic 1
 B (correr) está apagado de entrada y se prende en el menú de la pausa, o al abrir con `--correr`.
 Al principio lo dejamos siempre pulsado para que Mario fuera más rápido, pero al probar el juego
 corría demasiado para controlarlo con la voz, que tarda unos cientos de milisegundos en llegar.
-Medido con la ROM:
-
-| | Sin B (camina) | Con B (corre) |
-|---|---|---|
-| Una sola «derecha» (24 cuadros) | 21 px | 39 px |
-| Velocidad caminando 1.5 s | 69 px/s | 111 px/s |
-| Altura del salto desde quieto | 4.1 bloques | 4.1 bloques |
-| Altura del salto en marcha | 4.4 bloques | 5.2 bloques |
-
-Los tubos más altos del mundo 1-1 tienen 4 bloques, así que caminando se pueden saltar igual.
+Caminando, Mario igual salta los tubos del mundo 1-1.
 
 Caminar: cada «derecha» que llega a menos de 2.5 s de la anterior suma 1.5 s más de camino, así que
 «derecha, derecha, derecha» mantiene a Mario avanzando. «alto» lo frena en cualquier momento.
 
 ## Todo por voz
 
-El juego se puede usar entera sin manos, porque está pensada para personas que no pueden usar un
+El juego se puede usar entero sin manos, porque está pensado para personas que no pueden usar un
 control ni un teclado. Para empezar basta decir cualquier orden en la pantalla de título. Al decir
 «espera», el juego se pausa y aparece un menú. **Cada opción muestra la palabra que la cambia**: se lee, se dice
 y listo. Son las mismas órdenes del juego, así que no hubo que reentrenar nada:
@@ -79,7 +71,7 @@ no logró usarlo: había que recorrer varias filas con la voz y no quedaba claro
 una sola palabra.
 
 Cambiar de micrófono tiene un riesgo: si el nuevo no oye a la persona, ya no podría volver
-por voz. Por eso, si en 10 s no llega ninguna orden por el micrófono nuevo, el juego vuelve sola al de
+por voz. Por eso, si en 10 s no llega ninguna orden por el micrófono nuevo, el juego vuelve solo al de
 antes.
 
 Jugar por voz es más lento que con un control: entre decir la orden y que Mario la haga pasan unos
@@ -94,13 +86,14 @@ hace falta para jugar.
 ## La orden «fuego»
 
 La red con «fuego» es `modelos/voz/modelo_voz_fuego.pt` (si falta, el juego usa la del Paso 3, sin esa orden). En el test
-del MSWC reconoce 17 de 18 «fuego», pero toma por «fuego» 8 de 82 palabras parecidas («juego», «luego»). El umbral es
-0.8 para todas las órdenes. Simulando el juego con 390 grabaciones de órdenes del grupo,
-las seis de siempre aciertan 83 %, frente a 85 % con la red del Paso 3: se pierde un poco a cambio de la orden nueva.
+del MSWC reconoce 17 de 18 «fuego», pero toma por «fuego» el 9.6 % de las palabras parecidas («juego», «luego»)
+(`Paso3f_Orden_fuego.ipynb`). El umbral es 0.8 para todas las órdenes. Con las grabaciones del grupo, las seis órdenes
+de siempre aciertan el 85.0 %, frente al 87.5 % con la red del Paso 3 (`Paso3g_Fuego_voces_grupo.ipynb`): se pierde un poco a
+cambio de la orden nueva.
 Para volver a la anterior: `--modelo modelos/voz/modelo_voz.pt` (desde la carpeta del proyecto).
 
-Con cuatro personas del grupo, el juego simulada reconoce 72 de 98 «fuego» (73 %), y casi la mitad se pierde cuando se
-dice bajito. También dispara con «juego» 10 de 19 veces (`Paso3g_Fuego_voces_grupo.ipynb`).
+Con las grabaciones de cuatro personas del grupo y la misma regla del juego, reconoce 72 de 98 «fuego» (73 %), y casi la
+mitad se pierde cuando se dice bajito. También dispara con «juego» 10 de 19 veces (`Paso3g_Fuego_voces_grupo.ipynb`).
 
 **Flor en cualquier momento.** Al decir «espera» y luego «fuego» se prende «Mario siempre con la flor de fuego» (viene
 apagada). Mario la recibe en el suelo y, si un enemigo lo golpea, la recupera cuando deja de parpadear. También con la
@@ -115,20 +108,12 @@ en la columna `flor` del registro, para no mezclarlas con las otras al comparar.
 - Cuando una orden se ejecuta, el audio hasta 0.2 s después se pone en cero en las ventanas
   siguientes. La palabra ya usada sigue casi un segundo dentro de la ventana, y sin este corte tapa a
   la que viene detrás. Una orden distinta puede llegar enseguida; la misma orden espera 0.3 s.
-- Por qué el corte: en una partida murió tres veces contra los goombas diciendo «alto» y en seguida
-  «arriba»: el salto llegaba 0.5 a 0.6 s después del alto, que era el bloqueo de 0.5 s que teníamos
-  para todas las órdenes. Simulamos 180 pares de órdenes seguidas con las grabaciones del grupo y
-  pausas de 0.15 a 0.8 s. Con la misma orden dos veces y una pausa de 0.15 a 0.3 s, la segunda pasó
-  de 5 de 15 a 8 o 9 de 15. Con una orden distinta y 0.15 s de pausa, la segunda llega en una mediana
-  de 565 ms desde que se empieza a decir (antes 640 ms). Con órdenes sueltas da lo mismo que antes:
-  126 de 150 y 7 disparos de 60 en palabras ajenas. Esos ~0.5 s que quedan son lo que el modelo
-  necesita oír de la palabra; para bajarlos habría que reentrenar con trozos de palabra.
-- Por qué 0.05 s (medido antes del corte, con un bloqueo de 0.5 s): simulamos el micrófono en vivo con 150 órdenes y 60 palabras ajenas o silencios
-  de las grabaciones del grupo. El 90 % de las órdenes disparaba hasta 310 ms después del final de la
-  palabra con 0.2 s y 1 s (118 de 150 reconocidas, 5 de 60 disparos en palabras ajenas o silencio);
-  176 ms con 0.1 s y 0.5 s (125 de 150, 6 de 60); y 125 ms con 0.05 s y 0.5 s (126 de 150, 7 de 60).
-  Se eligió 0.05 s: un disparo en falso más cada 60 palabras ajenas a cambio de unos 50 ms. Pedir una
-  sola ventana dispara antes, pero sube a 9 de 60 y no se usó.
+- Por qué el corte: en una partida Mario murió contra los goombas al decir «alto» y enseguida
+  «arriba»: antes había un bloqueo de 0.5 s para todas las órdenes y el salto llegaba tarde. Ahora
+  solo espera la misma orden repetida. Lo que todavía tarda una orden es lo que el modelo necesita
+  oír de la palabra; para bajarlo habría que reentrenar con trozos de palabra.
+- Por qué cada 0.05 s: cuanto más seguido se mira el audio, antes se confirma la orden después de
+  terminar la palabra.
 - Si el audio está por debajo de la puerta se toma como silencio sin pasar por el modelo. La puerta queda
   6 dB sobre el ruido de fondo de los últimos 10 s (entre −75 y −50 dBFS), así también funciona con
   micrófonos que llegan bajos. Igual conviene subir el volumen del micrófono en Windows
@@ -187,9 +172,7 @@ menú o al abrir con `--asistencia no|bajo|alto`.
 
 Al revisar una partida del 9 de diciembre aparecieron dos errores de programación, ya corregidos. El salto de la
 asistencia con Mario caminando no terminaba al caer sino 16 s después, o cuando llegaba otra orden, y mientras tanto
-no vigilaba. Y si A seguía pulsado de otro salto, el siguiente no se hacía. Repitiendo en el emulador 9 de las 10
-muertes de esa partida (en la otra no había un punto de partida válido), el código anterior muere en las 9 y el
-corregido pasa con vida 4, hasta 2 s después del momento de cada muerte.
+no vigilaba. Y si A seguía pulsado de otro salto, el siguiente no se hacía.
 
 ## Salto inteligente (Pasos 6 y 8)
 
@@ -228,9 +211,9 @@ Cada sesión guarda `juego/registros/latencias_<fecha>.csv` (no se sube) con una
 | `ms_disparo_a_boton` | desde que se decide hasta el cuadro del emulador que recibe el botón |
 | `ms_total` | la suma: desde el final de esa ventana hasta el botón |
 
-`ms_total` no incluye lo que la palabra tarda en entrar dos veces en la ventana: según dónde termine
-la palabra, eso puede sumar hasta unos 0.4 s más (dos saltos de 0.05 s, más lo que tarde el modelo en estar seguro). Para el informe hay que medirlo
-hablando de verdad.
+`ms_total` no incluye lo que la palabra tarda en entrar dos veces en la ventana (dos ventanas seguidas, más lo que
+tarde el modelo en estar seguro). Las cifras de las 11 partidas están en
+`cuadernos/5_evidencia/Evidencia_laptop.ipynb`, Parte 1.
 
 ## Registro de cada partida
 

@@ -129,7 +129,7 @@ RESUMEN = {
 '2_modelo_voz/Paso3f_Orden_fuego.ipynb':
  'Enseñamos la orden «fuego» por transferencia, ampliando la última capa de 8 a 9 salidas, y comparamos tres formas '
  'con tres semillas. Ganó el fine-tuning desde el pre-entrenamiento (F1 macro 0.927 en validación, media de las tres semillas). En test reconoce '
- '17 de 18 «fuego» y las clases de antes no empeoran (F1 0.953), aunque toma por «fuego» 8 de 82 palabras parecidas.',
+ '17 de 18 «fuego» y las clases de antes no empeoran (F1 0.953), aunque toma por «fuego» el 9.6 % de las palabras parecidas.',
 '2_modelo_voz/Paso3g_Fuego_voces_grupo.ipynb':
  'Probamos «fuego» con 98 clips de cuatro personas del grupo. Bajar su umbral de 0.9 a 0.8 sube los aciertos de 0.571 '
  'a 0.735 sin cambiar las otras órdenes ni las falsas alarmas. El fine-tuning con las voces del grupo empeoró «fuego» '
