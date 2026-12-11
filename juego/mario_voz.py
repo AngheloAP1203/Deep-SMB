@@ -719,7 +719,7 @@ class Pantalla:
             self.caja(self.juego, 'Prueba de voz · sin juego')
             j = self.juego
             self.texto('Las órdenes', (j.x + 40, j.y + 56), self.f_titulo)
-            self.texto('Di una palabra sola, natural, a unos 40 cm de la laptop.', (j.x + 40, j.y + 96), self.f_txt, TENUE)
+            self.texto('Di una palabra sola, natural, a unos 40 cm del micrófono.', (j.x + 40, j.y + 96), self.f_txt, TENUE)
             y = j.y + 136
             for o in [x for x in ['derecha', 'izquierda', 'arriba', 'alto', 'espera', 'sigue', 'fuego'] if x in clases]:
                 on = ultima is not None and ultima['orden'] == o and time.perf_counter() - ultima['t_aplicado'] < 2.5

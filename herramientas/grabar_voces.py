@@ -34,7 +34,7 @@ ORDENES = ['alto', 'derecha', 'izquierda', 'arriba', 'espera', 'sigue']
 
 # Cada ronda repite las 6 órdenes 5 veces, en orden al azar, en una forma de hablar.
 RONDAS = [
-    (1, 'Normal: tono de conversación, a unos 40 cm de la laptop.'),
+    (1, 'Normal: tono de conversación, a unos 40 cm del micrófono.'),
     (2, 'Rápido y corto, como si estuvieras jugando y Mario se cae.'),
     (3, 'Fuerte, con urgencia (sin gritar).'),
     (4, 'Bajito, casi en voz baja, pero que se entienda.'),

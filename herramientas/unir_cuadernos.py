@@ -24,27 +24,27 @@ CUADERNOS = [
     ('1_datos/Paso1_Dataset_A.ipynb', 'Kaggle, CPU', 'paso-1-dataset-a-grupo-9', 'Conjunto A: botones, 84 × 84, limpieza y partición por nivel'),
     ('1_datos/Paso2_Dataset_C_voz.ipynb', 'Kaggle, CPU', 'paso-2-dataset-c-grupo-9', 'Conjunto C: limpieza, partición por hablante y log-Mel'),
     ('2_modelo_voz/Paso3_Modelo_voz.ipynb', 'Kaggle, GPU', 'paso-3-modelo-de-voz-grupo-9', 'CNN de voz: desde cero, FE y FT; umbral y prueba'),
-    ('2_modelo_voz/Paso3b_Voz_propia.ipynb', 'laptop', 'paso-3b-voz-propia-grupo-9', 'Primera prueba con una voz propia'),
+    ('2_modelo_voz/Paso3b_Voz_propia.ipynb', 'máquina local', 'paso-3b-voz-propia-grupo-9', 'Primera prueba con una voz propia'),
     ('3_modelo_juego/Paso4_Modelo_juego.ipynb', 'Kaggle, GPU', 'paso-4-modelo-de-juego-grupo-9', 'CNN + LSTM frente a la línea base'),
-    ('2_modelo_voz/Paso3c_Voces_grupo.ipynb', 'laptop', 'paso-3c-voces-del-grupo-grupo-9', 'Cinco voces del grupo y ajuste LOSO'),
-    ('2_modelo_voz/Paso3d_Modelo_voz_grupo.ipynb', 'laptop', 'paso-3d-modelo-con-voces-del-grupo-grupo-9', 'Ajuste con las cinco voces'),
+    ('2_modelo_voz/Paso3c_Voces_grupo.ipynb', 'máquina local', 'paso-3c-voces-del-grupo-grupo-9', 'Cinco voces del grupo y ajuste LOSO'),
+    ('2_modelo_voz/Paso3d_Modelo_voz_grupo.ipynb', 'máquina local', 'paso-3d-modelo-con-voces-del-grupo-grupo-9', 'Ajuste con las cinco voces'),
     ('2_modelo_voz/Paso3e_Control_MSWC.ipynb', 'Kaggle, GPU', 'paso-3e-control-mswc-grupo-9', 'Decide conservar el modelo del Paso 3'),
-    ('4_redes_de_ayuda/Paso5_Modelo_intencion.ipynb', 'laptop', None, 'MLP de intención'),
-    ('4_redes_de_ayuda/Paso6_Salto_inteligente.ipynb', 'laptop', None, 'CNN de salto'),
-    ('4_redes_de_ayuda/Paso7_Asistencia_compartida.ipynb', 'laptop', None, 'CNN de peligro que usa la versión final'),
-    ('4_redes_de_ayuda/Paso8a_Datos_niveles.ipynb', 'laptop', None, 'Datos de 30 niveles con el emulador'),
+    ('4_redes_de_ayuda/Paso5_Modelo_intencion.ipynb', 'máquina local', None, 'MLP de intención'),
+    ('4_redes_de_ayuda/Paso6_Salto_inteligente.ipynb', 'máquina local', None, 'CNN de salto'),
+    ('4_redes_de_ayuda/Paso7_Asistencia_compartida.ipynb', 'máquina local', None, 'CNN de peligro que usa la versión final'),
+    ('4_redes_de_ayuda/Paso8a_Datos_niveles.ipynb', 'máquina local', None, 'Datos de 30 niveles con el emulador'),
     ('4_redes_de_ayuda/Paso8b_Preentrenamiento_Kaggle.ipynb', 'Kaggle, GPU', 'paso-8b-preentrenamiento-32-niveles-grupo-9', 'Experimento 1: preentrenamiento y FT'),
     ('4_redes_de_ayuda/Paso8b2_Regularizacion_Kaggle.ipynb', 'Kaggle, CPU', 'paso-8b2-regularizacion-grupo-9', 'Experimento 2: regularización'),
     ('4_redes_de_ayuda/Paso8b3_Salto_limpio_Kaggle.ipynb', 'Kaggle, CPU', 'paso-8b3-salto-limpio-grupo-9', 'Experimento 3: etiquetas corregidas'),
-    ('4_redes_de_ayuda/Paso8c_Prueba_emulador.ipynb', 'laptop', None, 'Muertes reales con las redes nuevas'),
+    ('4_redes_de_ayuda/Paso8c_Prueba_emulador.ipynb', 'máquina local', None, 'Muertes reales con las redes nuevas'),
     ('2_modelo_voz/Paso3f_Orden_fuego.ipynb', 'Kaggle, GPU', 'paso-3f-orden-fuego-grupo-9', 'Orden «fuego» con transferencia'),
-    ('2_modelo_voz/Paso3g_Fuego_voces_grupo.ipynb', 'laptop', None, '«Fuego» con las voces del grupo'),
-    ('4_redes_de_ayuda/Paso9_Peligro_horizonte.ipynb', 'laptop', 'paso-9-examen-de-peligro-grupo-9', 'Datos con etiqueta larga y exámenes'),
+    ('2_modelo_voz/Paso3g_Fuego_voces_grupo.ipynb', 'máquina local', None, '«Fuego» con las voces del grupo'),
+    ('4_redes_de_ayuda/Paso9_Peligro_horizonte.ipynb', 'máquina local', 'paso-9-examen-de-peligro-grupo-9', 'Datos con etiqueta larga y exámenes'),
     ('4_redes_de_ayuda/Paso9b_Entrenamiento_Kaggle.ipynb', 'Kaggle, GPU', 'paso-9b-peligro-en-todos-los-niveles-grupo-9', 'Entrena las redes del Paso 9'),
-    ('4_redes_de_ayuda/Paso10_Peligro_mas_partidas.ipynb', 'laptop', 'paso-10-examen-de-peligro-grupo-9', 'Más partidas, exámenes y decisión'),
+    ('4_redes_de_ayuda/Paso10_Peligro_mas_partidas.ipynb', 'máquina local', 'paso-10-examen-de-peligro-grupo-9', 'Más partidas, exámenes y decisión'),
     ('4_redes_de_ayuda/Paso10b_Entrenamiento_Kaggle.ipynb', 'Kaggle, GPU', 'paso-10b-peligro-con-mas-partidas-grupo-9', 'Entrena las redes del Paso 10'),
-    ('5_evidencia/Evidencia_laptop.ipynb', 'laptop, al armar este cuaderno', None, 'Cifras calculadas en la laptop fuera de los cuadernos'),
-    ('6_codigo_del_juego/Codigo_del_juego.ipynb', 'laptop, al armar este cuaderno', None, 'Código del juego y de las herramientas; carga las cuatro redes'),
+    ('5_evidencia/Evidencia_maquina_local.ipynb', 'máquina local, al armar este cuaderno', None, 'Cifras calculadas en la máquina local fuera de los cuadernos'),
+    ('6_codigo_del_juego/Codigo_del_juego.ipynb', 'máquina local, al armar este cuaderno', None, 'Código del juego y de las herramientas; carga las cuatro redes'),
 ]
 
 # Resumen de cada parte. Cada cifra sale de las salidas de ese mismo cuaderno.
@@ -67,9 +67,9 @@ RESUMEN = {
  '0.040 y tarda 7.1 ms por clip en CPU. Es la base de los pasos siguientes; el Paso 3f le agrega «fuego».',
 '2_modelo_voz/Paso3b_Voz_propia.ipynb':
  'Probamos el modelo del Paso 3, sin cambiarlo, con 150 órdenes y 60 clips sin orden grabados por una persona del grupo '
- 'en su laptop. El F1 macro bajó a 0.800: se perdieron 39 de las 150 órdenes, ninguna se confundió con otra orden y '
+ 'en su máquina local. El F1 macro bajó a 0.800: se perdieron 39 de las 150 órdenes, ninguna se confundió con otra orden y '
  'hubo 2 falsas alarmas. Llevar el nivel a −20 dBFS bajó las órdenes perdidas de 51 a 39, así que la demo lo hace con '
- 'cada clip. En esta laptop el modelo tarda 5.6 ms por clip.',
+ 'cada clip. En esta máquina local el modelo tarda 5.6 ms por clip.',
 '3_modelo_juego/Paso4_Modelo_juego.ipynb':
  'Entrenamos una CNN + LSTM de 1,073,576 parámetros que mira 16 pantallas de 84 × 84 y predice los botones del paso '
  'siguiente. En validación la LSTM le ganó a la GRU (AP macro 0.528 contra 0.508). En niveles no vistos no supera a '
@@ -153,8 +153,8 @@ RESUMEN = {
  'Entrenamos en Kaggle las redes E, F y G del Paso 10. En niveles no vistos, el ROC-AUC en «seguir» sube de 0.703 (A) '
  'a 0.752 con más partidas (E) y a 0.804 al sumar los niveles del juego (F); batch normalization y dropout (G) casi no '
  'agregan.',
-'5_evidencia/Evidencia_laptop.ipynb':
- 'Recalculamos, sin entrenar nada, las cifras que se habían sacado en la laptop fuera de los cuadernos. Jugando, la '
+'5_evidencia/Evidencia_maquina_local.ipynb':
+ 'Recalculamos, sin entrenar nada, las cifras que se habían sacado en la máquina local fuera de los cuadernos. Jugando, la '
  'orden llega al botón con una mediana de 28 ms en 744 órdenes. También están los parámetros por capa (197,632 en la '
  'LSTM), los rangos de las etiquetas del Paso 8 (hasta 64,581 px), los 32,304 clips del pre-entrenamiento y el '
  'resultado de cada semilla del Paso 3f en prueba. También lee el tiempo que Kaggle guardó en cada cuaderno: los seis '
@@ -187,17 +187,17 @@ celdas = [
        f'Reúne todo el proyecto, de principio a fin, en un solo archivo. Las partes 1 a {len(CUADERNOS) - 2} son los '
        f'{len(CUADERNOS) - 2} cuadernos en el orden en que se ejecutaron, con su código, sus celdas de texto y sus salidas. '
        f'La Parte {len(CUADERNOS) - 1} es un cuaderno de evidencia: recalcula las cifras que se habían sacado en la '
-       f'laptop fuera de los cuadernos. La Parte {len(CUADERNOS)} muestra entero el código del juego y de las herramientas.\n\n'
+       f'máquina local fuera de los cuadernos. La Parte {len(CUADERNOS)} muestra entero el código del juego y de las herramientas.\n\n'
        '- **No se volvió a ejecutar.** Cada salida es la de la ejecución original de su cuaderno. '
        f'Solo las partes {len(CUADERNOS) - 1} y {len(CUADERNOS)} se ejecutaron al armar este cuaderno: leen archivos '
        'guardados y no entrenan nada.\n'
        '- **Cada parte empieza con un resumen breve** (qué hicimos, qué salió y qué decidimos). Sus cifras '
-       'salen de las salidas de esa misma parte. El encabezado dice dónde se ejecutó: en Kaggle o en la laptop.\n'
+       'salen de las salidas de esa misma parte. El encabezado dice dónde se ejecutó: en Kaggle o en la máquina local.\n'
        '- **No está pensado para *Run All*.** Cada parte corrió en su propio entorno: la GPU de Kaggle, '
        'la ROM del juego o las grabaciones del grupo, que no se publican.\n'
-       '- Los cuadernos de la laptop empiezan con dos líneas que los ubican en la raíz del repositorio.\n'
+       '- Los cuadernos de la máquina local empiezan con dos líneas que los ubican en la raíz del repositorio.\n'
        '- Los pasos 3f y 3g se hicieron después del Paso 8, pero se numeraron con el modelo de voz. '
-       'El Paso 9 genera los datos en la laptop, el 9b entrena con ellos en Kaggle y el 9 termina con los '
+       'El Paso 9 genera los datos en la máquina local, el 9b entrena con ellos en Kaggle y el 9 termina con los '
        'exámenes; lo mismo ocurre con el 10 y el 10b.'),
     md('## Índice\n\n| Parte | Paso | Qué hace | Dónde se ejecutó |\n|---|---|---|---|\n' + indice),
 ]

@@ -213,7 +213,7 @@ Cada sesión guarda `juego/registros/latencias_<fecha>.csv` (no se sube) con una
 
 `ms_total` no incluye lo que la palabra tarda en entrar dos veces en la ventana (dos ventanas seguidas, más lo que
 tarde el modelo en estar seguro). Las cifras de las 11 partidas están en
-`cuadernos/5_evidencia/Evidencia_laptop.ipynb`, Parte 1.
+`cuadernos/5_evidencia/Evidencia_maquina_local.ipynb`, Parte 1.
 
 ## Registro de cada partida
 

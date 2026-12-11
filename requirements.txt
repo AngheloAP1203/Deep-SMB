@@ -1,7 +1,7 @@
 # Dependencias del proyecto · Grupo 9
 # Versiones con las que se ejecutaron los cuadernos (impresas en sus salidas):
 #   Kaggle (Pasos 1, 2, 3, 3e y 4): Python 3.13.16, torch 2.11.0+cu130, librosa 0.11.0
-#   Laptop (Pasos 3b, 3c y 3d y la demo): torch 2.15.0+cpu, librosa 1.0.1
+#   Máquina local (Pasos 3b, 3c y 3d y la demo): torch 2.15.0+cpu, librosa 1.0.1
 # Instalar: python -m pip install -r requirements.txt
 
 # Cuadernos

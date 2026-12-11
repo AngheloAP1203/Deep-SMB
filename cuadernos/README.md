@@ -10,7 +10,7 @@ y el código del juego como Parte 24 ·
 - No se volvió a ejecutar: cada salida es la de la ejecución original, en Kaggle o en la laptop.
 - Cada parte empieza con una línea que dice de qué archivo viene y dónde se ejecutó, y un resumen breve
   cuyas cifras salen de las salidas de esa misma parte.
-- La Parte 23, [`Evidencia_laptop`](5_evidencia/Evidencia_laptop.ipynb), recalcula sin entrenar las cifras que se
+- La Parte 23, [`Evidencia_maquina_local`](5_evidencia/Evidencia_maquina_local.ipynb), recalcula sin entrenar las cifras que se
   sacaron en la laptop fuera de los cuadernos: latencia jugando, parámetros por capa, rangos de las etiquetas del
   Paso 8, clips del preentrenamiento, cada semilla de «fuego» en prueba y el tiempo de cada cuaderno en Kaggle.
 - La Parte 24, [`Codigo_del_juego`](6_codigo_del_juego/Codigo_del_juego.ipynb), muestra entero el código del juego
@@ -54,7 +54,7 @@ Para volver a correrlos: [`documentos/COMO_CORRER.md`](../documentos/COMO_CORRER
 | 20 | [`Paso9b_Entrenamiento_Kaggle`](4_redes_de_ayuda/Paso9b_Entrenamiento_Kaggle.ipynb) | Kaggle, GPU | Entrena las redes del Paso 9 | [abrir](https://www.kaggle.com/code/angheloap12/paso-9b-peligro-en-todos-los-niveles-grupo-9) |
 | 21 | [`Paso10_Peligro_mas_partidas`](4_redes_de_ayuda/Paso10_Peligro_mas_partidas.ipynb) | Laptop\* | Parte 1: datos. Parte 2: carga los pesos de Kaggle. Partes 3 a 5: exámenes y decisión | [abrir](https://www.kaggle.com/code/angheloap12/paso-10-examen-de-peligro-grupo-9) |
 | 22 | [`Paso10b_Entrenamiento_Kaggle`](4_redes_de_ayuda/Paso10b_Entrenamiento_Kaggle.ipynb) | Kaggle, GPU | Entrena las redes del Paso 10 | [abrir](https://www.kaggle.com/code/angheloap12/paso-10b-peligro-con-mas-partidas-grupo-9) |
-| 23 | [`Evidencia_laptop`](5_evidencia/Evidencia_laptop.ipynb) | Laptop | Cifras calculadas en la laptop fuera de los cuadernos | — |
+| 23 | [`Evidencia_maquina_local`](5_evidencia/Evidencia_maquina_local.ipynb) | Laptop | Cifras calculadas en la laptop fuera de los cuadernos | — |
 | 24 | [`Codigo_del_juego`](6_codigo_del_juego/Codigo_del_juego.ipynb) | Laptop | Código del juego y de las herramientas; carga las cuatro redes | — |
 
 - Los pasos 3f y 3g se hicieron después del Paso 8, pero se numeraron con el modelo de voz.
